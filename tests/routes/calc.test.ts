@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { fnTest } from "../fn.js";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client.js";
 import {
@@ -11,8 +12,7 @@ import { buildApp } from "@/app.js";
 import type { FastifyInstance } from "fastify";
 
 // R2 Task 11（REQ-2026-043 calc 段）：evaluate + records 复现链。
-// TODO(锚回填): fnTest 锚 M06.F10.I01（evaluate）/ M06.F10.I02（records 复现）
-// 待 shared I 行 --approve + rules mirror --apply 后补挂（Task 11 Ruling：无锚先行）。
+// 锚：M06.F10.I01/I02 已随 shared 8c95025 落树 + rules mirror --apply 镜像（2026-11-23 回填批补挂）。
 // 数据面：lab_test 真库；FK 用种子现行行 IP-0005/IP-0009/IP-0010 + GB 13788-2024
 // + SAMPLE-FM-0017；OBJ-PG-T-CALC < OBJ-SP01-P1（obj 升序首个判别）。
 // calc 方法行只建 IP-0005/IP-0009 组（零现存行，不碰种子）；IP-0010 只有
@@ -144,28 +144,31 @@ afterAll(async () => {
 });
 
 describe("POST /api/calc/evaluate", () => {
-  // TODO(锚回填 M06.F10.I01)
-  it("纯公式三组 contexts → strengths/mean 逐位（mean 只取有效组全精度）", async () => {
-    const res = await app.inject({
-      method: "POST",
-      url: `${BASE}/evaluate`,
-      headers: authz,
-      payload: {
-        formula: "avg(R1, R2, R3)",
-        contexts: [
-          { R1: 33, R2: 34, R3: 35 },
-          { R1: 30, R2: 31, R3: 32 },
-          { R1: 35, R2: 36, R3: 37 },
-        ],
-      },
-    });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body.strengths).toEqual([34, 31, 36]);
-    expect(body.mean).toBeCloseTo(101 / 3, 6);
-    expect(body.errors).toEqual([]);
-    expect(body.verdict).toBe(""); // 无 techReq → 不产 verdict
-  });
+  fnTest(
+    ["M06.F10.I01"],
+    "纯公式三组 contexts → strengths/mean 逐位（mean 只取有效组全精度）",
+    async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: `${BASE}/evaluate`,
+        headers: authz,
+        payload: {
+          formula: "avg(R1, R2, R3)",
+          contexts: [
+            { R1: 33, R2: 34, R3: 35 },
+            { R1: 30, R2: 31, R3: 32 },
+            { R1: 35, R2: 36, R3: 37 },
+          ],
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.strengths).toEqual([34, 31, 36]);
+      expect(body.mean).toBeCloseTo(101 / 3, 6);
+      expect(body.errors).toEqual([]);
+      expect(body.verdict).toBe(""); // 无 techReq → 不产 verdict
+    },
+  );
 
   it("公式语法错 → 200 且 errors 含 FORMULA_PARSE_ERROR（错误进 errors 非 5xx）", async () => {
     const res = await app.inject({
@@ -209,7 +212,6 @@ describe("POST /api/calc/evaluate", () => {
 });
 
 describe("GET /api/calc/records/:recordId", () => {
-  // TODO(锚回填 M06.F10.I02)
   it("无 token → 401（ADR-0019 禁兜底）", async () => {
     const res = await app.inject({
       method: "GET",
@@ -229,21 +231,25 @@ describe("GET /api/calc/records/:recordId", () => {
     expect(res.json().code).toBe("NOT_FOUND"); // 业务 404 非 Fastify 路由缺失 404
   });
 
-  it("全链 → 200：method 行 obj 升序首个 + ext 数值键单组复算 + techReq verdict", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: `${BASE}/records/${REC_1}`,
-      headers: authz,
-    });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    // OBJ_A 行 formula=avg(R1,R2,R3)：ext 数值键 {33,34,35}（note 字符串被剔除）→ mean 34
-    expect(body.strengths).toEqual([34]);
-    expect(body.mean).toBe(34);
-    expect(body.errors).toEqual([]);
-    // techReq（OBJ_A+IP-0005+STD verified ≥30）→ 服务侧判定
-    expect(body.verdict).toBe("合格");
-  });
+  fnTest(
+    ["M06.F10.I02"],
+    "全链 → 200：method 行 obj 升序首个 + ext 数值键单组复算 + techReq verdict",
+    async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: `${BASE}/records/${REC_1}`,
+        headers: authz,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      // OBJ_A 行 formula=avg(R1,R2,R3)：ext 数值键 {33,34,35}（note 字符串被剔除）→ mean 34
+      expect(body.strengths).toEqual([34]);
+      expect(body.mean).toBe(34);
+      expect(body.errors).toEqual([]);
+      // techReq（OBJ_A+IP-0005+STD verified ≥30）→ 服务侧判定
+      expect(body.verdict).toBe("合格");
+    },
+  );
 
   it("无 method 行 → 404 CALC_METHOD_NOT_FOUND", async () => {
     const res = await app.inject({
