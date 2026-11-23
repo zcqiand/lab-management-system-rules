@@ -46,6 +46,15 @@ if [ -z "${LAB_JWT_SECRET:-}" ]; then
   echo "ERROR: LAB_JWT_SECRET secret required (CI envs 转发;JWT 签发 ≥32 字节 fail-fast)" >&2
   exit 1
 fi
+# 【双源一致性发布前检查（终审修4，2026-11-24 直连批）】nextjs prod 的
+# LAB_JWT_SECRET 与本仓 rules.env 的 LAB_JWT_SECRET 来源不同：
+#   · rules 侧 = GitHub secret LAB_JWT_SECRET 经 CI envs 转发（本脚本 fail-fast/自举）
+#   · nextjs 侧 = 其 deploy 脚本缺键时 openssl rand -hex 32 现场生成、且只写不覆盖
+# 两值一旦不一致：nextjs 签发的 token rules 验签必败 → rules 域（calc/标准三件套
+# 等直连面）全站 401。**每次发布 nextjs prod 前**，在 VPS 上人工比对两处真值：
+#   grep '^LAB_JWT_SECRET=' /home/deploy/lab-management-system-nextjs/lab.env \
+#     /home/deploy/lab-management-system-rules/rules.env
+# 不一致时以 GitHub secret 值为准修 nextjs 侧 lab.env（并滚动 nextjs 容器）。
 if [ -z "${LAB_SAAS_SERVICE_PASSWORD:-}" ]; then
   echo "ERROR: LAB_SAAS_SERVICE_PASSWORD secret required (CI envs 转发;saas 代理 login 必需)" >&2
   exit 1

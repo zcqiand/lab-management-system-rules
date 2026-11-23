@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### LAB_JWT_SECRET 双源一致性发布前检查注记（2026-11-24，直连批终审修4）
+
+- `deploy/lab-management-system-rules.sh` LAB_JWT_SECRET fail-fast 块下补注释：
+  nextjs prod 的 LAB_JWT_SECRET（其 deploy 脚本缺键时 openssl rand -hex 32 现场
+  生成、只写不覆盖）与本仓 rules.env 的值（GitHub secret LAB_JWT_SECRET 经 CI
+  envs 转发自举）来源不同——两值不一致 = nextjs 签发 token rules 验签必败 =
+  rules 域全站 401。**每次发布 nextjs prod 前**在 VPS 人工比对两处真值
+  （grep 命令进注释），不一致以 GitHub secret 值为准修 nextjs 侧并滚动其容器。
+  纯注释零行为改动；nextjs CHANGELOG 同步清单同步记一行。
+
 ### CORS 预检修复（2026-11-24，直连批 task8 live 冒烟实证）
 
 - `src/app.ts` CORS 注册补 `credentials: true` + methods 全族
