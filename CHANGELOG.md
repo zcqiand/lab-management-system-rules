@@ -22,6 +22,16 @@
   全套 113/113 + gate exit 0
 - 兄弟仓同步清单：contract-test（三方 probes 已含 rules target，本批无 CT 改动）；
   nextjs（本批无改动，其 inspection 路由退役归 Task 6 另批）
+- deploy 面 CORS 前置核验与发版顺序（2026-11-24，直连批 SDD Task 7）：deploy 五件套
+  grep 核验——prod 自举值已含 `https://lab-nextjs.xiangru.uk`（`deploy/lab-management-system-rules.sh`
+  bootstrap + reconcile append_if_missing 两处，R2 Task 3 b2ff5a2 随 deploy 链落地），
+  本批零 diff；`.env.example` dev 值 `localhost:5201`、ci.yml 冒烟值同，均无需动。
+  现网 rules.env 2026-11-22 首航自举即含该键值，reconcile 不触发，VPS env-file 无需
+  人工扩键。**发版顺序（人批②，写进同步清单）：本仓须先重发版（携带 7400018 三件套
+  端点——现网 v0.1.0-20261122 无三件套，浏览器直连 standards/parameters 面必 404），
+  之后才可发 nextjs prod**；CORS 前置已在现网在位，不构成额外前置。同步清单：
+  nextjs（prod 发版须待本仓三件套 tag 重发版后）；e2e（起服清单已同批加 rules 5214 行）；
+  contract-test（无仓内改动，见其 CHANGELOG T2 条）。
 
 ### R1 骨架批（2026-11-22）
 
