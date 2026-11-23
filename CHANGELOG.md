@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+### 检测参数/标准直连批（2026-11-23，REQ-2026-043 域直连）
+
+- 新增 `src/routes/inspection.ts`：M06.F03 检测参数 / M06.F04 检测标准 CRUD +
+  M06.F03.I05/I06/I08 标准↔参数 junction link（GET/POST/DELETE），逐语义镜像
+  nextjs 同名路由（删前参照）：dup 400 文案（标准/参数编码已存在）、missing 404
+  文案（Standard/Parameter not found）、standards DELETE 23503→409
+  STANDARD_IN_USE（V018 同款）、links upsert 幂等 204 + standardCode 别名 +
+  body/query 双通道、父码不存在由 DB 真 FK 23503 裸 500（nextjs live 同款）
+- 列表语义按家族「lab 不切片」裁定（2026-11-23 直连批）：page/pageSize 仅回显、
+  items 全量、ORDER BY (sort_order, code)——nextjs 参照件的 limit/offset 切片
+  形状废弃不镜像；keyword=code/name strpos 字面子串、status/sourceType 直列等值
+- 行→DTO：null 键剔除（契约 JSON 无 null 值）、列表项 id=code 补列、写路径不补
+  （nextjs dictRowToDto patchId 语义）；`GET /{code}` 不实现（shared 契约无此 op，
+  ADR-0029 同判）
+- 树镜像登记（tree_change mirror 免批两令牌）：M06.F03 F 行 + I01-I06/I08、
+  M06.F04.I01-I04（rules docs/functions/function-tree.md）
+- 验证：inspection.test.ts 13 测全绿（lab_test 真库，rules3- 前缀自造行全清）+
+  全套 113/113 + gate exit 0
+- 兄弟仓同步清单：contract-test（三方 probes 已含 rules target，本批无 CT 改动）；
+  nextjs（本批无改动，其 inspection 路由退役归 Task 6 另批）
+
 ### R1 骨架批（2026-11-22）
 
 - 服务仓骨架（mold `node-service` profile init 正门产出：四门 L1-L4 + trace + common 资产 + docs 骨架）
