@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+### CORS 预检修复（2026-11-24，直连批 task8 live 冒烟实证）
+
+- `src/app.ts` CORS 注册补 `credentials: true` + methods 全族
+  （GET/HEAD/POST/PUT/PATCH/DELETE/OPTIONS）+ maxAge 86400——task8 浏览器级冒烟
+  实证两指纹：lab-nextjs http-client 拦截器全局 `withCredentials=true`
+  （aspnetcore/springboot SSO state cookie 依赖），跨源直连 credentials
+  mode=include 而预检缺 `Access-Control-Allow-Credentials: true` 整段被浏览器拦
+  （console 指纹：`The value of the 'Access-Control-Allow-Credentials' header in
+  the response is '' which must be 'true'`，API 探针/curl 级不可见）；
+  `@fastify/cors` 缺省 methods=GET,HEAD,POST，DELETE/PUT CRUD 预检同被拒。
+  与 nextjs `src/middleware.ts` 家族形状（GET,POST,PUT,PATCH,DELETE,OPTIONS +
+  Allow-Credentials true + max-age 86400）对齐
+- 新增 `tests/routes/cors.test.ts` 2 测（工程设施不挂 fn-ID）：预检回
+  allow-credentials:true + PUT/DELETE/PATCH 放行；红→绿正门通道在案
+- **发版前置增强**：现网 rules.env 已含 CORS origin 键（Task 7 核验），但现网
+  运行的 v0.1.0-20261122 镜像同样缺本条 credentials/methods——浏览器直连在
+  prod 生效前，本修复须随三件套 tag 一并进入重发版（发版顺序裁定不变：
+  rules 先发、nextjs 后发）
+- 同步清单：contract-test 无仓内改动（CORS 非端点/DTO 契约面）；e2e 无改动；
+  nextjs 无改动（消费侧现状即 withCredentials=true，属家族既定形状）
+
 ### 检测参数/标准直连批（2026-11-23，REQ-2026-043 域直连）
 
 - 新增 `src/routes/inspection.ts`：M06.F03 检测参数 / M06.F04 检测标准 CRUD +

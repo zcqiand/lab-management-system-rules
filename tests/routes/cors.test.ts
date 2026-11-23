@@ -1,0 +1,48 @@
+import { expect, test } from "vitest";
+
+import { buildApp } from "@/app";
+
+// CORS 浏览器直连前置（2026-11-23 直连批 task8 live 冒烟实证指纹）：
+// lab-nextjs http-client 拦截器全局 withCredentials=true（aspnetcore/springboot
+// SSO state cookie 依赖，家族现状），跨源到 rules 的请求 credentials mode=include
+// ——预检响应必须带 Access-Control-Allow-Credentials: true，否则浏览器整段拦
+// （console 指纹：The value of the 'Access-Control-Allow-Credentials' header in
+// the response is '' which must be 'true'）。
+// 同批实证第二指纹：@fastify/cors 缺省 methods=GET,HEAD,POST，DELETE/PUT 预检
+// 同样被浏览器拒——methods 须与 nextjs middleware.ts 家族形状对齐
+// （GET,POST,PUT,PATCH,DELETE,OPTIONS）。工程设施测试不挂业务 fn-ID（fn.ts 纪律）。
+
+test("OPTIONS 预检回 access-control-allow-credentials:true（withCredentials 直连前置）", async () => {
+  const app = await buildApp();
+  const res = await app.inject({
+    method: "OPTIONS",
+    url: "/api/calculation-methods",
+    headers: {
+      origin: "http://localhost:5201",
+      "access-control-request-method": "GET",
+      "access-control-request-headers": "authorization",
+    },
+  });
+  expect(res.statusCode).toBe(204);
+  expect(res.headers["access-control-allow-credentials"]).toBe("true");
+  await app.close();
+});
+
+test("OPTIONS 预检放行 PUT/DELETE/PATCH（家族 methods 形状，CRUD 直连前置）", async () => {
+  const app = await buildApp();
+  for (const m of ["PUT", "DELETE", "PATCH"]) {
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/api/calculation-methods/x/y",
+      headers: {
+        origin: "http://localhost:5201",
+        "access-control-request-method": m,
+        "access-control-request-headers": "authorization,content-type",
+      },
+    });
+    expect(res.statusCode).toBe(204);
+    const allowed = String(res.headers["access-control-allow-methods"] ?? "");
+    expect(allowed).toContain(m);
+  }
+  await app.close();
+});

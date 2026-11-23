@@ -55,12 +55,23 @@ export async function buildApp(
   );
   app.decorate("labJwt", labJwt);
 
-  // CORS allowlist：LAB_CORS_ALLOWED_ORIGINS 逗号分隔（家族 §6 对称纪律）
+  // CORS allowlist：LAB_CORS_ALLOWED_ORIGINS 逗号分隔（家族 §6 对称纪律）。
+  // credentials + methods 家族形状（2026-11-24 直连批 task8 live 冒烟实证）：
+  // lab-nextjs http-client 拦截器全局 withCredentials=true（aspnetcore/springboot
+  // SSO state cookie 依赖），浏览器跨源直连的 credentials mode=include——缺
+  // Access-Control-Allow-Credentials:true 整段被浏览器拦；@fastify/cors 缺省
+  // methods=GET,HEAD,POST 会拦 DELETE/PUT CRUD 预检。与 nextjs middleware.ts
+  // （GET,POST,PUT,PATCH,DELETE,OPTIONS + Allow-Credentials true）对齐。
   const corsOrigins = requireEnv("LAB_CORS_ALLOWED_ORIGINS")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  await app.register(cors, { origin: corsOrigins });
+  await app.register(cors, {
+    origin: corsOrigins,
+    credentials: true,
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    maxAge: 86400,
+  });
 
   await app.register(healthRoutes);
   await app.register(authRoutes, { saasFetch: opts.saasFetch });
