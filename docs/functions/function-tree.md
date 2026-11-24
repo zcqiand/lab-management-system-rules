@@ -67,6 +67,7 @@
 | 子项 ID | 名称 | 类型 | 交付 | 说明 | 状态 |
 |---|---|---|---|---|---|
 | M01.F05.I01 | 密码登录 | 接口 | 前端+后端 | POST /api/auth/login：用户名+密码校验，签发 access/refresh token + 租户列表。**2026-09-17 标记 已废弃**（SSO M01.F05.I02/I03 替代）；tsp op 暂留，9 仓 ServiceLogin/live_smoke/contract-test 13 注解迁移完成后一并删 op + LoginRequest/Response model | 已废弃 |
+| M01.F05.I04 | 刷新 token | 接口 | 前端+后端 | POST /api/auth/refresh：lab RT 是 HS256 JWT(typ=refresh) 内嵌 saas refresh token，调 saas POST /api/v1/oauth/token grantType=refresh_token 续，再签新 lab JWT（镜像 shared SSOT 2026-11-25；rules 实现面=X18 微服务最小面：access 重签 + RT 验签 typ=refresh + saas 轮换真路径） | 开发中 |
 | M01.F05.I06 | 原生登录 | 接口 | 前端+后端 | POST /api/auth/native-login：非浏览器客户端（iOS/Android 原生表单）密码通道，REQ-2026-003 Q4-C 人裁（2026-09-28，非恢复已废弃 I01 web 密码端点）；REQ-2026-023 变更（2026-10-11 人裁方案 A）：校验委托 saas IdP 代理——请求体账密调 saas /api/v1/auth/login（clientId=lab-management），lab 自家 JWT 重签与 LoginResponse 契约形状不变，LAB_AUTH_DEV_PASSWORD 全家族退役 | 开发中 |
 
 ---
