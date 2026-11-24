@@ -12,7 +12,15 @@ export type SaasProxyResult =
 // refresh grant 结果：invalid_grant（saas 4xx，含 RT 未知/已用）与 unavailable
 // 分开——路由层把前者归一 401、后者归一 502（spec R4）。
 export type SaasRefreshResult =
-  | { kind: "ok"; body: { accessToken?: string; refreshToken?: string; userId?: string; tenantId?: string } }
+  | {
+      kind: "ok";
+      body: {
+        accessToken?: string;
+        refreshToken?: string;
+        userId?: string;
+        tenantId?: string;
+      };
+    }
   | { kind: "invalid_grant" }
   | { kind: "unavailable" };
 

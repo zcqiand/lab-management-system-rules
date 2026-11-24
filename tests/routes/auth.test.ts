@@ -147,7 +147,8 @@ describe("GET /api/auth/me", () => {
 // stub 纪律（spec R10）：URL 路由式，按 url 分发 /oauth/token 与 /auth/login；
 // URL 无关 stub 无法区分路由打的 saas 端点=假绿温床，禁用。
 describe("POST /api/auth/refresh", () => {
-  const stubByRoute = (oauthStatus: number, oauthBody: object): SaasFetch =>
+  const stubByRoute =
+    (oauthStatus: number, oauthBody: object): SaasFetch =>
     async (url) => {
       if (url.includes("/oauth/token")) {
         return new Response(JSON.stringify(oauthBody), { status: oauthStatus });
@@ -157,38 +158,44 @@ describe("POST /api/auth/refresh", () => {
 
   const rtEnvelope = { code: "UNAUTHORIZED", message: "Invalid refresh token" };
   const expectedTenants = [
-    { tenantId: "tenant-uuid-1", code: "tenant-uuid-1", name: "tenant-uuid-1", roleIds: ["admin"] },
-    { tenantId: "tenant-uuid-2", code: "tenant-uuid-2", name: "tenant-uuid-2", roleIds: ["member"] },
+    {
+      tenantId: "tenant-uuid-1",
+      code: "tenant-uuid-1",
+      name: "tenant-uuid-1",
+      roleIds: ["admin"],
+    },
+    {
+      tenantId: "tenant-uuid-2",
+      code: "tenant-uuid-2",
+      name: "tenant-uuid-2",
+      roleIds: ["member"],
+    },
   ];
 
-  fnTest(
-    ["M01.F05.I04"],
-    "login→refresh(返回的 RT) → 200 双新 token 轮换",
-    async () => {
-      const app = await buildApp({
-        saasFetch: stubByRoute(200, {
-          accessToken: "saas-at-rotated",
-          refreshToken: "saas-rt-rotated-1",
-        }),
-      });
-      const loginRes = await login(app, { username: "alice", password: "dev123456" });
-      const loginBody = loginRes.json();
-      const res = await app.inject({
-        method: "POST",
-        url: "/api/auth/refresh",
-        payload: { refreshToken: loginBody.refreshToken },
-      });
-      expect(res.statusCode).toBe(200);
-      const body = res.json();
-      const claims = await app.labJwt.verify(body.token, "access");
-      expect(claims.sub).toBe("saas-user-1");
-      const rtClaims = await app.labJwt.verify(body.refreshToken, "refresh");
-      expect(rtClaims.saas_refresh_token).toBe("saas-rt-rotated-1");
-      expect(body.user.roleCode).toBe("admin");
-      expect(body.tenants).toEqual(expectedTenants);
-      await app.close();
-    },
-  );
+  fnTest(["M01.F05.I04"], "login→refresh(返回的 RT) → 200 双新 token 轮换", async () => {
+    const app = await buildApp({
+      saasFetch: stubByRoute(200, {
+        accessToken: "saas-at-rotated",
+        refreshToken: "saas-rt-rotated-1",
+      }),
+    });
+    const loginRes = await login(app, { username: "alice", password: "dev123456" });
+    const loginBody = loginRes.json();
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/auth/refresh",
+      payload: { refreshToken: loginBody.refreshToken },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    const claims = await app.labJwt.verify(body.token, "access");
+    expect(claims.sub).toBe("saas-user-1");
+    const rtClaims = await app.labJwt.verify(body.refreshToken, "refresh");
+    expect(rtClaims.saas_refresh_token).toBe("saas-rt-rotated-1");
+    expect(body.user.roleCode).toBe("admin");
+    expect(body.tenants).toEqual(expectedTenants);
+    await app.close();
+  });
 
   fnTest(["M01.F05.I04"], "缺 refreshToken → 401（ADR-0019）", async () => {
     const app = await buildApp({ saasFetch: stubByRoute(200, {}) });
@@ -240,48 +247,56 @@ describe("POST /api/auth/refresh", () => {
     await app.close();
   });
 
-  fnTest(["M01.F05.I04"], "saas oauth/token 网络错 → 502 SAAS_UNAVAILABLE 逐字面", async () => {
-    const app = await buildApp({
-      saasFetch: async (url) => {
-        if (url.includes("/oauth/token")) throw new Error("ECONNREFUSED");
-        return new Response(JSON.stringify({ ...aliceSaas }), { status: 200 });
-      },
-    });
-    const loginRes = await login(app, { username: "alice", password: "dev123456" });
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/auth/refresh",
-      payload: { refreshToken: loginRes.json().refreshToken },
-    });
-    expect(res.statusCode).toBe(502);
-    expect(res.json()).toEqual({
-      code: "SAAS_UNAVAILABLE",
-      message: "saas IdP unavailable",
-    });
-    await app.close();
-  });
+  fnTest(
+    ["M01.F05.I04"],
+    "saas oauth/token 网络错 → 502 SAAS_UNAVAILABLE 逐字面",
+    async () => {
+      const app = await buildApp({
+        saasFetch: async (url) => {
+          if (url.includes("/oauth/token")) throw new Error("ECONNREFUSED");
+          return new Response(JSON.stringify({ ...aliceSaas }), { status: 200 });
+        },
+      });
+      const loginRes = await login(app, { username: "alice", password: "dev123456" });
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/refresh",
+        payload: { refreshToken: loginRes.json().refreshToken },
+      });
+      expect(res.statusCode).toBe(502);
+      expect(res.json()).toEqual({
+        code: "SAAS_UNAVAILABLE",
+        message: "saas IdP unavailable",
+      });
+      await app.close();
+    },
+  );
 
-  fnTest(["M01.F05.I04"], "快照 miss（未 login 的 ghost RT）→ 401 USER_UNAVAILABLE", async () => {
-    const app = await buildApp({
-      saasFetch: stubByRoute(200, { refreshToken: "saas-rt-ghost-rotated" }),
-    });
-    const ghost = new LabJwtSigner(
-      process.env.LAB_JWT_SECRET!,
-      process.env.LAB_JWT_ISSUER!,
-      3600,
-      604800,
-    );
-    const rt = await ghost.issueRefresh("ghost-user", "saas-rt-x");
-    const res = await app.inject({
-      method: "POST",
-      url: "/api/auth/refresh",
-      payload: { refreshToken: rt },
-    });
-    expect(res.statusCode).toBe(401);
-    expect(res.json()).toEqual({
-      code: "USER_UNAVAILABLE",
-      message: "user snapshot unavailable for user ghost-user; re-login to recover",
-    });
-    await app.close();
-  });
+  fnTest(
+    ["M01.F05.I04"],
+    "快照 miss（未 login 的 ghost RT）→ 401 USER_UNAVAILABLE",
+    async () => {
+      const app = await buildApp({
+        saasFetch: stubByRoute(200, { refreshToken: "saas-rt-ghost-rotated" }),
+      });
+      const ghost = new LabJwtSigner(
+        process.env.LAB_JWT_SECRET!,
+        process.env.LAB_JWT_ISSUER!,
+        3600,
+        604800,
+      );
+      const rt = await ghost.issueRefresh("ghost-user", "saas-rt-x");
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/refresh",
+        payload: { refreshToken: rt },
+      });
+      expect(res.statusCode).toBe(401);
+      expect(res.json()).toEqual({
+        code: "USER_UNAVAILABLE",
+        message: "user snapshot unavailable for user ghost-user; re-login to recover",
+      });
+      await app.close();
+    },
+  );
 });
