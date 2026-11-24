@@ -1,30 +1,29 @@
 // M06.F10 calc 段：POST /api/calc/evaluate + GET /api/calc/records/:recordId。
-// evaluate = 引擎内核直通 + 服务侧 verdict（autoVerdict，Task 11 语义镜像
-// nextjs cement-strength.ts）；records = 只读复现链（plan R2 裁定：不落库）：
+// evaluate = 业务查找式（2026-11-24 spec 裁定 1/2/3/4 改形）：请求只带
+//   parameterCode + testingStandardCode + contexts(+sample)，formula/守卫旗标/
+//   techReq 全服务端读——请求键 formula/techReq/resultNonNegative 退役。
+// records = 只读复现链（plan R2 裁定：不落库），选择链与 evaluate 共用
+//   calc-lookup helper（选行/techReq 单源，2026-11-24 查找式批）：
 //   test_record（tenant 收口，无/他租户 → 404 NOT_FOUND）
-//   → calc_methods 行（param+std，多行取 inspectionObjectCode 升序首个——裁定钉死）
-//   → 无行 / formula 空 → 404 CALC_METHOD_NOT_FOUND
-//   → contexts = [ext 数值键值集]（typeof number 且 finite，严格不转字符串——Ruling）
-//   → techReq 同 obj/param/judgmentStandard 首行（verified 优先，sortOrder 升序）
-//   → autoVerdict。
+//   → calc_methods 行（param+std，obj 升序首个）→ 无行 / formula 空 → 404
+//   → contexts = [ext 数值键值集]（typeof number 且 finite——Ruling）
+//   → techReq 同 obj/param/judgmentStandard（verified 优先，sortOrder 升序）
+//   → autoVerdict。records 无样品上下文，techReq 查无样品过滤，wire 逐字节不变。
 import type { FastifyInstance } from "fastify";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
-import { autoVerdict, type TechReqLike } from "../lib/verdict.js";
+import { autoVerdict } from "../lib/verdict.js";
 import { parseNonNegativeFlag } from "../lib/calc-conditions.js";
 import { evaluateFormula } from "../lib/calc-engine/evaluate.js";
-import {
-  inspectionCalculationMethods,
-  inspectionTechnicalRequirements,
-  testRecords,
-} from "../db/schema.js";
+import { lookupTechReq, selectCalcMethod, type CalcSample } from "../lib/calc-lookup.js";
+import { testRecords } from "../db/schema.js";
 
 interface EvaluateBody {
-  formula?: unknown;
+  parameterCode?: unknown;
+  testingStandardCode?: unknown;
   contexts?: unknown;
-  techReq?: unknown;
-  resultNonNegative?: unknown;
+  sample?: unknown;
 }
 
 interface CalcResultWire {
@@ -57,22 +56,41 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     const auth = await requireTenant(req.headers.authorization, app.labJwt);
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const body = (req.body ?? {}) as EvaluateBody;
-    if (!body.formula || !Array.isArray(body.contexts)) {
+    const parameterCode =
+      typeof body.parameterCode === "string" ? body.parameterCode : "";
+    const testingStandardCode =
+      typeof body.testingStandardCode === "string" ? body.testingStandardCode : "";
+    if (!parameterCode || !testingStandardCode || !Array.isArray(body.contexts)) {
       return reply.code(400).send({
         code: "VALIDATION_ERROR",
-        message: "formula 与 contexts 必填",
+        message: "parameterCode、testingStandardCode 与 contexts 必填",
+      });
+    }
+    // 查找式选行（spec 裁定 2）：param+std obj 升序首个；无行 / formula 空 → 404
+    const method = await selectCalcMethod(parameterCode, testingStandardCode);
+    if (!method?.formula) {
+      return reply.code(404).send({
+        code: "CALC_METHOD_NOT_FOUND",
+        message: "CalculationMethod not found",
       });
     }
     const result = evaluateFormula({
-      formula: String(body.formula),
+      formula: method.formula,
       contexts: body.contexts as Record<string, number>[],
     });
-    // 负值物理有效性守卫（2026-11-24 spec 裁定 3/5）：旗标 true 且 mean<0 ⇒
-    // errors 追加 NEGATIVE_RESULT、verdict 强制 ""（守卫先于 autoVerdict）；
-    // mean 照实返回不抹零。缺省/false 不守卫（禁兜底只认 === true）。
+    // 负值物理有效性守卫（spec 裁定 4）：旗标服务端读 method.conditions，
+    // 请求不可伪造；true 且 mean<0 ⇒ errors 追加 NEGATIVE_RESULT、verdict 强制
+    // ""（守卫先于 autoVerdict）；mean 照实返回不抹零。
     const guarded =
-      body.resultNonNegative === true && result.mean !== null && result.mean < 0;
-    const techReq = body.techReq as TechReqLike | undefined;
+      parseNonNegativeFlag(method.conditions) && result.mean !== null && result.mean < 0;
+    // techReq 服务端读（spec 裁定 3）：样品属性过滤 + verified 优先、sortOrder 升序；
+    // 过滤后空集 ⇒ techReq undefined ⇒ verdict ""（「未选=不评定」接棒）。
+    const techReq = await lookupTechReq(
+      method,
+      parameterCode,
+      testingStandardCode,
+      body.sample as CalcSample | undefined,
+    );
     const verdict =
       guarded || !techReq ? "" : autoVerdict(result.mean ?? undefined, techReq);
     const wire: CalcResultWire & { verdict: string } = {
@@ -102,18 +120,7 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
         message: "记录无判定标准，无计算方法可复现",
       });
     }
-    const methods = await db
-      .select()
-      .from(inspectionCalculationMethods)
-      .where(
-        and(
-          eq(inspectionCalculationMethods.inspectionParameterCode, rec.parameterCode),
-          eq(inspectionCalculationMethods.testingStandardCode, rec.standardCode),
-        ),
-      )
-      .orderBy(asc(inspectionCalculationMethods.inspectionObjectCode))
-      .limit(1);
-    const method = methods[0];
+    const method = await selectCalcMethod(rec.parameterCode, rec.standardCode);
     if (!method?.formula) {
       return reply.code(404).send({
         code: "CALC_METHOD_NOT_FOUND",
@@ -128,33 +135,8 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     // conditions 解析旗标，不依赖请求——复现链与录入链同守卫。
     const guarded =
       parseNonNegativeFlag(method.conditions) && result.mean !== null && result.mean < 0;
-    const trs = await db
-      .select()
-      .from(inspectionTechnicalRequirements)
-      .where(
-        and(
-          eq(
-            inspectionTechnicalRequirements.inspectionObjectCode,
-            method.inspectionObjectCode,
-          ),
-          eq(inspectionTechnicalRequirements.inspectionParameterCode, rec.parameterCode),
-          eq(inspectionTechnicalRequirements.judgmentStandardCode, rec.standardCode),
-        ),
-      )
-      .orderBy(
-        sql`case when ${inspectionTechnicalRequirements.verificationStatus} = 'verified' then 0 else 1 end`,
-        asc(inspectionTechnicalRequirements.sortOrder),
-      )
-      .limit(1);
-    const tr = trs[0];
-    const techReq: TechReqLike | undefined = tr
-      ? {
-          comparison: tr.comparison,
-          minValue: tr.minValue != null ? Number(tr.minValue) : null,
-          maxValue: tr.maxValue != null ? Number(tr.maxValue) : null,
-          valueType: tr.valueType,
-        }
-      : undefined;
+    // 复现链无样品上下文：techReq 无样品过滤（裁定 3 wire 逐字节不变）
+    const techReq = await lookupTechReq(method, rec.parameterCode, rec.standardCode);
     const verdict =
       guarded || !techReq ? "" : autoVerdict(result.mean ?? undefined, techReq);
     const wire: CalcResultWire & { verdict: string } = {

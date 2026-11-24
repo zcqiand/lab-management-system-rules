@@ -42,6 +42,8 @@ const REC_IDS = [REC_1, REC_2, REC_3, REC_4, REC_5];
 // （FK 必真），与 OBJ_A/OBJ_B + GB 13788-2024 组合不撞现行 PK。
 const NEG_PARAM = "IP-0002"; // method 行带 resultNonNegative 旗标
 const DIRTY_PARAM = "IP-0003"; // method 行 conditions 脏值（非 JSON）
+// 查找式改形夹具（2026-11-24 evaluate 查找式批）：techReq 样品属性过滤维度
+const BRAND_X = "BRAND-X";
 const BASE = "/api/calc";
 
 async function cleanupAll() {
@@ -65,10 +67,11 @@ async function cleanupAll() {
     .delete(inspectionTechnicalRequirements)
     .where(
       and(
-        eq(inspectionTechnicalRequirements.inspectionObjectCode, OBJ_A),
+        inArray(inspectionTechnicalRequirements.inspectionObjectCode, [OBJ_A, OBJ_B]),
         inArray(inspectionTechnicalRequirements.inspectionParameterCode, [
           PARAM,
           NEG_PARAM,
+          DIRTY_PARAM,
         ]),
         eq(inspectionTechnicalRequirements.judgmentStandardCode, STD),
       ),
@@ -136,6 +139,36 @@ beforeAll(async () => {
       valueType: "numeric",
       judgmentMode: "automatic",
       verificationStatus: "verified",
+      sortOrder: 0,
+    },
+    {
+      // 行 B（查找式改形夹具）：brand=BRAND-X 变体行，≥40——支撑样品属性过滤三态
+      inspectionObjectCode: OBJ_A,
+      inspectionParameterCode: PARAM,
+      judgmentStandardCode: STD,
+      comparison: "≥",
+      minValue: "40",
+      unit: "MPa",
+      valueType: "numeric",
+      judgmentMode: "automatic",
+      verificationStatus: "verified",
+      brand: BRAND_X,
+      sortOrder: 1,
+    },
+    {
+      // 空集夹具（spec 裁定 3）：DIRTY 链唯一 techReq 行且 brand 非空——
+      // sample.brand 不匹配 ⇒ 过滤后空集 ⇒ verdict ""
+      inspectionObjectCode: OBJ_B,
+      inspectionParameterCode: DIRTY_PARAM,
+      judgmentStandardCode: STD,
+      comparison: "≥",
+      minValue: "0.1",
+      unit: "%",
+      valueType: "numeric",
+      judgmentMode: "automatic",
+      verificationStatus: "verified",
+      brand: BRAND_X,
+      sortOrder: 0,
     },
     {
       // NEG_PARAM 参照行：无守卫时负均值会判「不合格」，有守卫强制 verdict ""
@@ -212,16 +245,20 @@ afterAll(async () => {
 });
 
 describe("POST /api/calc/evaluate", () => {
+  // 查找式改形（2026-11-24 spec 裁定 1/2/3/4）：请求只带 param+std+contexts(+sample)，
+  // formula/守卫旗标/techReq 全服务端读——formula/resultNonNegative/techReq 三请求键退役。
+
   fnTest(
     ["M06.F10.I01"],
-    "纯公式三组 contexts → strengths/mean 逐位（mean 只取有效组全精度）",
+    "查找式成功：param+std 选 OBJ_A 行 avg(R1,R2,R3)，techReq 行 A ≥30 → 合格",
     async () => {
       const res = await app.inject({
         method: "POST",
         url: `${BASE}/evaluate`,
         headers: authz,
         payload: {
-          formula: "avg(R1, R2, R3)",
+          parameterCode: PARAM,
+          testingStandardCode: STD,
           contexts: [
             { R1: 33, R2: 34, R3: 35 },
             { R1: 30, R2: 31, R3: 32 },
@@ -234,65 +271,102 @@ describe("POST /api/calc/evaluate", () => {
       expect(body.strengths).toEqual([34, 31, 36]);
       expect(body.mean).toBeCloseTo(101 / 3, 6);
       expect(body.errors).toEqual([]);
-      expect(body.verdict).toBe(""); // 无 techReq → 不产 verdict
+      expect(body.verdict).toBe("合格"); // techReq 行 A verified ≥30 服务侧判定
     },
   );
 
-  it("公式语法错 → 200 且 errors 含 FORMULA_PARSE_ERROR（错误进 errors 非 5xx）", async () => {
+  it("无 method 行（param 不存在）→ 404 CALC_METHOD_NOT_FOUND", async () => {
     const res = await app.inject({
       method: "POST",
       url: `${BASE}/evaluate`,
       headers: authz,
-      payload: { formula: "1+", contexts: [{ R1: 1 }, { R1: 2 }] },
+      payload: {
+        parameterCode: "IP-NONE",
+        testingStandardCode: STD,
+        contexts: [{ R1: 1, R2: 1, R3: 1 }],
+      },
     });
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(404);
+    expect(res.json().code).toBe("CALC_METHOD_NOT_FOUND");
+  });
+
+  it("旧形状请求（formula 键、缺 parameterCode）→ 400（改形退役键不再接受）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: { formula: "avg(R1, R2, R3)", contexts: [{ R1: 1 }] },
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
+  // ── 样品属性过滤（spec 裁定 3，人裁①）──────────────────────────────
+
+  it("无 sample → 零过滤 → sortOrder 升序行 A（≥30）→ 34 判合格", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: PARAM,
+        testingStandardCode: STD,
+        contexts: [{ R1: 33, R2: 34, R3: 35 }],
+      },
+    });
+    expect(res.json().verdict).toBe("合格");
+  });
+
+  it("sample.brand=BRAND-X → 行 B 精确行过过滤但 sort 1 → 行 A 通配 sort 0 仍胜 → 合格", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: PARAM,
+        testingStandardCode: STD,
+        contexts: [{ R1: 33, R2: 34, R3: 35 }],
+        sample: { brand: BRAND_X },
+      },
+    });
     const body = res.json();
-    expect(body.strengths).toEqual([null, null]);
-    expect(body.errors).toHaveLength(1);
-    expect(body.errors[0].code).toBe("FORMULA_PARSE_ERROR");
-    expect(body.mean).toBeNull();
+    expect(body.strengths).toEqual([34]);
+    expect(body.verdict).toBe("合格"); // spec 裁定 3：行属性空=通配不被排除，verified 后 sort 升序定胜负
   });
 
-  it("带 techReq → verdict 服务侧判定（≥+minValue 双向）", async () => {
-    const ok = await app.inject({
+  it("sample 全行非精确匹配（空集）→ verdict 空串（未选⇒不评定，spec 裁定 3）", async () => {
+    // DIRTY 链 techReq 仅 OBJ_B+DIRTY 一行且 brand=BRAND-X（非空）——
+    // sample.brand 不匹配 ⇒ 过滤后空集 ⇒ verdict ""
+    const res = await app.inject({
       method: "POST",
       url: `${BASE}/evaluate`,
       headers: authz,
       payload: {
-        formula: "avg(R1, R2, R3)",
+        parameterCode: DIRTY_PARAM,
+        testingStandardCode: STD,
         contexts: [{ R1: 33, R2: 34, R3: 35 }],
-        techReq: { comparison: "≥", minValue: 30 },
+        sample: { brand: "NO-SUCH-BRAND" },
       },
     });
-    expect(ok.json().verdict).toBe("合格");
-    const bad = await app.inject({
-      method: "POST",
-      url: `${BASE}/evaluate`,
-      headers: authz,
-      payload: {
-        formula: "avg(R1, R2, R3)",
-        contexts: [{ R1: 33, R2: 34, R3: 35 }],
-        techReq: { comparison: "≥", minValue: 40 },
-      },
-    });
-    expect(bad.json().verdict).toBe("不合格");
+    const body = res.json();
+    expect(body.strengths).toEqual([34]); // 计算照常
+    expect(body.errors).toEqual([]); // 脏 conditions 守卫不触发
+    expect(body.verdict).toBe(""); // 空集 ⇒ 不评定
   });
 
-  // ── 负值物理有效性守卫（2026-11-24 spec 裁定 3/4/5）─────────────────
+  // ── 负值物理有效性守卫（查找链：旗标服务端读 method.conditions）──────
 
   fnTest(
     ["M06.F10.I01"],
-    "旗标 true + mean<0 → errors 追加 NEGATIVE_RESULT + verdict 强制空（守卫先于 autoVerdict）",
+    "旗标行（NEG_PARAM）+ mean<0 → NEGATIVE_RESULT + verdict 强制空（服务端读 conditions）",
     async () => {
       const res = await app.inject({
         method: "POST",
         url: `${BASE}/evaluate`,
         headers: authz,
         payload: {
-          formula: "avg(R1, R2, R3)",
+          parameterCode: NEG_PARAM,
+          testingStandardCode: STD,
           contexts: [{ R1: -5, R2: -5, R3: -5 }],
-          techReq: { comparison: "≤", maxValue: 2 }, // 无守卫时 −5 ≤ 2 会判「合格」
-          resultNonNegative: true,
         },
       });
       expect(res.statusCode).toBe(200);
@@ -300,71 +374,91 @@ describe("POST /api/calc/evaluate", () => {
       expect(body.mean).toBe(-5); // 照实返回，不抹零
       expect(body.errors).toHaveLength(1);
       expect(body.errors[0].code).toBe("NEGATIVE_RESULT");
-      expect(body.verdict).toBe("");
+      expect(body.verdict).toBe(""); // 无守卫时 ≥0.1 会判「不合格」，守卫强制空
     },
   );
 
-  it("旗标 true + mean≥0 → 不触发（verdict 照常判定）", async () => {
+  it("旗标行 + mean≥0 → 不触发（verdict 照常判定）", async () => {
     const res = await app.inject({
       method: "POST",
       url: `${BASE}/evaluate`,
       headers: authz,
       payload: {
-        formula: "avg(R1, R2, R3)",
+        parameterCode: NEG_PARAM,
+        testingStandardCode: STD,
         contexts: [{ R1: 33, R2: 34, R3: 35 }],
-        techReq: { comparison: "≥", minValue: 30 },
-        resultNonNegative: true,
       },
     });
     const body = res.json();
     expect(body.errors).toEqual([]);
-    expect(body.verdict).toBe("合格");
+    expect(body.verdict).toBe("合格"); // ≥0.1
   });
 
-  it("mean=0 与全无效组（CONTEXT_KEY_MISSING）均不触发守卫", async () => {
-    const zero = await app.inject({
-      method: "POST",
-      url: `${BASE}/evaluate`,
-      headers: authz,
-      payload: {
-        formula: "avg(R1, R2, R3)",
-        contexts: [{ R1: 0, R2: 0, R3: 0 }],
-        resultNonNegative: true,
-      },
-    });
-    expect(zero.json().errors).toEqual([]); // 0 不触发（< 0 严格）
-
-    const missing = await app.inject({
-      method: "POST",
-      url: `${BASE}/evaluate`,
-      headers: authz,
-      payload: {
-        formula: "avg(R1, R2)",
-        contexts: [{ R1: 1 }],
-        resultNonNegative: true,
-      },
-    });
-    const mbody = missing.json();
-    expect(mbody.mean).toBeNull();
-    // 原引擎错误保留，守卫不追加（mean null 非负值）
-    expect(mbody.errors).toHaveLength(1);
-    expect(mbody.errors[0].code).toBe("CONTEXT_KEY_MISSING");
-  });
-
-  it("旗标缺省 + mean<0 → 零行为变化（缺省不守卫，禁兜底只认 === true）", async () => {
+  it("旗标行 + mean=0 → 不触发（< 0 严格）；0 < 0.1 → 不合格", async () => {
     const res = await app.inject({
       method: "POST",
       url: `${BASE}/evaluate`,
       headers: authz,
       payload: {
-        formula: "avg(R1, R2, R3)",
+        parameterCode: NEG_PARAM,
+        testingStandardCode: STD,
+        contexts: [{ R1: 0, R2: 0, R3: 0 }],
+      },
+    });
+    const body = res.json();
+    expect(body.mean).toBe(0);
+    expect(body.errors).toEqual([]); // 0 不触发守卫
+    expect(body.verdict).toBe("不合格");
+  });
+
+  it("无旗标行（PARAM）+ mean<0 → 零守卫行为（禁兜底只认 conditions === true）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: PARAM,
+        testingStandardCode: STD,
         contexts: [{ R1: -5, R2: -5, R3: -5 }],
-        techReq: { comparison: "≤", maxValue: 2 },
       },
     });
     const body = res.json();
     expect(body.errors).toEqual([]); // 不新增 NEGATIVE_RESULT
-    expect(body.verdict).toBe("合格"); // 旧行为原样（live 事故形状，旗标面圈定后不可达）
+    expect(body.verdict).toBe("不合格"); // 行 A ≥30：-5 < 30
+  });
+
+  it("脏 conditions（非 JSON）→ 宽读旗标 off、不 500", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: DIRTY_PARAM,
+        testingStandardCode: STD,
+        contexts: [{ R1: -5, R2: -5, R3: -5 }],
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.mean).toBe(-5);
+    expect(body.errors).toEqual([]); // 不触发守卫
+  });
+
+  it("缺键组（CONTEXT_KEY_MISSING）→ mean null，守卫不追加", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: PARAM,
+        testingStandardCode: STD,
+        contexts: [{ R1: 1 }],
+      },
+    });
+    const body = res.json();
+    expect(body.mean).toBeNull();
+    expect(body.errors).toHaveLength(1);
+    expect(body.errors[0].code).toBe("CONTEXT_KEY_MISSING");
   });
 });
 

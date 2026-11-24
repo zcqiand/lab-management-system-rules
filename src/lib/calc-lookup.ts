@@ -1,0 +1,93 @@
+// calc 查找 helper（2026-11-24 evaluate 查找式批，spec 裁定 2/3）：
+// selectCalcMethod = records 同构选行（param+std 过滤，obj 升序首个）；
+// lookupTechReq = obj/param/judgmentStandard 查行 + 样品属性过滤 + verified
+// 优先、sortOrder 升序取首。evaluate 与 records 共用——选择逻辑单源，
+// 不再前端/rules 各抄一遍（spec §2 动机 2）。
+import { and, asc, eq, sql } from "drizzle-orm";
+import { db } from "../db/client.js";
+import {
+  inspectionCalculationMethods,
+  inspectionTechnicalRequirements,
+} from "../db/schema.js";
+import type { TechReqLike } from "./verdict.js";
+
+type MethodRow = typeof inspectionCalculationMethods.$inferSelect;
+type TechReqRow = typeof inspectionTechnicalRequirements.$inferSelect;
+
+/** 样品属性上下文（shared CalcSampleContext 镜像；前端 specification → wire spec）。 */
+export interface CalcSample {
+  brand?: string;
+  grade?: string;
+  spec?: string;
+  model?: string;
+}
+
+/** param+std 选方法行：多行取 inspectionObjectCode 升序首个（裁定 2，records 同构）。 */
+export async function selectCalcMethod(
+  parameterCode: string,
+  testingStandardCode: string,
+): Promise<MethodRow | undefined> {
+  const rows = await db
+    .select()
+    .from(inspectionCalculationMethods)
+    .where(
+      and(
+        eq(inspectionCalculationMethods.inspectionParameterCode, parameterCode),
+        eq(inspectionCalculationMethods.testingStandardCode, testingStandardCode),
+      ),
+    )
+    .orderBy(asc(inspectionCalculationMethods.inspectionObjectCode))
+    .limit(1);
+  return rows[0];
+}
+
+/** 样品属性过滤（spec 裁定 3 人裁）：行属性非空且 ≠ sample 对应键 ⇒ 排除；
+ * 行属性空=通配不过滤（镜像现前端 reqOptions 过滤语义）；
+ * sample 键缺失/空串=该维度不过滤。sample 缺省=零过滤。 */
+function passesSampleFilter(row: TechReqRow, sample: CalcSample | undefined): boolean {
+  if (!sample) return true;
+  const dims = ["brand", "grade", "spec", "model"] as const;
+  for (const dim of dims) {
+    const want = sample[dim];
+    if (want == null || want === "") continue; // 键缺失/空串=该维度不过滤
+    const have = row[dim];
+    if (have != null && have !== "" && have !== want) return false; // 非空且不等 ⇒ 排除
+  }
+  return true;
+}
+
+/** techReq 选行：verified 优先、sortOrder 升序（SQL 排序镜像 records 原查询），
+ * 样品过滤查询后内存过滤（裁定 3），TechReqLike Number() 映射原样。 */
+export async function lookupTechReq(
+  method: MethodRow,
+  parameterCode: string,
+  testingStandardCode: string,
+  sample?: CalcSample,
+): Promise<TechReqLike | undefined> {
+  const rows = await db
+    .select()
+    .from(inspectionTechnicalRequirements)
+    .where(
+      and(
+        eq(
+          inspectionTechnicalRequirements.inspectionObjectCode,
+          method.inspectionObjectCode,
+        ),
+        eq(inspectionTechnicalRequirements.inspectionParameterCode, parameterCode),
+        eq(inspectionTechnicalRequirements.judgmentStandardCode, testingStandardCode),
+      ),
+    )
+    .orderBy(
+      sql`case when ${inspectionTechnicalRequirements.verificationStatus} = 'verified' then 0 else 1 end`,
+      asc(inspectionTechnicalRequirements.sortOrder),
+    );
+  const tr = rows.filter((r) => passesSampleFilter(r, sample))[0];
+  return tr
+    ? {
+        comparison: tr.comparison,
+        minValue: tr.minValue != null ? Number(tr.minValue) : null,
+        maxValue: tr.maxValue != null ? Number(tr.maxValue) : null,
+        valueType: tr.valueType,
+      }
+    : undefined;
+}
