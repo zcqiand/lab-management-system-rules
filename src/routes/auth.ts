@@ -4,8 +4,9 @@
 //           lab 自签 JWT（不透传 saas token）→ 写 user/membership 快照。
 //   me    = bearer 解 payload（不验签，镜像 nextjs bearer.ts）读快照；
 //           miss 一律 401 可恢复态，禁 demo 兜底（ADR-0019）。
-// R2 裁量：refresh / switch-tenant / sso / menus / permissions / native-login
-// / logout 共 8 op 挂账 R3+（alignment declared_gap）。
+// R2 裁量：switch-tenant / sso / menus / permissions / native-login / logout
+// 共 7 op 挂账 R3+（alignment declared_gap）；refresh 已落地（M01.F05.I04，
+// 2026-11-24 refresh-token 链批）。
 import type { FastifyInstance, FastifyReply } from "fastify";
 import type { SaasFetch } from "../lib/auth/saas-client.js";
 import { createSaasClient } from "../lib/auth/saas-client.js";
@@ -109,6 +110,72 @@ export async function authRoutes(
     return json(reply, 200, {
       token: await signer.issue(user.id, currentTenantId),
       ...(refreshToken ? { refreshToken } : {}),
+      user,
+      tenants,
+    });
+  });
+
+  app.post("/api/auth/refresh", async (req, reply) => {
+    const body = (req.body ?? {}) as { refreshToken?: string };
+    const rt = String(body.refreshToken ?? "");
+    if (!rt) {
+      return json(reply, 401, { code: "UNAUTHORIZED", message: "Invalid refresh token" });
+    }
+
+    // 双验签闸：签名 + typ=refresh（access token 冒充 RT 在此拒绝）。
+    let sub: string;
+    let saasRt: string;
+    try {
+      const claims = await signer.verify(rt, "refresh");
+      const embedded = (claims as { saas_refresh_token?: string }).saas_refresh_token;
+      if (!embedded) throw new Error("missing saas_refresh_token claim");
+      sub = claims.sub;
+      saasRt = embedded;
+    } catch {
+      return json(reply, 401, { code: "UNAUTHORIZED", message: "Invalid refresh token" });
+    }
+
+    // saas grant 轮换：invalid_grant（未知/已用 RT）归一 401、不可达归一 502（R4）；
+    // ok 但缺新 RT = saas 轮换契约违约 → 502（非客户端错）。
+    const grant = await saas.proxyRefresh(saasRt);
+    if (grant.kind === "invalid_grant") {
+      return json(reply, 401, { code: "UNAUTHORIZED", message: "Invalid refresh token" });
+    }
+    if (grant.kind === "unavailable") {
+      return json(reply, 502, {
+        code: "SAAS_UNAVAILABLE",
+        message: "saas IdP unavailable",
+      });
+    }
+    const newSaasRt = grant.body.refreshToken ?? "";
+    if (!newSaasRt) {
+      return json(reply, 502, {
+        code: "SAAS_UNAVAILABLE",
+        message: "saas refresh grant missing rotated refreshToken",
+      });
+    }
+
+    // 快照回读（miss = 会话态丢失，客户端重登恢复——镜像 me 语义）。
+    const user = getUserSnapshot(sub);
+    if (!user) {
+      return json(reply, 401, {
+        code: "USER_UNAVAILABLE",
+        message: `user snapshot unavailable for user ${sub}; re-login to recover`,
+      });
+    }
+    const tenants = getMembershipSnapshot(sub);
+    if (!tenants) {
+      return json(reply, 401, {
+        code: "MEMBERSHIP_UNAVAILABLE",
+        message: `membership snapshot unavailable for user ${sub}; refresh to recover`,
+      });
+    }
+
+    return json(reply, 200, {
+      // tenant_id 从快照回读（RT claims 不嵌 tenant——issueRefresh 面），
+      // 与 login 的 currentTenantId 语义同源（快照首租户）。
+      token: await signer.issue(sub, tenants[0]?.tenantId ?? null),
+      refreshToken: await signer.issueRefresh(sub, newSaasRt),
       user,
       tenants,
     });
