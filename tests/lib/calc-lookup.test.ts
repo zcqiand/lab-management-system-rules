@@ -14,7 +14,7 @@ import { lookupTechReq, selectCalcMethod } from "@/lib/calc-lookup.js";
 
 const OBJ_1 = "OBJ-PG-T-LOOKUP-A"; // 升序在前
 const OBJ_2 = "OBJ-PG-T-LOOKUP-B"; // 升序在后
-const PARAM = "IP-0009"; // 种子真行（FK 必真）
+const PARAM = "IP-0012"; // 种子真行（FK 必真）且种子/他测试零方法行——独占 (param,std) 维度防 vitest 并行互撞（IP-0009 与 routes/calc.test.ts 夹具同维度已被终审 Important-1 实锤 6/8 假红）
 const PARAM_B = "IP-0002"; // 空集面第二参数（种子真行）
 const STD = "GB 13788-2024";
 const BRAND_X = "BRAND-X";

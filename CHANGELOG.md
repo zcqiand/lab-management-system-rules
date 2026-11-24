@@ -10,8 +10,20 @@
   not exist`——Task 2 漏改镜像，live floor 才暴露，gate vitest mock 层不触发）。
   report-names 三表（inspectionObjectReportNames / ReportNameStandards /
   ReportNameInterfaces / InterfaceLinks）的 report_name_code 合法保留不动。
+- **终审修复（Important-1）**：tests/lib/calc-lookup.test.ts 夹具维度
+  `IP-0009 → IP-0012`（IP-0009+GB 13788-2024 与 tests/routes/calc.test.ts
+  beforeAll 夹具同 (param,std) 维度——selectCalcMethod 按 (param,std) 过滤
+  obj 升序，routes 行 `OBJ-PG-T-CALC` < lookup 行 `OBJ-PG-T-LOOKUP-A`，
+  vitest 并行两文件同跑时 routes 行存在即 lookup 6/8 假红；红证据
+  `_work/t-final-fix-red.log` 探针行在场 6红 → 改维度后同探针在场 8/8 绿
+  → 探针清除全套 134/134）。IP-0012 选型：种子真行（FK 必真）+ 种子零方法行
+  + routes 仅 IP-0005/IP-0009 建方法行、IP-0010 被 records REC_2 钉
+  「无方法行→404」不可用。
 - **同步清单**：shared d3e9489（契约+迁移）/ nextjs 2a7cadb（查找式前端）/
   CT（calc.test.ts 查找式断言重写）/ springboot / aspnetcore / react+vue（Task 5-7）。
+  **终审遗留人批候选**：rails/fastapi/django 仍映射已删 report_name_code 列
+  （spec §4 半径表未列三仓，与 aspnetcore Task 6 同族——已断路径批前既有
+  specimen_count 漂移在案），扩批待人裁。
 
 ### calc 负值物理有效性守卫（2026-11-24 人批「② +① 执行」，spec `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-negative-guard-design.md`）
 
