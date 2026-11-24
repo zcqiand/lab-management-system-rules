@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### fix(dev): `npm run dev` 支持 `.env` 直读——dev script 挂 `--env-file-if-exists=.env`
+
+- env-required.ts 报错文本承诺「Set via .env (dev)」但 tsx 不自动加载 .env——
+  裸 `npm run dev` 恒炸 DATABASE_URL fail-fast，.env 路径是空头支票。dev script
+  改 `tsx --env-file-if-exists=.env src/server.ts`（Node 22.9+/24 键；缺 .env
+  不炸，fresh clone 仍走 inline env；**prod 零影响**——容器 CMD 直跑
+  `tsx src/server.ts` 不经 npm script，env 由 deploy env-file 注入）。
+- `.env` 自 `.env.example` 复制（已 gitignore；dev 值=家族值表 families/lab.md
+  X18 槽）。
+
 ### evaluate 查找式改形（2026-11-24 人批，spec `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-evaluate-lookup-design.md`）
 
 - `src/db/schema.ts` inspectionCalculationMethods 删 `reportNameCode` 列声明 +
