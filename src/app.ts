@@ -52,6 +52,7 @@ export async function buildApp(
     requireEnv("LAB_JWT_SECRET"),
     requireEnv("LAB_JWT_ISSUER"),
     Number(requireEnv("LAB_JWT_TTL_SECONDS")),
+    Number(requireEnv("LAB_JWT_REFRESH_TTL_SECONDS")),
   );
   app.decorate("labJwt", labJwt);
 

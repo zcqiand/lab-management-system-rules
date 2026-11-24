@@ -12,3 +12,4 @@ process.env.LAB_SAAS_CLIENT_ID ??= "lab-management";
 process.env.LAB_JWT_SECRET ??= "rules-test-secret-0123456789abcdef-32bytes!";
 process.env.LAB_JWT_ISSUER ??= "lab-rules-test";
 process.env.LAB_JWT_TTL_SECONDS ??= "3600";
+process.env.LAB_JWT_REFRESH_TTL_SECONDS ??= "604800";

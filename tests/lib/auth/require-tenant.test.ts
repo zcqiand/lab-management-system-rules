@@ -4,7 +4,7 @@ import { requireTenant } from "@/lib/auth/require-tenant.js";
 
 // 工程设施测试不挂业务 fn-ID（fn.ts 纪律）
 const SECRET = "rules-test-secret-0123456789abcdef-32bytes!";
-const signer = new LabJwtSigner(SECRET, "lab-rules-test", 3600);
+const signer = new LabJwtSigner(SECRET, "lab-rules-test", 3600, 604800);
 
 const ENVELOPE = {
   code: "UNAUTHORIZED",

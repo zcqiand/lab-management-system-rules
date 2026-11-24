@@ -74,6 +74,7 @@ if [ ! -f "$BASE/rules.env" ]; then
     printf 'LAB_JWT_SECRET=%s\n' "$LAB_JWT_SECRET"
     printf 'LAB_JWT_ISSUER=lab-management-system\n'
     printf 'LAB_JWT_TTL_SECONDS=3600\n'
+    printf 'LAB_JWT_REFRESH_TTL_SECONDS=604800\n'
   } > "$BASE/rules.env"
   chown deploy:deploy "$BASE/rules.env" 2>/dev/null || true
   chmod 600 "$BASE/rules.env"
@@ -109,6 +110,7 @@ append_if_missing LAB_SAAS_CLIENT_ID 'lab-management'
 append_if_missing LAB_JWT_SECRET "$LAB_JWT_SECRET"
 append_if_missing LAB_JWT_ISSUER 'lab-management-system'
 append_if_missing LAB_JWT_TTL_SECONDS '3600'
+append_if_missing LAB_JWT_REFRESH_TTL_SECONDS '604800'
 
 # nginx vhost 重渲染(每次 deploy 都跑,ADR-0018:容器端口变了 vhost 必须跟)。
 # 模板每次都从 master 拉最新 —— VPS 本地老模板会渲染出老端口全家族 502(2026-09-03 事故)。

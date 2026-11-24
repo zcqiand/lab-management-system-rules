@@ -5,12 +5,12 @@
 // - alg 固定 HS256（alg=none / 改 alg 一律拒绝——jose 按给定 key 校验 alg）
 // - verify 同步恒等 + iss + exp 校验
 //
-// 差异（jose 无同步验签面）：verify 为 async。refresh token 面不在 R2
-// 范围（挂账 R3+），构造器省 refreshTtlSeconds。
+// 差异（jose 无同步验签面）：verify 为 async。
 import { SignJWT, jwtVerify } from "jose";
 
 const ALG = "HS256";
 const TYP_ACCESS = "access";
+const TYP_REFRESH = "refresh";
 const MIN_SECRET_BYTES = 32;
 
 export interface JwtClaims {
@@ -27,8 +27,14 @@ export class LabJwtSigner {
   private readonly secret: Uint8Array;
   private readonly issuer: string;
   private readonly accessTtlSeconds: number;
+  private readonly refreshTtlSeconds: number;
 
-  constructor(secret: string, issuer: string, accessTtlSeconds: number) {
+  constructor(
+    secret: string,
+    issuer: string,
+    accessTtlSeconds: number,
+    refreshTtlSeconds: number,
+  ) {
     if (!secret) {
       throw new Error("LAB_JWT_SECRET required (>=32 bytes). Set via env var or config.");
     }
@@ -43,6 +49,7 @@ export class LabJwtSigner {
     this.secret = new TextEncoder().encode(secret);
     this.issuer = issuer;
     this.accessTtlSeconds = accessTtlSeconds;
+    this.refreshTtlSeconds = refreshTtlSeconds;
   }
 
   /** Access token。tenantId 可空。 */
@@ -59,12 +66,36 @@ export class LabJwtSigner {
       .sign(this.secret);
   }
 
-  /** 验签 + iss + exp 校验（jose jwtVerify 一并做 alg/签名/exp；iss 显式对拍）。失败抛错。 */
-  async verify(token: string): Promise<JwtClaims> {
+  /** Refresh token。载荷嵌 saas_refresh_token（M01.F05.I04），lab 侧无 DB 持久化。
+   *  镜像 nextjs issueRefresh：saas token 空 throw，禁空 claim 签发。 */
+  async issueRefresh(userId: string, saasRefreshToken: string): Promise<string> {
+    if (!saasRefreshToken) {
+      throw new Error("saasRefreshToken required for refresh token");
+    }
+    const now = Math.floor(Date.now() / 1000);
+    return new SignJWT({
+      saas_refresh_token: saasRefreshToken,
+      typ: TYP_REFRESH,
+    })
+      .setProtectedHeader({ alg: ALG, typ: "JWT" })
+      .setSubject(userId)
+      .setIssuedAt(now)
+      .setExpirationTime(now + this.refreshTtlSeconds)
+      .setIssuer(this.issuer)
+      .sign(this.secret);
+  }
+
+  /** 验签 + iss + exp 校验（jose jwtVerify 一并做 alg/签名/exp；iss 显式对拍）。失败抛错。
+   *  expectedTyp 给定时校验 typ claim（R3：access/refresh 不串道）。 */
+  async verify(token: string, expectedTyp?: "access" | "refresh"): Promise<JwtClaims> {
     const { payload } = await jwtVerify(token, this.secret, {
       issuer: this.issuer,
       algorithms: [ALG],
     });
-    return payload as JwtClaims;
+    const claims = payload as JwtClaims;
+    if (expectedTyp && claims.typ !== expectedTyp) {
+      throw new Error(`typ mismatch: expected ${expectedTyp}, got ${claims.typ}`);
+    }
+    return claims;
   }
 }
