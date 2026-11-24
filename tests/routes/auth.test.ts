@@ -12,6 +12,7 @@ const okSaas =
 const aliceSaas = {
   userId: "saas-user-1",
   accessToken: "saas-access-token",
+  refreshToken: "saas-rt-alice-1",
   user: { id: "saas-user-1", username: "alice", displayName: "Alice" },
   currentTenantId: "tenant-uuid-1",
   availableTenants: [
@@ -44,6 +45,24 @@ describe("POST /api/auth/login", () => {
       const claims = await app.labJwt.verify(body.token);
       expect(claims.tenant_id).toBe("tenant-uuid-1");
       expect(claims.sub).toBe("saas-user-1");
+      expect(typeof body.refreshToken).toBe("string");
+      expect(body.refreshToken.split(".")).toHaveLength(3);
+      const rtClaims = await app.labJwt.verify(body.refreshToken, "refresh");
+      expect(rtClaims.saas_refresh_token).toBe("saas-rt-alice-1");
+      await app.close();
+    },
+  );
+
+  fnTest(
+    ["M01.F05.I01"],
+    "saas 响应无 refreshToken → 本仓响应省略 refreshToken 键（ADR-0019）",
+    async () => {
+      const noRt = { ...aliceSaas } as Record<string, unknown>;
+      delete noRt.refreshToken;
+      const app = await buildApp({ saasFetch: okSaas(noRt) });
+      const res = await login(app, { username: "alice", password: "dev123456" });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().refreshToken).toBeUndefined();
       await app.close();
     },
   );

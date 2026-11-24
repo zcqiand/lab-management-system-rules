@@ -100,8 +100,15 @@ export async function authRoutes(
     putUserSnapshot(user.id, user);
     putMembershipSnapshot(user.id, tenants);
 
+    // refreshToken：saas 下发的 RT 内嵌进 lab 自签 refresh JWT（M01.F05.I04）；
+    // saas 未发（缺键/空）时省略键——禁空 claim 签发、禁 demo 兜底（ADR-0019）。
+    const refreshToken = saasLogin.refreshToken
+      ? await signer.issueRefresh(user.id, saasLogin.refreshToken)
+      : undefined;
+
     return json(reply, 200, {
       token: await signer.issue(user.id, currentTenantId),
+      ...(refreshToken ? { refreshToken } : {}),
       user,
       tenants,
     });
