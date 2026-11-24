@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### evaluate 查找式改形（2026-11-24 人批，spec `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-evaluate-lookup-design.md`）
+
+- `src/db/schema.ts` inspectionCalculationMethods 删 `reportNameCode` 列声明 +
+  `calc_rule_report_fk` FK 声明（report_name_code 列已随本批 V019 迁移退役；
+  drizzle select 全列、声明残留 → live 42703 `column "report_name_code" does
+  not exist`——Task 2 漏改镜像，live floor 才暴露，gate vitest mock 层不触发）。
+  report-names 三表（inspectionObjectReportNames / ReportNameStandards /
+  ReportNameInterfaces / InterfaceLinks）的 report_name_code 合法保留不动。
+- **同步清单**：shared d3e9489（契约+迁移）/ nextjs 2a7cadb（查找式前端）/
+  CT（calc.test.ts 查找式断言重写）/ springboot / aspnetcore / react+vue（Task 5-7）。
+
 ### calc 负值物理有效性守卫（2026-11-24 人批「② +① 执行」，spec `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-negative-guard-design.md`）
 
 - **背景**：live 实锤——氯离子卡 V44/V43 填反 → 公式产出负质量分数 → evaluate 纯
