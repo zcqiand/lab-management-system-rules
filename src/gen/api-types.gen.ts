@@ -1246,7 +1246,11 @@ export interface components {
     };
     CalcError: {
       /** @enum {string} */
-      code: "FORMULA_PARSE_ERROR" | "CONTEXT_KEY_MISSING" | "DIVIDE_BY_ZERO";
+      code:
+        | "FORMULA_PARSE_ERROR"
+        | "CONTEXT_KEY_MISSING"
+        | "DIVIDE_BY_ZERO"
+        | "NEGATIVE_RESULT";
       /**
        * Format: int32
        * @description 语法错位置（FORMULA_PARSE_ERROR 专用）
@@ -1268,6 +1272,12 @@ export interface components {
       }[];
       /** @description 判定参照；缺省 = 不产 verdict（返回 ""） */
       techReq?: components["schemas"]["CalcTechReqRef"];
+      /**
+       * @description 计算方法行 conditions 携带的物理非负旗标（2026-11-24 spec 裁定 3：true 时
+       *     mean<0 ⇒ errors 追加 NEGATIVE_RESULT 且 verdict=""——物理有效性守卫；
+       *     缺省/false 不守卫，禁兜底只认 === true）
+       */
+      resultNonNegative?: boolean;
     };
     CalcEvaluationResult: {
       /** @description 逐组结果；无效组 = null（非 0，不兜 0） */

@@ -12,6 +12,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
 import { autoVerdict, type TechReqLike } from "../lib/verdict.js";
+import { parseNonNegativeFlag } from "../lib/calc-conditions.js";
 import { evaluateFormula } from "../lib/calc-engine/evaluate.js";
 import {
   inspectionCalculationMethods,
@@ -23,6 +24,7 @@ interface EvaluateBody {
   formula?: unknown;
   contexts?: unknown;
   techReq?: unknown;
+  resultNonNegative?: unknown;
 }
 
 interface CalcResultWire {
@@ -30,6 +32,14 @@ interface CalcResultWire {
   mean: number | null;
   errors: unknown[];
 }
+
+/** 负值守卫错误（2026-11-24 spec 裁定 3）：路由层 wire 组装，不进引擎
+ * CalcErrorCode（内核五文件 byte 等价纪律——引擎错误码面不动）。契约面
+ * CalcError.code 枚举加宽随 shared 7046031。 */
+const NEGATIVE_RESULT_ERROR = {
+  code: "NEGATIVE_RESULT",
+  message: "计算结果为负，物理量不可为负，请核对录入",
+} as const;
 
 /** ext（jsonb）→ 单组 context：只收 typeof number 且 finite 的键值。 */
 function extToContext(ext: unknown): Record<string, number> {
@@ -57,9 +67,20 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
       formula: String(body.formula),
       contexts: body.contexts as Record<string, number>[],
     });
+    // 负值物理有效性守卫（2026-11-24 spec 裁定 3/5）：旗标 true 且 mean<0 ⇒
+    // errors 追加 NEGATIVE_RESULT、verdict 强制 ""（守卫先于 autoVerdict）；
+    // mean 照实返回不抹零。缺省/false 不守卫（禁兜底只认 === true）。
+    const guarded =
+      body.resultNonNegative === true && result.mean !== null && result.mean < 0;
     const techReq = body.techReq as TechReqLike | undefined;
-    const verdict = techReq ? autoVerdict(result.mean ?? undefined, techReq) : "";
-    return reply.send({ ...result, verdict });
+    const verdict =
+      guarded || !techReq ? "" : autoVerdict(result.mean ?? undefined, techReq);
+    const wire: CalcResultWire & { verdict: string } = {
+      ...result,
+      errors: guarded ? [...result.errors, NEGATIVE_RESULT_ERROR] : result.errors,
+      verdict,
+    };
+    return reply.send(wire);
   });
 
   app.get("/api/calc/records/:recordId", async (req, reply) => {
@@ -103,6 +124,10 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
       formula: method.formula,
       contexts: [extToContext(rec.ext)],
     });
+    // 负值守卫 records 侧（2026-11-24 spec 裁定 3）：服务直读 method 行
+    // conditions 解析旗标，不依赖请求——复现链与录入链同守卫。
+    const guarded =
+      parseNonNegativeFlag(method.conditions) && result.mean !== null && result.mean < 0;
     const trs = await db
       .select()
       .from(inspectionTechnicalRequirements)
@@ -130,8 +155,13 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
           valueType: tr.valueType,
         }
       : undefined;
-    const verdict = autoVerdict(result.mean ?? undefined, techReq);
-    const wire: CalcResultWire & { verdict: string } = { ...result, verdict };
+    const verdict =
+      guarded || !techReq ? "" : autoVerdict(result.mean ?? undefined, techReq);
+    const wire: CalcResultWire & { verdict: string } = {
+      ...result,
+      errors: guarded ? [...result.errors, NEGATIVE_RESULT_ERROR] : result.errors,
+      verdict,
+    };
     return reply.send(wire);
   });
 }

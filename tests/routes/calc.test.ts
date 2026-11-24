@@ -35,7 +35,13 @@ const SAMPLE = "SAMPLE-FM-0017";
 const REC_1 = "r2-calc-rec-1";
 const REC_2 = "r2-calc-rec-2";
 const REC_3 = "r2-calc-rec-3";
-const REC_IDS = [REC_1, REC_2, REC_3];
+const REC_4 = "r2-calc-rec-4";
+const REC_5 = "r2-calc-rec-5";
+const REC_IDS = [REC_1, REC_2, REC_3, REC_4, REC_5];
+// 守卫夹具参数（2026-11-24 负值守卫批）：IP-0002/IP-0003 在 lab_test 种子有真行
+// （FK 必真），与 OBJ_A/OBJ_B + GB 13788-2024 组合不撞现行 PK。
+const NEG_PARAM = "IP-0002"; // method 行带 resultNonNegative 旗标
+const DIRTY_PARAM = "IP-0003"; // method 行 conditions 脏值（非 JSON）
 const BASE = "/api/calc";
 
 async function cleanupAll() {
@@ -47,7 +53,12 @@ async function cleanupAll() {
     .where(
       and(
         inArray(inspectionCalculationMethods.inspectionObjectCode, [OBJ_A, OBJ_B]),
-        inArray(inspectionCalculationMethods.inspectionParameterCode, [PARAM, "IP-0009"]),
+        inArray(inspectionCalculationMethods.inspectionParameterCode, [
+          PARAM,
+          "IP-0009",
+          NEG_PARAM,
+          DIRTY_PARAM,
+        ]),
       ),
     );
   await db
@@ -55,7 +66,10 @@ async function cleanupAll() {
     .where(
       and(
         eq(inspectionTechnicalRequirements.inspectionObjectCode, OBJ_A),
-        eq(inspectionTechnicalRequirements.inspectionParameterCode, PARAM),
+        inArray(inspectionTechnicalRequirements.inspectionParameterCode, [
+          PARAM,
+          NEG_PARAM,
+        ]),
         eq(inspectionTechnicalRequirements.judgmentStandardCode, STD),
       ),
     );
@@ -92,18 +106,50 @@ beforeAll(async () => {
       algorithmType: "manual",
       formula: null,
     },
+    {
+      // 负值守卫夹具（2026-11-24）：conditions 携带 resultNonNegative 旗标
+      inspectionObjectCode: OBJ_A,
+      inspectionParameterCode: NEG_PARAM,
+      testingStandardCode: STD,
+      algorithmType: "formula",
+      formula: "avg(R1, R2, R3)",
+      conditions: '{"resultNonNegative":true}',
+    },
+    {
+      // 脏值夹具：conditions 非 JSON——宽读为旗标 off，evaluate 不得 500
+      inspectionObjectCode: OBJ_B,
+      inspectionParameterCode: DIRTY_PARAM,
+      testingStandardCode: STD,
+      algorithmType: "formula",
+      formula: "avg(R1, R2, R3)",
+      conditions: "not-json",
+    },
   ]);
-  await db.insert(inspectionTechnicalRequirements).values({
-    inspectionObjectCode: OBJ_A,
-    inspectionParameterCode: PARAM,
-    judgmentStandardCode: STD,
-    comparison: "≥",
-    minValue: "30",
-    unit: "MPa",
-    valueType: "numeric",
-    judgmentMode: "automatic",
-    verificationStatus: "verified",
-  });
+  await db.insert(inspectionTechnicalRequirements).values([
+    {
+      inspectionObjectCode: OBJ_A,
+      inspectionParameterCode: PARAM,
+      judgmentStandardCode: STD,
+      comparison: "≥",
+      minValue: "30",
+      unit: "MPa",
+      valueType: "numeric",
+      judgmentMode: "automatic",
+      verificationStatus: "verified",
+    },
+    {
+      // NEG_PARAM 参照行：无守卫时负均值会判「不合格」，有守卫强制 verdict ""
+      inspectionObjectCode: OBJ_A,
+      inspectionParameterCode: NEG_PARAM,
+      judgmentStandardCode: STD,
+      comparison: "≥",
+      minValue: "0.1",
+      unit: "%",
+      valueType: "numeric",
+      judgmentMode: "automatic",
+      verificationStatus: "verified",
+    },
+  ]);
   await db.insert(testRecords).values([
     {
       id: REC_1,
@@ -131,6 +177,28 @@ beforeAll(async () => {
       parameterCode: "IP-0009",
       standardCode: STD,
       ext: { R1: 10 },
+      requirement: "-",
+      result: "-",
+      tenantId: "tenant-A",
+    },
+    {
+      // NEG_PARAM：ext 负值组 → mean -5（守卫应触发）
+      id: REC_4,
+      sampleId: SAMPLE,
+      parameterCode: NEG_PARAM,
+      standardCode: STD,
+      ext: { R1: -5, R2: -5, R3: -5 },
+      requirement: "-",
+      result: "-",
+      tenantId: "tenant-A",
+    },
+    {
+      // DIRTY_PARAM：ext 负值组 → mean -5（脏值夹具应不触发不 500）
+      id: REC_5,
+      sampleId: SAMPLE,
+      parameterCode: DIRTY_PARAM,
+      standardCode: STD,
+      ext: { R1: -5, R2: -5, R3: -5 },
       requirement: "-",
       result: "-",
       tenantId: "tenant-A",
@@ -209,6 +277,95 @@ describe("POST /api/calc/evaluate", () => {
     });
     expect(bad.json().verdict).toBe("不合格");
   });
+
+  // ── 负值物理有效性守卫（2026-11-24 spec 裁定 3/4/5）─────────────────
+
+  fnTest(
+    ["M06.F10.I01"],
+    "旗标 true + mean<0 → errors 追加 NEGATIVE_RESULT + verdict 强制空（守卫先于 autoVerdict）",
+    async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: `${BASE}/evaluate`,
+        headers: authz,
+        payload: {
+          formula: "avg(R1, R2, R3)",
+          contexts: [{ R1: -5, R2: -5, R3: -5 }],
+          techReq: { comparison: "≤", maxValue: 2 }, // 无守卫时 −5 ≤ 2 会判「合格」
+          resultNonNegative: true,
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.mean).toBe(-5); // 照实返回，不抹零
+      expect(body.errors).toHaveLength(1);
+      expect(body.errors[0].code).toBe("NEGATIVE_RESULT");
+      expect(body.verdict).toBe("");
+    },
+  );
+
+  it("旗标 true + mean≥0 → 不触发（verdict 照常判定）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        formula: "avg(R1, R2, R3)",
+        contexts: [{ R1: 33, R2: 34, R3: 35 }],
+        techReq: { comparison: "≥", minValue: 30 },
+        resultNonNegative: true,
+      },
+    });
+    const body = res.json();
+    expect(body.errors).toEqual([]);
+    expect(body.verdict).toBe("合格");
+  });
+
+  it("mean=0 与全无效组（CONTEXT_KEY_MISSING）均不触发守卫", async () => {
+    const zero = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        formula: "avg(R1, R2, R3)",
+        contexts: [{ R1: 0, R2: 0, R3: 0 }],
+        resultNonNegative: true,
+      },
+    });
+    expect(zero.json().errors).toEqual([]); // 0 不触发（< 0 严格）
+
+    const missing = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        formula: "avg(R1, R2)",
+        contexts: [{ R1: 1 }],
+        resultNonNegative: true,
+      },
+    });
+    const mbody = missing.json();
+    expect(mbody.mean).toBeNull();
+    // 原引擎错误保留，守卫不追加（mean null 非负值）
+    expect(mbody.errors).toHaveLength(1);
+    expect(mbody.errors[0].code).toBe("CONTEXT_KEY_MISSING");
+  });
+
+  it("旗标缺省 + mean<0 → 零行为变化（缺省不守卫，禁兜底只认 === true）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        formula: "avg(R1, R2, R3)",
+        contexts: [{ R1: -5, R2: -5, R3: -5 }],
+        techReq: { comparison: "≤", maxValue: 2 },
+      },
+    });
+    const body = res.json();
+    expect(body.errors).toEqual([]); // 不新增 NEGATIVE_RESULT
+    expect(body.verdict).toBe("合格"); // 旧行为原样（live 事故形状，旗标面圈定后不可达）
+  });
 });
 
 describe("GET /api/calc/records/:recordId", () => {
@@ -269,5 +426,37 @@ describe("GET /api/calc/records/:recordId", () => {
     });
     expect(res.statusCode).toBe(404);
     expect(res.json().code).toBe("CALC_METHOD_NOT_FOUND");
+  });
+
+  // ── records 路径守卫（服务侧自读 method.conditions，不依赖请求）─────
+
+  fnTest(
+    ["M06.F10.I02"],
+    "method conditions 旗标 + 负值复现 → NEGATIVE_RESULT + verdict 强制空（无守卫时 ≥0.1 会判不合格）",
+    async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: `${BASE}/records/${REC_4}`,
+        headers: authz,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.mean).toBe(-5);
+      expect(body.errors).toHaveLength(1);
+      expect(body.errors[0].code).toBe("NEGATIVE_RESULT");
+      expect(body.verdict).toBe("");
+    },
+  );
+
+  it("method conditions 脏值（非 JSON）→ 不触发、不 500、行为同无旗标", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `${BASE}/records/${REC_5}`,
+      headers: authz,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.mean).toBe(-5);
+    expect(body.errors).toEqual([]);
   });
 });

@@ -2,6 +2,32 @@
 
 ## [Unreleased]
 
+### calc 负值物理有效性守卫（2026-11-24 人批「② +① 执行」，spec `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-negative-guard-design.md`）
+
+- **背景**：live 实锤——氯离子卡 V44/V43 填反 → 公式产出负质量分数 → evaluate 纯
+  数学判定负值 ≤ 限值成立 → 判「合格」上屏。根因=判定链无物理有效性校验。
+- `src/lib/calc-conditions.ts` 新增 `parseNonNegativeFlag`：解析 calc_methods 行
+  `conditions` JSON 串 `{"resultNonNegative":true}`（只认 `=== true`；脏值宽读
+  off 不抛错——records 路径红线，spec 裁定 4）。
+- `src/routes/calc.ts` 双路径守卫：evaluate（请求体可选 `resultNonNegative`，
+  shared 7046031 契约加宽）+ records（服务直读 method 行 conditions，不依赖请求）。
+  守卫=true 且 mean<0 ⇒ wire errors 追加 `NEGATIVE_RESULT` + verdict 强制 `""`
+  （守卫先于 autoVerdict；mean 照实返回不抹零）。守卫错误在路由层 wire 组装，
+  **不进引擎 CalcErrorCode**（内核五文件 byte 等价纪律——引擎错误码面零改动）。
+- 测试：calc.test.ts 8→14 用例（守卫主用例 2 红先行落 `_work/r2-neg-rules-red.log` +
+  gate L4 红证据；非触发面 6 钉：mean=0 / CONTEXT_KEY_MISSING / 旗标缺省零行为
+  变化 / records 脏值不 500）。全套 121/121，门 L0-L5 exit 0。
+- **同步清单**：shared（契约加宽+种子 11 行 conditions 翻面）/ nextjs（旗标下传 +
+  resultNonNegativeOf 镜像 helper + dom 测试）/ CT（calc.test.ts 负值断言）。
+- **① eq 行销案（挂账收口注记）**：68 条 comparison=eq 行全 string 型、无 numeric
+  等值比对消费对象——弯曲 D=d 族（IP-0152/0155）与外观「合格」族（IP-0552/0553/
+  0002）是观察直映：verdict 由弯卡裂纹观察列产（rebarBend/weldingBend），eq 行只
+  作试验条件描述落 requirement 文本，「autoVerdict 恒空」对它们是**正确语义**不是
+  缺陷。IP-0001 复合行（初凝≥45 且终凝≤600）遵行内 remark 钉的既有计划归 JC/T 600
+  迁移批（IP-0550/0551，shared open_questions 在册）——本批不动种子不拆行。判定
+  内核 ≥/≤/range 三分支零改动。不做 eq 自动比对、不做表达式引擎（YAGNI，expression
+  列继续空置）。
+
 ### LAB_JWT_SECRET 双源一致性发布前检查注记（2026-11-24，直连批终审修4）
 
 - `deploy/lab-management-system-rules.sh` LAB_JWT_SECRET fail-fast 块下补注释：
