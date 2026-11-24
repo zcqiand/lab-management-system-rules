@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- feat(auth): **refresh 真路径落地（2026-11-24 refresh-token 链批 T1-T3，spec
+  `xr-code-suite/docs/superpowers/specs/2026-11-24-refresh-token-chain-design.md`
+  R1-R11）**——LabJwtSigner 增 `issueRefresh(userId, saasRefreshToken)`（HS256
+  typ=refresh 内嵌 saas_refresh_token，TTL 604800）+ verify 加 expectedTyp 验签闸
+  （access 当 RT / RT 当 access 双向拒）；login 响应带真 RT；POST /api/auth/refresh
+  真路径（RT 验签 → saas grantType=refresh_token 轮换 → access 重签 currentTenant
+  回读首租户 + RT 换发；garbage/缺字段/typ 错 401）。tests/routes/auth.test.ts
+  +8 用例挂 @fn M01.F05.I04（TDD 全程红→绿，147/147）；树镜像登记 I04
+  （tree_change --apply 免批，db25466）。门 L0-L5 exit 0。
+  **同步清单**：nextjs 9737a97+b55c51d+48c64a3 / react efe7f04 / vue 1f8956d /
+  CT 1842ed2+0e544be / shared 零改动（RT 语义走本仓 signer，契约 refresh op
+  既有）。
+
 ### fix(dev): `npm run dev` 支持 `.env` 直读——dev script 挂 `--env-file-if-exists=.env`
 
 - env-required.ts 报错文本承诺「Set via .env (dev)」但 tsx 不自动加载 .env——
