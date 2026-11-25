@@ -9,7 +9,8 @@
 //   calc-lookup helper（选行/techReq 单源，2026-11-24 查找式批）：
 //   test_record（tenant 收口，无/他租户 → 404 NOT_FOUND）
 //   → calc_methods 行（param+rec.standardCode；2026-11-25 人裁批：记录无检测
-//     依据（null——采集卡 2026-11-11 删下拉后常态）按参数兜底选行；无行/formula 空 → 404）
+//     依据（null——采集卡 2026-11-11 删下拉后常态）按参数兜底选行；无行 → 404，
+//     manual 行（formula 空）→ 直录分支（A 批））
 //   → 判定依据 = 接样单 judgment_basis 首元素（samples→sample_receipts join），
 //     接样单无/空 → 退 rec.standardCode → 仍无 = 无判据（verdict ""）
 //   → contexts = [ext 数值键值集]（typeof number 且 finite——Ruling）
@@ -57,6 +58,21 @@ function extToContext(ext: unknown): Record<string, number> {
   return ctx;
 }
 
+/** manual 直录分支（2026-11-25 人裁 A 批）：contexts 首个有限数值——直录卡
+ * 单值约定（无公式即无键契约，不报 CONTEXT_KEY_MISSING）；无数值 → null
+ * （mean null、verdict 随 techReq 缺省 ""）。多行直录表聚合面挂账另批。 */
+function directValue(contexts: unknown): number | null {
+  if (!Array.isArray(contexts)) return null;
+  for (const row of contexts) {
+    if (row && typeof row === "object") {
+      for (const v of Object.values(row as Record<string, unknown>)) {
+        if (typeof v === "number" && Number.isFinite(v)) return v;
+      }
+    }
+  }
+  return null;
+}
+
 export async function calcRoutes(app: FastifyInstance): Promise<void> {
   app.post("/api/calc/evaluate", async (req, reply) => {
     const auth = await requireTenant(req.headers.authorization, app.labJwt);
@@ -76,18 +92,26 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
       });
     }
     // 查找式选行（spec 裁定 2 + 2026-11-25 人裁）：param+testingStd obj 升序首个，
-    // testingStd 空 → 仅按参数；无行 / formula 空 → 404
+    // testingStd 空 → 仅按参数；无行 → 404；manual 行（formula 空）→ 直录分支
     const method = await selectCalcMethod(parameterCode, testingStandardCode);
-    if (!method?.formula) {
+    if (!method) {
       return reply.code(404).send({
         code: "CALC_METHOD_NOT_FOUND",
         message: "CalculationMethod not found",
       });
     }
-    const result = evaluateFormula({
-      formula: method.formula,
-      contexts: body.contexts as Record<string, number>[],
-    });
+    // manual 直录分支（2026-11-25 人裁 A 批）：formula=null 方法行跳过公式引擎，
+    // contexts 首个有限数值作 mean——直录参数（初凝/终凝/比表面积等）判定链接通
+    const result = method.formula
+      ? evaluateFormula({
+          formula: method.formula,
+          contexts: body.contexts as Record<string, number>[],
+        })
+      : {
+          strengths: [directValue(body.contexts)] as (number | null)[],
+          mean: directValue(body.contexts),
+          errors: [] as unknown[],
+        };
     // 负值物理有效性守卫（spec 裁定 4）：旗标服务端读 method.conditions，
     // 请求不可伪造；true 且 mean<0 ⇒ errors 追加 NEGATIVE_RESULT、verdict 强制
     // ""（守卫先于 autoVerdict）；mean 照实返回不抹零。
@@ -127,12 +151,12 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     }
     // 2026-11-25 人裁批：记录无检测依据（null——采集卡 2026-11-11 删下拉后常态）
     // 不再 404，方法按参数兜底选行（「就算没有检测依据也应该通过检测参数找到
-    // 计算方法和技术要求」）。
+    // 计算方法和技术要求」）；manual 行（formula 空）→ 直录分支（A 批）
     const method = await selectCalcMethod(
       rec.parameterCode,
       rec.standardCode ?? undefined,
     );
-    if (!method?.formula) {
+    if (!method) {
       return reply.code(404).send({
         code: "CALC_METHOD_NOT_FOUND",
         message: "CalculationMethod not found",
@@ -151,10 +175,14 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
       ? (basisArr.find((c) => typeof c === "string" && c !== "") ?? "")
       : "";
     const effectiveJudgment = judgmentStandardCode || rec.standardCode || "";
-    const result = evaluateFormula({
-      formula: method.formula,
-      contexts: [extToContext(rec.ext)],
-    });
+    const replayContexts = [extToContext(rec.ext)];
+    const result = method.formula
+      ? evaluateFormula({ formula: method.formula, contexts: replayContexts })
+      : {
+          strengths: [directValue(replayContexts)] as (number | null)[],
+          mean: directValue(replayContexts),
+          errors: [] as unknown[],
+        };
     // 负值守卫 records 侧（2026-11-24 spec 裁定 3）：服务直读 method 行
     // conditions 解析旗标，不依赖请求——复现链与录入链同守卫。
     const guarded =

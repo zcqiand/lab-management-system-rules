@@ -85,6 +85,7 @@ async function cleanupAll() {
           PARAM,
           NEG_PARAM,
           DIRTY_PARAM,
+          "IP-0009",
         ]),
         inArray(inspectionTechnicalRequirements.judgmentStandardCode, [STD, JSTD_R]),
       ),
@@ -237,6 +238,20 @@ beforeAll(async () => {
       comparison: "≥",
       minValue: "34.5",
       unit: "MPa",
+      valueType: "numeric",
+      judgmentMode: "automatic",
+      verificationStatus: "verified",
+      sortOrder: 0,
+    },
+    {
+      // manual 直录分支夹具（2026-11-25 人裁 A 批）：IP-0009 方法行 formula=null，
+      // 判据行 ≥5——contexts 单值作 mean 直接对照判定
+      inspectionObjectCode: OBJ_A,
+      inspectionParameterCode: "IP-0009",
+      judgmentStandardCode: STD,
+      comparison: "≥",
+      minValue: "5",
+      unit: "min",
       valueType: "numeric",
       judgmentMode: "automatic",
       verificationStatus: "verified",
@@ -448,6 +463,71 @@ describe("POST /api/calc/evaluate", () => {
       payload: { formula: "avg(R1, R2, R3)", contexts: [{ R1: 1 }] },
     });
     expect(res.statusCode).toBe(400);
+  });
+
+  // ── manual 直录分支（2026-11-25 人裁 A 批：直录参数判定缺口——用户报
+  // 「输入46，单项评定没有反应」；formula=null 方法行走直录判定非 404）────
+
+  fnTest(
+    ["M06.F10.I01"],
+    "manual 直录：formula=null 行 + contexts 单值 → mean=该值 + techReq 判定（46≥5 → 合格）",
+    async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: `${BASE}/evaluate`,
+        headers: authz,
+        payload: {
+          parameterCode: "IP-0009",
+          judgmentStandardCode: STD,
+          testingStandardCode: STD,
+          contexts: [{ value: 46 }],
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.strengths).toEqual([46]);
+      expect(body.mean).toBe(46);
+      expect(body.errors).toEqual([]);
+      expect(body.verdict).toBe("合格"); // techReq OBJ_A+IP-0009+STD ≥5 服务侧判定
+    },
+  );
+
+  it("manual 直录 + 低于限值 → 不合格（直录同样真判定非恒合格）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: "IP-0009",
+        judgmentStandardCode: STD,
+        testingStandardCode: STD,
+        contexts: [{ value: 4 }],
+      },
+    });
+    const body = res.json();
+    expect(body.mean).toBe(4);
+    expect(body.errors).toEqual([]);
+    expect(body.verdict).toBe("不合格"); // ≥5
+  });
+
+  it("manual 直录 + contexts 无数值键 → mean null、零错误、verdict 空（优雅缺省）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: "IP-0009",
+        judgmentStandardCode: STD,
+        testingStandardCode: STD,
+        contexts: [{ note: "未录入" }],
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.strengths).toEqual([null]);
+    expect(body.mean).toBeNull();
+    expect(body.errors).toEqual([]); // 不走 CONTEXT_KEY_MISSING（无公式无键契约）
+    expect(body.verdict).toBe("");
   });
 
   // ── 样品属性过滤（spec 裁定 3，人裁①）──────────────────────────────
@@ -688,14 +768,20 @@ describe("GET /api/calc/records/:recordId", () => {
     },
   );
 
-  it("method 行 formula 空 → 404 CALC_METHOD_NOT_FOUND", async () => {
+  it("manual 直录记录复现（2026-11-25 人裁 A 批翻转旧 404 断言）：formula=null 行 → ext 数值单值复现 + 判定", async () => {
+    // 旧行为：method 行 formula 空 → 404——直录参数 verdict 零产出路径。
+    // A 批：manual 行 ext 数值键（REC_3 ext={R1:10}）作 mean 复现，techReq ≥5 → 合格
     const res = await app.inject({
       method: "GET",
       url: `${BASE}/records/${REC_3}`,
       headers: authz,
     });
-    expect(res.statusCode).toBe(404);
-    expect(res.json().code).toBe("CALC_METHOD_NOT_FOUND");
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.strengths).toEqual([10]);
+    expect(body.mean).toBe(10);
+    expect(body.errors).toEqual([]);
+    expect(body.verdict).toBe("合格"); // techReq OBJ_A+IP-0009+STD ≥5
   });
 
   // ── records 路径守卫（服务侧自读 method.conditions，不依赖请求）─────

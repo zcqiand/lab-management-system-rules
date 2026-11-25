@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- feat(calc): **manual 直录分支（2026-11-25 人裁 A 批：直录参数 verdict 零
+  产出路径——用户报「输入46，单项评定没有反应」）**——calc_methods 行在但
+  formula 空（algorithm_type=manual）→ evaluate 与 records replay 跳过公式
+  引擎：contexts 首个有限数值作 mean（直录卡单值约定，无公式即无键契约，
+  不报 CONTEXT_KEY_MISSING；无数值 → mean null/verdict ""/零错误）；负值
+  守卫/techReq 判定链不变；行不在 → 404 不变。多行直录表聚合面挂账另批。
+  TDD：calc.test 夹具增 techReq OBJ_A+IP-0009 ≥5 行 + 新 3 evaluate 用例
+  （46≥5 合格 / 4 不合格 / 无数值零错误）+ REC_3 replay 用例 404→200 翻转，
+  先红（红证据 2026-11-25T22:39 落盘）后绿 27/27；gate L0-L5 全绿。
+
 - fix(calc): **passesSampleFilter 样品键空串/缺键改严格比对（2026-11-25 人裁 B；
   三氧化硫「技术要求 — 但评定不合格」事故收口，人裁 B+C 组合的 B 侧）**——
   事故链：接样单判据 GB 175-2023 下 IP-0008 三氧化硫 8 条参照行全部按水泥品种
