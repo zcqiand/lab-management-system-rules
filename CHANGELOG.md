@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- fix(calc): **passesSampleFilter 样品键空串/缺键改严格比对（2026-11-25 人裁 B；
+  三氧化硫「技术要求 — 但评定不合格」事故收口，人裁 B+C 组合的 B 侧）**——
+  事故链：接样单判据 GB 175-2023 下 IP-0008 三氧化硫 8 条参照行全部按水泥品种
+  门控（model=P·I~P·S·B），水泥试样种子 model 为空 ⇒ 前端 reqOptions 严格过滤
+  全排除（技术要求「—」），服务端旧语义「sample 键空串=该维度不过滤（通配）」
+  兜底选中排序首行 P·I ≤3.5 判不合格——2026-11-25 双标准解耦批注释声称「镜像
+  前端 reqOptions 过滤语义」但只镜像了「行属性空=通配」半边。改法：sample 键
+  缺失/空串一律按空串严格比对（行非空且 ≠ 空 ⇒ 排除；前端 compactSample 把
+  空键剔除 ⇒ 服务端缺键与空串同形）；行属性空=通配不变；sample 缺省=零过滤
+  不变（records replay 路径未接线 sample，保持存档判定复现语义）。TDD：
+  calc-lookup.test 空串用例翻转 + PARAM_B 空集新用例先红（旧行为命中 sort 0
+  行 min 1）后绿；routes/calc 24 用例全绿。live 验收：重开三氧化硫卡
+  「—⇒——」闭环（碱含量卡同帧实证），氯离子回归无损。
+  同步清单：shared（水泥试样种子补 model=P·O，人裁 C 侧）/ CT 零改动（现有
+  pin 与严格语义兼容）/ nextjs 零改动（前端本就严格过滤）。
+
 - feat(calc): **evaluate/records 双标准解耦（2026-11-25 人裁，氯离子公式卡
   「检测结果 -」事故收口；shared 契约同批改形）**——① evaluate：
   `judgmentStandardCode`（判定依据）**必填** 400 门

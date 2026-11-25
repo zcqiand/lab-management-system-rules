@@ -47,17 +47,21 @@ export async function selectCalcMethod(
   return rows[0];
 }
 
-/** 样品属性过滤（spec 裁定 3 人裁）：行属性非空且 ≠ sample 对应键 ⇒ 排除；
- * 行属性空=通配不过滤（镜像现前端 reqOptions 过滤语义）；
- * sample 键缺失/空串=该维度不过滤。sample 缺省=零过滤。 */
+/** 样品属性过滤（spec 裁定 3 人裁；2026-11-25 人裁 B 改严格）：
+ * 行属性非空且 ≠ sample 对应键 ⇒ 排除；行属性空=通配不过滤（镜像前端
+ * reqOptions 过滤语义）。sample 键缺失/空串一律按空串严格比对（前端
+ * compactSample 把空键剔除 ⇒ 服务端缺键与空串同形；非空行全排除——
+ * 三氧化硫 GB 175 品种门控「技术要求 — 但评定不合格」事故收口：旧
+ * 「空串=零过滤」会兜底选中 P·I 行判不合格）。
+ * sample 缺省=零过滤（records replay 路径未接线 sample，保持存档判定
+ * 复现语义；evaluate 路径恒带 compacted sample 不走此分支）。 */
 function passesSampleFilter(row: TechReqRow, sample: CalcSample | undefined): boolean {
   if (!sample) return true;
   const dims = ["brand", "grade", "spec", "model"] as const;
   for (const dim of dims) {
-    const want = sample[dim];
-    if (want == null || want === "") continue; // 键缺失/空串=该维度不过滤
+    const want = sample[dim] ?? "";
     const have = row[dim];
-    if (have != null && have !== "" && have !== want) return false; // 非空且不等 ⇒ 排除
+    if (have != null && have !== "" && have !== want) return false; // 非空且不等 ⇒ 排除（前端同款严格）
   }
   return true;
 }

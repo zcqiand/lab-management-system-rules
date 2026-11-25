@@ -178,10 +178,20 @@ describe("lookupTechReq（spec 裁定 3）", () => {
     expect(req?.minValue).toBe(20);
   });
 
-  it("sample 键空串=该维度不过滤（零过滤同义）", async () => {
+  it("sample 键空串=严格比对（2026-11-25 人裁 B，镜像前端 reqOptions）", async () => {
+    // 主面 PARAM 有通配行兜底（brand 空），严格语义下结果同旧——翻转钉死在
+    // PARAM_B（全行 brand 非空）：旧「空串=零过滤」命中 sort 0 行，严格后空集。
     const method = await selectCalcMethod(PARAM, STD);
     const req = await lookupTechReq(method!, PARAM, STD, { brand: "" });
-    expect(req?.minValue).toBe(20);
+    expect(req?.minValue).toBe(20); // 通配行（brand 空）不受严格化影响
+  });
+
+  it("sample 键空串/缺键=严格比对：全行该维度非空 ⇒ 空集 undefined（三氧化硫品种门控事故收口）", async () => {
+    // 前端 compactSample 把空键剔除 ⇒ 服务端缺键与空串同形，都必须严格比对
+    // （行非空且 ≠ 空 ⇒ 排除）；旧行为「空串=零过滤」会命中 sort 0 行。
+    const method = await selectCalcMethod(PARAM, STD);
+    const req = await lookupTechReq(method!, PARAM_B, STD, { brand: "" });
+    expect(req).toBeUndefined();
   });
 
   it("全行非空 brand 且均不匹配 → 过滤后空集 → undefined（路由层 verdict ''）", async () => {
