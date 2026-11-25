@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+- feat(calc): **evaluate/records 双标准解耦（2026-11-25 人裁，氯离子公式卡
+  「检测结果 -」事故收口；shared 契约同批改形）**——① evaluate：
+  `judgmentStandardCode`（判定依据）**必填** 400 门
+  （`parameterCode、judgmentStandardCode 与 contexts 必填`）；
+  `testingStandardCode`（检测依据）**可空**——空时 selectCalcMethod 仅按参数
+  过滤（obj 升序首个，calc-lookup.ts 单源）；techReq 一律按**判定依据**查
+  （lookupTechReq 选行键改 judgment_standard_code，不再硬绑试验方法标准——
+  方法标准名下通常零限值行，限值挂产品标准）。② records：记录
+  standardCode=null（采集卡 2026-11-11 删依据下拉后常态）不再 404，方法按
+  参数兜底选行；判定依据 = samples→sample_receipts join 取
+  judgment_basis 首个非空元素 → 退 rec.standardCode（旧记录两职键）→ 仍无
+  = 无判据（verdict ""）。③ TDD：tests/routes/calc.test.ts 重写夹具
+  （自建接样单链 judgment_basis 两形态 + standardCode:null 记录），5 新用例
+  先红后绿 24/24；全量 3 假红（health/auth/cors）隔离复跑全绿=并行负载
+  假红在册指纹。live CT 16/16（CONTRACT_TARGETS=rules）。
+  同步清单：shared（CalcEvaluateRequest 双键改形）/ nextjs（builder+hook+
+  renderer+DataEntryPage 装配，gate 判据驱动）/ CT（请求体补键+两新 pin）。
+
 - fix(auth): **LAB_JWT_SECRET 对齐家族统一 dev secret（2026-11-25，浏览器直连
   401 事故）**——根因：X18 init 自造 dev secret（"dev-only-secret-replace-in-prod-0123456789"，
   len=42）偏离家族六后端统一 dev secret（"dev-key-32-bytes-minimum-length!"，
@@ -40,7 +58,7 @@
 - `src/db/schema.ts` inspectionCalculationMethods 删 `reportNameCode` 列声明 +
   `calc_rule_report_fk` FK 声明（report_name_code 列已随本批 V019 迁移退役；
   drizzle select 全列、声明残留 → live 42703 `column "report_name_code" does
-  not exist`——Task 2 漏改镜像，live floor 才暴露，gate vitest mock 层不触发）。
+not exist`——Task 2 漏改镜像，live floor 才暴露，gate vitest mock 层不触发）。
   report-names 三表（inspectionObjectReportNames / ReportNameStandards /
   ReportNameInterfaces / InterfaceLinks）的 report_name_code 合法保留不动。
 - **终审修复（Important-1）**：tests/lib/calc-lookup.test.ts 夹具维度
@@ -50,8 +68,8 @@
   vitest 并行两文件同跑时 routes 行存在即 lookup 6/8 假红；红证据
   `_work/t-final-fix-red.log` 探针行在场 6红 → 改维度后同探针在场 8/8 绿
   → 探针清除全套 134/134）。IP-0012 选型：种子真行（FK 必真）+ 种子零方法行
-  + routes 仅 IP-0005/IP-0009 建方法行、IP-0010 被 records REC_2 钉
-  「无方法行→404」不可用。
+  - routes 仅 IP-0005/IP-0009 建方法行、IP-0010 被 records REC_2 钉
+    「无方法行→404」不可用。
 - **同步清单**：shared d3e9489（契约+迁移）/ nextjs 2a7cadb（查找式前端）/
   CT（calc.test.ts 查找式断言重写）/ springboot / aspnetcore / react+vue（Task 5-7）。
   **终审遗留人批候选**：rails/fastapi/django 仍映射已删 report_name_code 列
@@ -102,7 +120,7 @@
   （aspnetcore/springboot SSO state cookie 依赖），跨源直连 credentials
   mode=include 而预检缺 `Access-Control-Allow-Credentials: true` 整段被浏览器拦
   （console 指纹：`The value of the 'Access-Control-Allow-Credentials' header in
-  the response is '' which must be 'true'`，API 探针/curl 级不可见）；
+the response is '' which must be 'true'`，API 探针/curl 级不可见）；
   `@fastify/cors` 缺省 methods=GET,HEAD,POST，DELETE/PUT CRUD 预检同被拒。
   与 nextjs `src/middleware.ts` 家族形状（GET,POST,PUT,PATCH,DELETE,OPTIONS +
   Allow-Credentials true + max-age 86400）对齐

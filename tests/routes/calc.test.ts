@@ -6,6 +6,8 @@ import {
   inspectionCalculationMethods,
   inspectionObjects,
   inspectionTechnicalRequirements,
+  sampleReceipts,
+  samples,
   testRecords,
 } from "@/db/schema.js";
 import { buildApp } from "@/app.js";
@@ -31,13 +33,21 @@ const OBJ_A = "OBJ-PG-T-CALC"; // 升序在前 → records 链取它
 const OBJ_B = "OBJ-PG-T-CALC-Z";
 const PARAM = "IP-0005";
 const STD = "GB 13788-2024";
-const SAMPLE = "SAMPLE-FM-0017";
+// 双标准解耦夹具（2026-11-25 人裁批）：判定依据标准（tech_req 选行键）≠
+// 检测依据标准（calc_methods 选行键）。JSTD_R 用真标准码（FK）且 OBJ_A 自建
+// obj 名下零种子 tech-req 行——干净解耦判别面。
+const JSTD_R = "GB/T 228.1-2021";
+const RCP_1 = "RECEIPT-CALC-T1"; // 自建接样单：judgment_basis=[STD]
+const RCP_2 = "RECEIPT-CALC-T2"; // 自建接样单：judgment_basis=[JSTD_R]（无限值行）
+const SMP_1 = "SAMPLE-CALC-T1";
+const SMP_2 = "SAMPLE-CALC-T2";
 const REC_1 = "r2-calc-rec-1";
 const REC_2 = "r2-calc-rec-2";
 const REC_3 = "r2-calc-rec-3";
 const REC_4 = "r2-calc-rec-4";
 const REC_5 = "r2-calc-rec-5";
-const REC_IDS = [REC_1, REC_2, REC_3, REC_4, REC_5];
+const REC_6 = "r2-calc-rec-6";
+const REC_IDS = [REC_1, REC_2, REC_3, REC_4, REC_5, REC_6];
 // 守卫夹具参数（2026-11-24 负值守卫批）：IP-0002/IP-0003 在 lab_test 种子有真行
 // （FK 必真），与 OBJ_A/OBJ_B + GB 13788-2024 组合不撞现行 PK。
 const NEG_PARAM = "IP-0002"; // method 行带 resultNonNegative 旗标
@@ -48,6 +58,9 @@ const BASE = "/api/calc";
 
 async function cleanupAll() {
   await db.delete(testRecords).where(inArray(testRecords.id, REC_IDS));
+  // 自建样品/接样单链先子后父（test_records → samples → sample_receipts）
+  await db.delete(samples).where(inArray(samples.id, [SMP_1, SMP_2]));
+  await db.delete(sampleReceipts).where(inArray(sampleReceipts.id, [RCP_1, RCP_2]));
   // OBJ_B 专属行先删方法行再删 obj 本体（FK cascade 兜底，显式删防御半删态）
   await db.delete(inspectionObjects).where(eq(inspectionObjects.code, OBJ_B));
   await db
@@ -73,13 +86,46 @@ async function cleanupAll() {
           NEG_PARAM,
           DIRTY_PARAM,
         ]),
-        eq(inspectionTechnicalRequirements.judgmentStandardCode, STD),
+        inArray(inspectionTechnicalRequirements.judgmentStandardCode, [STD, JSTD_R]),
       ),
     );
 }
 
 beforeAll(async () => {
   await cleanupAll();
+  // 自建接样单 + 样品链（records 复现链判据来源；FK: contract/category 真种子行）
+  await db.insert(sampleReceipts).values([
+    {
+      id: RCP_1,
+      contractId: "CONTRACT-001-sso",
+      commissionCode: "CALC-T1",
+      commissionDate: "2026-11-25",
+      categoryCode: "RN-101",
+      receivedBy: "tester",
+      sampleSource: "现场",
+      testCategory: "委托",
+      judgmentBasis: [STD],
+      testingBasis: [STD],
+      tenantId: "tenant-A",
+    },
+    {
+      id: RCP_2,
+      contractId: "CONTRACT-001-sso",
+      commissionCode: "CALC-T2",
+      commissionDate: "2026-11-25",
+      categoryCode: "RN-101",
+      receivedBy: "tester",
+      sampleSource: "现场",
+      testCategory: "委托",
+      judgmentBasis: [JSTD_R],
+      testingBasis: [],
+      tenantId: "tenant-A",
+    },
+  ]);
+  await db.insert(samples).values([
+    { id: SMP_1, receiptId: RCP_1, sampleCode: "CALC-T1-SP", tenantId: "tenant-A" },
+    { id: SMP_2, receiptId: RCP_2, sampleCode: "CALC-T2-SP", tenantId: "tenant-A" },
+  ]);
   // OBJ_B 专属 obj 行（FK calc_rule_object_fk 必须真行；cleanupAll cascade 兜）
   await db.insert(inspectionObjects).values({
     code: OBJ_B,
@@ -182,11 +228,25 @@ beforeAll(async () => {
       judgmentMode: "automatic",
       verificationStatus: "verified",
     },
+    {
+      // 双标准解耦夹具（2026-11-25 人裁批）：JSTD_R 判据行 ≥34.5——请求判据=JSTD_R
+      // 时 techReq 由此行驱动（方法行仍按 testingStandardCode=STD 选），mean 34 → 不合格
+      inspectionObjectCode: OBJ_A,
+      inspectionParameterCode: PARAM,
+      judgmentStandardCode: JSTD_R,
+      comparison: "≥",
+      minValue: "34.5",
+      unit: "MPa",
+      valueType: "numeric",
+      judgmentMode: "automatic",
+      verificationStatus: "verified",
+      sortOrder: 0,
+    },
   ]);
   await db.insert(testRecords).values([
     {
       id: REC_1,
-      sampleId: SAMPLE,
+      sampleId: SMP_1, // 自建链：接样单 judgment_basis=[STD] → 判据确定性
       parameterCode: PARAM,
       standardCode: STD,
       ext: { R1: 33, R2: 34, R3: 35, note: "x" },
@@ -196,8 +256,8 @@ beforeAll(async () => {
     },
     {
       id: REC_2,
-      sampleId: SAMPLE,
-      parameterCode: "IP-0010",
+      sampleId: SMP_1,
+      parameterCode: "IP-0012", // lab_test 全库零 calc 行（param-only 兜底也找不到）
       standardCode: STD,
       ext: {},
       requirement: "-",
@@ -206,7 +266,7 @@ beforeAll(async () => {
     },
     {
       id: REC_3,
-      sampleId: SAMPLE,
+      sampleId: SMP_1,
       parameterCode: "IP-0009",
       standardCode: STD,
       ext: { R1: 10 },
@@ -217,7 +277,7 @@ beforeAll(async () => {
     {
       // NEG_PARAM：ext 负值组 → mean -5（守卫应触发）
       id: REC_4,
-      sampleId: SAMPLE,
+      sampleId: SMP_1,
       parameterCode: NEG_PARAM,
       standardCode: STD,
       ext: { R1: -5, R2: -5, R3: -5 },
@@ -228,10 +288,22 @@ beforeAll(async () => {
     {
       // DIRTY_PARAM：ext 负值组 → mean -5（脏值夹具应不触发不 500）
       id: REC_5,
-      sampleId: SAMPLE,
+      sampleId: SMP_1,
       parameterCode: DIRTY_PARAM,
       standardCode: STD,
       ext: { R1: -5, R2: -5, R3: -5 },
+      requirement: "-",
+      result: "-",
+      tenantId: "tenant-A",
+    },
+    {
+      // 无检测依据夹具（2026-11-25 人裁批）：standardCode null（新记录常态——
+      // 采集卡 2026-11-11 删依据下拉后无写入路径）→ 方法按参数兜底选行仍复现
+      id: REC_6,
+      sampleId: SMP_2, // 接样单 judgment_basis=[JSTD_R]：OBJ_A+PARAM 名下有限值行 ≥34.5
+      parameterCode: PARAM,
+      standardCode: null,
+      ext: { R1: 33, R2: 34, R3: 35 },
       requirement: "-",
       result: "-",
       tenantId: "tenant-A",
@@ -250,7 +322,7 @@ describe("POST /api/calc/evaluate", () => {
 
   fnTest(
     ["M06.F10.I01"],
-    "查找式成功：param+std 选 OBJ_A 行 avg(R1,R2,R3)，techReq 行 A ≥30 → 合格",
+    "查找式成功：param+std 选 OBJ_A 行 avg(R1,R2,R3)，判据=STD 行 A ≥30 → 合格",
     async () => {
       const res = await app.inject({
         method: "POST",
@@ -258,6 +330,7 @@ describe("POST /api/calc/evaluate", () => {
         headers: authz,
         payload: {
           parameterCode: PARAM,
+          judgmentStandardCode: STD,
           testingStandardCode: STD,
           contexts: [
             { R1: 33, R2: 34, R3: 35 },
@@ -275,6 +348,82 @@ describe("POST /api/calc/evaluate", () => {
     },
   );
 
+  // ── 双标准解耦（2026-11-25 人裁批：判定依据必填 / 检测依据可空）────────
+
+  it("缺 judgmentStandardCode → 400（判定依据必填，人裁 2026-11-25）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: PARAM,
+        testingStandardCode: STD,
+        contexts: [{ R1: 33, R2: 34, R3: 35 }],
+      },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().code).toBe("VALIDATION_ERROR");
+  });
+
+  it("judgmentStandardCode 空串 → 400（禁兜底）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: `${BASE}/evaluate`,
+      headers: authz,
+      payload: {
+        parameterCode: PARAM,
+        judgmentStandardCode: "",
+        testingStandardCode: STD,
+        contexts: [{ R1: 33, R2: 34, R3: 35 }],
+      },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().code).toBe("VALIDATION_ERROR");
+  });
+
+  fnTest(
+    ["M06.F10.I01"],
+    "检测依据缺省 → 方法按参数兜底选行（obj 升序首个）仍求值判定",
+    async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: `${BASE}/evaluate`,
+        headers: authz,
+        payload: {
+          parameterCode: PARAM,
+          judgmentStandardCode: STD,
+          contexts: [{ R1: 33, R2: 34, R3: 35 }],
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.strengths).toEqual([34]); // OBJ_A 行 avg(33,34,35)
+      expect(body.verdict).toBe("合格"); // techReq 按 judgment=STD 查 → 行 A ≥30
+    },
+  );
+
+  fnTest(
+    ["M06.F10.I01"],
+    "双标准解耦：方法按 testing=STD 选、techReq 按 judgment=JSTD_R 查 → ≥34.5 → 不合格",
+    async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: `${BASE}/evaluate`,
+        headers: authz,
+        payload: {
+          parameterCode: PARAM,
+          judgmentStandardCode: JSTD_R,
+          testingStandardCode: STD,
+          contexts: [{ R1: 33, R2: 34, R3: 35 }],
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.strengths).toEqual([34]); // 方法行来自 testing=STD（avg → 34）
+      expect(body.verdict).toBe("不合格"); // techReq 来自 judgment=JSTD_R（≥34.5）
+    },
+  );
+
   it("无 method 行（param 不存在）→ 404 CALC_METHOD_NOT_FOUND", async () => {
     const res = await app.inject({
       method: "POST",
@@ -282,6 +431,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: "IP-NONE",
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: 1, R2: 1, R3: 1 }],
       },
@@ -309,6 +459,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: PARAM,
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: 33, R2: 34, R3: 35 }],
       },
@@ -323,6 +474,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: PARAM,
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: 33, R2: 34, R3: 35 }],
         sample: { brand: BRAND_X },
@@ -342,6 +494,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: DIRTY_PARAM,
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: 33, R2: 34, R3: 35 }],
         sample: { brand: "NO-SUCH-BRAND" },
@@ -365,6 +518,7 @@ describe("POST /api/calc/evaluate", () => {
         headers: authz,
         payload: {
           parameterCode: NEG_PARAM,
+          judgmentStandardCode: STD,
           testingStandardCode: STD,
           contexts: [{ R1: -5, R2: -5, R3: -5 }],
         },
@@ -385,6 +539,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: NEG_PARAM,
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: 33, R2: 34, R3: 35 }],
       },
@@ -401,6 +556,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: NEG_PARAM,
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: 0, R2: 0, R3: 0 }],
       },
@@ -418,6 +574,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: PARAM,
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: -5, R2: -5, R3: -5 }],
       },
@@ -434,6 +591,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: DIRTY_PARAM,
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: -5, R2: -5, R3: -5 }],
       },
@@ -451,6 +609,7 @@ describe("POST /api/calc/evaluate", () => {
       headers: authz,
       payload: {
         parameterCode: PARAM,
+        judgmentStandardCode: STD,
         testingStandardCode: STD,
         contexts: [{ R1: 1 }],
       },
@@ -502,7 +661,7 @@ describe("GET /api/calc/records/:recordId", () => {
     },
   );
 
-  it("无 method 行 → 404 CALC_METHOD_NOT_FOUND", async () => {
+  it("无 method 行（param 全库零 calc 行）→ 404 CALC_METHOD_NOT_FOUND", async () => {
     const res = await app.inject({
       method: "GET",
       url: `${BASE}/records/${REC_2}`,
@@ -511,6 +670,23 @@ describe("GET /api/calc/records/:recordId", () => {
     expect(res.statusCode).toBe(404);
     expect(res.json().code).toBe("CALC_METHOD_NOT_FOUND");
   });
+
+  fnTest(
+    ["M06.F10.I02"],
+    "记录无检测依据（standardCode null）→ 方法按参数兜底 + 判据取接样单 judgment_basis 首元素",
+    async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: `${BASE}/records/${REC_6}`,
+        headers: authz,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.strengths).toEqual([34]); // 方法行 OBJ_A+PARAM（参数兜底选行）avg → 34
+      expect(body.mean).toBe(34);
+      expect(body.verdict).toBe("不合格"); // 判据=接样单 judgment_basis[0]=JSTD_R → ≥34.5
+    },
+  );
 
   it("method 行 formula 空 → 404 CALC_METHOD_NOT_FOUND", async () => {
     const res = await app.inject({

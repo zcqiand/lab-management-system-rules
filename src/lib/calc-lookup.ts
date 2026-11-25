@@ -22,19 +22,25 @@ export interface CalcSample {
   model?: string;
 }
 
-/** param+std 选方法行：多行取 inspectionObjectCode 升序首个（裁定 2，records 同构）。 */
+/**
+ * param+std 选方法行：多行取 inspectionObjectCode 升序首个（裁定 2，records 同构）。
+ * 2026-11-25 人裁批：testingStandardCode 可空——空时仅按参数过滤（「就算没有检测
+ * 依据也应该通过检测参数找到计算方法」）。
+ */
 export async function selectCalcMethod(
   parameterCode: string,
-  testingStandardCode: string,
+  testingStandardCode?: string,
 ): Promise<MethodRow | undefined> {
   const rows = await db
     .select()
     .from(inspectionCalculationMethods)
     .where(
-      and(
-        eq(inspectionCalculationMethods.inspectionParameterCode, parameterCode),
-        eq(inspectionCalculationMethods.testingStandardCode, testingStandardCode),
-      ),
+      testingStandardCode
+        ? and(
+            eq(inspectionCalculationMethods.inspectionParameterCode, parameterCode),
+            eq(inspectionCalculationMethods.testingStandardCode, testingStandardCode),
+          )
+        : eq(inspectionCalculationMethods.inspectionParameterCode, parameterCode),
     )
     .orderBy(asc(inspectionCalculationMethods.inspectionObjectCode))
     .limit(1);
@@ -57,13 +63,17 @@ function passesSampleFilter(row: TechReqRow, sample: CalcSample | undefined): bo
 }
 
 /** techReq 选行：verified 优先、sortOrder 升序（SQL 排序镜像 records 原查询），
- * 样品过滤查询后内存过滤（裁定 3），TechReqLike Number() 映射原样。 */
+ * 样品过滤查询后内存过滤（裁定 3），TechReqLike Number() 映射原样。
+ * 2026-11-25 人裁批：选行键改**判定依据** judgmentStandardCode（tech_req 的
+ * judgment_standard_code）——不再硬绑试验方法标准；方法标准（GB/T 176 等）名下
+ * 通常无限值行（限值挂产品标准 GB 175 等）。judgmentStandardCode 空 = 不查（undefined）。 */
 export async function lookupTechReq(
   method: MethodRow,
   parameterCode: string,
-  testingStandardCode: string,
+  judgmentStandardCode: string,
   sample?: CalcSample,
 ): Promise<TechReqLike | undefined> {
+  if (!judgmentStandardCode) return undefined;
   const rows = await db
     .select()
     .from(inspectionTechnicalRequirements)
@@ -74,7 +84,7 @@ export async function lookupTechReq(
           method.inspectionObjectCode,
         ),
         eq(inspectionTechnicalRequirements.inspectionParameterCode, parameterCode),
-        eq(inspectionTechnicalRequirements.judgmentStandardCode, testingStandardCode),
+        eq(inspectionTechnicalRequirements.judgmentStandardCode, judgmentStandardCode),
       ),
     )
     .orderBy(

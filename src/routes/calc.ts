@@ -1,14 +1,19 @@
 // M06.F10 calc 段：POST /api/calc/evaluate + GET /api/calc/records/:recordId。
 // evaluate = 业务查找式（2026-11-24 spec 裁定 1/2/3/4 改形）：请求只带
-//   parameterCode + testingStandardCode + contexts(+sample)，formula/守卫旗标/
-//   techReq 全服务端读——请求键 formula/techReq/resultNonNegative 退役。
+//   parameterCode + judgmentStandardCode + testingStandardCode(+contexts+sample)，
+//   formula/守卫旗标/techReq 全服务端读——请求键 formula/techReq/resultNonNegative 退役。
+//   2026-11-25 人裁批双标准解耦：judgmentStandardCode（判定依据）必填 400 门；
+//   testingStandardCode（检测依据）可空——空时方法按参数选行；techReq 一律按
+//   判定依据查（方法标准名下通常无限值行，限值挂产品标准）。
 // records = 只读复现链（plan R2 裁定：不落库），选择链与 evaluate 共用
 //   calc-lookup helper（选行/techReq 单源，2026-11-24 查找式批）：
 //   test_record（tenant 收口，无/他租户 → 404 NOT_FOUND）
-//   → calc_methods 行（param+std，obj 升序首个）→ 无行 / formula 空 → 404
+//   → calc_methods 行（param+rec.standardCode；2026-11-25 人裁批：记录无检测
+//     依据（null——采集卡 2026-11-11 删下拉后常态）按参数兜底选行；无行/formula 空 → 404）
+//   → 判定依据 = 接样单 judgment_basis 首元素（samples→sample_receipts join），
+//     接样单无/空 → 退 rec.standardCode → 仍无 = 无判据（verdict ""）
 //   → contexts = [ext 数值键值集]（typeof number 且 finite——Ruling）
-//   → techReq 同 obj/param/judgmentStandard（verified 优先，sortOrder 升序）
-//   → autoVerdict。records 无样品上下文，techReq 查无样品过滤，wire 逐字节不变。
+//   → techReq 按判定依据查（verified 优先，sortOrder 升序）→ autoVerdict。
 import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { db } from "../db/client.js";
@@ -17,10 +22,11 @@ import { autoVerdict } from "../lib/verdict.js";
 import { parseNonNegativeFlag } from "../lib/calc-conditions.js";
 import { evaluateFormula } from "../lib/calc-engine/evaluate.js";
 import { lookupTechReq, selectCalcMethod, type CalcSample } from "../lib/calc-lookup.js";
-import { testRecords } from "../db/schema.js";
+import { sampleReceipts, samples, testRecords } from "../db/schema.js";
 
 interface EvaluateBody {
   parameterCode?: unknown;
+  judgmentStandardCode?: unknown;
   testingStandardCode?: unknown;
   contexts?: unknown;
   sample?: unknown;
@@ -58,15 +64,19 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     const body = (req.body ?? {}) as EvaluateBody;
     const parameterCode =
       typeof body.parameterCode === "string" ? body.parameterCode : "";
+    const judgmentStandardCode =
+      typeof body.judgmentStandardCode === "string" ? body.judgmentStandardCode : "";
     const testingStandardCode =
       typeof body.testingStandardCode === "string" ? body.testingStandardCode : "";
-    if (!parameterCode || !testingStandardCode || !Array.isArray(body.contexts)) {
+    // 判定依据必填（2026-11-25 人裁）；检测依据可空（空 → 方法按参数选行）
+    if (!parameterCode || !judgmentStandardCode || !Array.isArray(body.contexts)) {
       return reply.code(400).send({
         code: "VALIDATION_ERROR",
-        message: "parameterCode、testingStandardCode 与 contexts 必填",
+        message: "parameterCode、judgmentStandardCode 与 contexts 必填",
       });
     }
-    // 查找式选行（spec 裁定 2）：param+std obj 升序首个；无行 / formula 空 → 404
+    // 查找式选行（spec 裁定 2 + 2026-11-25 人裁）：param+testingStd obj 升序首个，
+    // testingStd 空 → 仅按参数；无行 / formula 空 → 404
     const method = await selectCalcMethod(parameterCode, testingStandardCode);
     if (!method?.formula) {
       return reply.code(404).send({
@@ -83,12 +93,13 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     // ""（守卫先于 autoVerdict）；mean 照实返回不抹零。
     const guarded =
       parseNonNegativeFlag(method.conditions) && result.mean !== null && result.mean < 0;
-    // techReq 服务端读（spec 裁定 3）：样品属性过滤 + verified 优先、sortOrder 升序；
-    // 过滤后空集 ⇒ techReq undefined ⇒ verdict ""（「未选=不评定」接棒）。
+    // techReq 服务端读（spec 裁定 3 + 2026-11-25 人裁）：按**判定依据**查 +
+    // 样品属性过滤 + verified 优先、sortOrder 升序；过滤后空集 ⇒ techReq
+    // undefined ⇒ verdict ""（「未选=不评定」接棒）。
     const techReq = await lookupTechReq(
       method,
       parameterCode,
-      testingStandardCode,
+      judgmentStandardCode,
       body.sample as CalcSample | undefined,
     );
     const verdict =
@@ -114,19 +125,32 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     if (!rec) {
       return reply.code(404).send({ code: "NOT_FOUND", message: "TestRecord not found" });
     }
-    if (!rec.standardCode) {
-      return reply.code(404).send({
-        code: "CALC_METHOD_NOT_FOUND",
-        message: "记录无判定标准，无计算方法可复现",
-      });
-    }
-    const method = await selectCalcMethod(rec.parameterCode, rec.standardCode);
+    // 2026-11-25 人裁批：记录无检测依据（null——采集卡 2026-11-11 删下拉后常态）
+    // 不再 404，方法按参数兜底选行（「就算没有检测依据也应该通过检测参数找到
+    // 计算方法和技术要求」）。
+    const method = await selectCalcMethod(
+      rec.parameterCode,
+      rec.standardCode ?? undefined,
+    );
     if (!method?.formula) {
       return reply.code(404).send({
         code: "CALC_METHOD_NOT_FOUND",
         message: "CalculationMethod not found",
       });
     }
+    // 判定依据 = 接样单 judgment_basis 首元素（samples→sample_receipts join）；
+    // 接样单无/空 → 退 rec.standardCode（旧记录两职键）→ 仍无 = 无判据（verdict ""）
+    const joined = await db
+      .select({ judgmentBasis: sampleReceipts.judgmentBasis })
+      .from(samples)
+      .innerJoin(sampleReceipts, eq(samples.receiptId, sampleReceipts.id))
+      .where(eq(samples.id, rec.sampleId))
+      .limit(1);
+    const basisArr = joined[0]?.judgmentBasis;
+    const judgmentStandardCode = Array.isArray(basisArr)
+      ? (basisArr.find((c) => typeof c === "string" && c !== "") ?? "")
+      : "";
+    const effectiveJudgment = judgmentStandardCode || rec.standardCode || "";
     const result = evaluateFormula({
       formula: method.formula,
       contexts: [extToContext(rec.ext)],
@@ -135,8 +159,9 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     // conditions 解析旗标，不依赖请求——复现链与录入链同守卫。
     const guarded =
       parseNonNegativeFlag(method.conditions) && result.mean !== null && result.mean < 0;
-    // 复现链无样品上下文：techReq 无样品过滤（裁定 3 wire 逐字节不变）
-    const techReq = await lookupTechReq(method, rec.parameterCode, rec.standardCode);
+    // 复现链无样品上下文：techReq 无样品过滤（裁定 3 wire 逐字节不变）；
+    // 2026-11-25 人裁批：按判定依据（接样单 judgment_basis 首 → rec.standardCode 兜底）查
+    const techReq = await lookupTechReq(method, rec.parameterCode, effectiveJudgment);
     const verdict =
       guarded || !techReq ? "" : autoVerdict(result.mean ?? undefined, techReq);
     const wire: CalcResultWire & { verdict: string } = {
