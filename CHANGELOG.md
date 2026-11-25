@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+- fix(auth): **LAB_JWT_SECRET 对齐家族统一 dev secret（2026-11-25，浏览器直连
+  401 事故）**——根因：X18 init 自造 dev secret（"dev-only-secret-replace-in-prod-0123456789"，
+  len=42）偏离家族六后端统一 dev secret（"dev-key-32-bytes-minimum-length!"，
+  len=32，nextjs 等 .env.example 即带真值=家族惯例）；commit 8f56020 删 nextjs
+  rules 路由后浏览器直连 5214，首次吃家族签发 token 即 HMAC 验签失败 401。
+  修复：`.env`（gitignored）+ `.env.example` 双改对齐。验证：原 401 请求
+  （GET /api/report-names 带家族 token）复放 200，匿名仍 401（验签门完好）。
+  指纹：新仓 init 后 dev secret 必须对齐家族统一值——验证法=贴 token 用双
+  secret 各自 HMAC 对拍。同步清单：无（其余仓 .env.example 本就带家族值）。
+
 - feat(auth): **refresh 真路径落地（2026-11-24 refresh-token 链批 T1-T3，spec
   `xr-code-suite/docs/superpowers/specs/2026-11-24-refresh-token-chain-design.md`
   R1-R11）**——LabJwtSigner 增 `issueRefresh(userId, saasRefreshToken)`（HS256
