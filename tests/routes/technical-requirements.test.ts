@@ -162,6 +162,77 @@ describe("GET /api/technical-requirements（list 裸数组）", () => {
   });
 });
 
+describe("GET/POST /api/technical-requirements 数值线格式（2026-11-27 报告预览崩溃修复）", () => {
+  // numeric 列 drizzle 默认回串（"4.0000"），契约 minValue/maxValue 声明 number——
+  // 原样透传把字符串打上线，nextjs 报告预览 mockResult ≥ 分支 `rangeMin + …`
+  // 字符串拼接 → value.toFixed 崩（2026-11-27 用户实报）。toDto 归一 Number。
+  fnTest(
+    ["M06.F06.I01"],
+    "list/POST/3键路径响应 minValue/maxValue 线格式=number 非字符串",
+    async () => {
+      await db.insert(inspectionTechnicalRequirements).values({
+        inspectionObjectCode: OBJ,
+        inspectionParameterCode: PARAM,
+        judgmentStandardCode: STD,
+        comparison: "≥",
+        minValue: "1.5",
+        maxValue: "20.25",
+        brand: "R2-NUMSHAPE",
+        sortOrder: 7,
+      });
+      try {
+        // list：过滤 + 变体行数形状
+        const qs =
+          "?inspectionObjectCode=" +
+          OBJ +
+          "&inspectionParameterCode=" +
+          PARAM +
+          "&judgmentStandardCode=" +
+          STD;
+        const list = await app.inject({
+          method: "GET",
+          url: "/api/technical-requirements" + qs,
+          headers: authz,
+        });
+        expect(list.statusCode).toBe(200);
+        const row = (list.json() as Array<Record<string, unknown>>).find(
+          (r) => r.brand === "R2-NUMSHAPE",
+        );
+        expect(row, "R2-NUMSHAPE 行应在 list").toBeTruthy();
+        expect(typeof row!.minValue).toBe("number");
+        expect(row!.minValue).toBeCloseTo(1.5);
+        expect(typeof row!.maxValue).toBe("number");
+        expect(row!.maxValue).toBeCloseTo(20.25);
+        // POST 201 响应同形（returning 行同走 toDto）
+        const created = await app.inject({
+          method: "POST",
+          url: "/api/technical-requirements",
+          headers: authz,
+          payload: {
+            inspectionObjectCode: OBJ,
+            inspectionParameterCode: PARAM,
+            judgmentStandardCode: STD,
+            comparison: "≤",
+            minValue: "0.003",
+            maxValue: "44",
+          },
+        });
+        expect(created.statusCode).toBe(201);
+        expect(typeof created.json().minValue).toBe("number");
+        expect(created.json().minValue).toBeCloseTo(0.003);
+        // 3 键路径（哨兵行）响应同形
+        const detail = await app.inject({ method: "GET", url: PATH3, headers: authz });
+        expect(detail.statusCode).toBe(200);
+        expect(typeof detail.json().minValue).toBe("number");
+        expect(detail.json().minValue).toBeCloseTo(0.003);
+        expect(detail.json().maxValue).toBeCloseTo(44);
+      } finally {
+        await cleanupAll();
+      }
+    },
+  );
+});
+
 describe("GET/PUT/DELETE /api/technical-requirements/{obj}/{param}/{std}", () => {
   fnTest(
     ["M06.F06.I02"],

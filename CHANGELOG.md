@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+- fix(technical-requirements): **minValue/maxValue 线格式 number 归一（2026-11-27
+  用户实报「value.toFixed is not a function / 报告预览」崩溃收口）**——根因链：
+  PG numeric 列 drizzle 默认回串（"4.0000"）→ toDto 原样透传打上线（契约
+  minValue/maxValue 声明 number）→ nextjs 报告预览 mockResult ≥ 分支
+  `rangeMin + …` 字符串拼接 → value.toFixed 崩。修在源头：toDto 对数值列
+  Number 归一（calc-lookup.ts:102 同款先例），null 键剔除不变，全 5 端点
+  （list/POST/3键 GET/PUT/DELETE）一处修全覆盖；消费端零兜底（fail-fast）。
+  numeric 列全 schema 仅 min/max 一对，同类泄漏面随此修全闭。TDD：
+  technical-requirements.test 新增 R2-NUMSHAPE 夹具（list typeof number +
+  toBeCloseTo 1.5/20.25 + POST 0.003/44 同形 + 3键路径哨兵行同形）先红
+  （'string' ≠ 'number'）后绿 8/8；CT 同 commit 补 derived-id 后新 it 钉
+  线格式（CONTRACT_TARGETS=rules live 8/8 绿）。
+  同步清单：contract-test（tests/technical-requirements.test.ts 断言增补，
+  同 commit）。
+- fix(test): **calc.test 自建数据链收口两处（lab_test 重浇后暴露）**——
+  ① contractId "CONTRACT-001-sso" → "CONTRACT-001"（镜像 id 引用缺陷：规范
+  lab_test 无 -sso 行，sample_receipts FK 断）② OBJ_A=OBJ-PG-T-CALC 对象行
+  从无任何版本插入过，绿灯靠 lab_test 泄漏行撑、重浇冲掉后 calc_rule_object_fk
+  断——改自建+清理（与 OBJ_B 同纪律，禁复用种子行防并行互撞）。27/27 绿，
+  gate L0-L5 exit 0。
+
 - feat(calc): **manual 直录分支（2026-11-25 人裁 A 批：直录参数 verdict 零
   产出路径——用户报「输入46，单项评定没有反应」）**——calc_methods 行在但
   formula 空（algorithm_type=manual）→ evaluate 与 records replay 跳过公式

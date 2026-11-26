@@ -31,9 +31,15 @@ const PK_KEYS = [
 
 const COLS = getTableColumns(inspectionTechnicalRequirements);
 
-/** 编目行 DTO：null/undefined 键剔除（契约无 null 值；时间列 mode string 已是 ISO）。 */
+/** 编目行 DTO：null/undefined 键剔除（契约无 null 值；时间列 mode string 已是 ISO）。
+ *  numeric 列 drizzle 默认回串（"4.0000"）——契约 minValue/maxValue 声明 number，
+ *  原样透传把字符串打上线：nextjs 报告预览 mockResult ≥ 分支 `rangeMin + …`
+ *  变字符串拼接 → value.toFixed 崩（2026-11-27 用户实报，calc-lookup.ts:102
+ *  Number 归一同款先例）→ 数值列 Number 归一。 */
 function toDto(row: Row): Row {
   const dto = { ...row };
+  if (dto.minValue != null) dto.minValue = Number(dto.minValue);
+  if (dto.maxValue != null) dto.maxValue = Number(dto.maxValue);
   for (const k of Object.keys(dto)) {
     if (dto[k] === null || dto[k] === undefined) delete dto[k];
   }

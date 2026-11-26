@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fnTest } from "../fn.js";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, inArray } from "drizzle-orm";
 import { db } from "@/db/client.js";
 import {
   inspectionCalculationMethods,
@@ -61,8 +61,10 @@ async function cleanupAll() {
   // 自建样品/接样单链先子后父（test_records → samples → sample_receipts）
   await db.delete(samples).where(inArray(samples.id, [SMP_1, SMP_2]));
   await db.delete(sampleReceipts).where(inArray(sampleReceipts.id, [RCP_1, RCP_2]));
-  // OBJ_B 专属行先删方法行再删 obj 本体（FK cascade 兜底，显式删防御半删态）
-  await db.delete(inspectionObjects).where(eq(inspectionObjects.code, OBJ_B));
+  // 自建 obj 行先删方法行再删 obj 本体（FK cascade 兜底，显式删防御半删态）
+  await db
+    .delete(inspectionObjects)
+    .where(inArray(inspectionObjects.code, [OBJ_A, OBJ_B]));
   await db
     .delete(inspectionCalculationMethods)
     .where(
@@ -98,7 +100,7 @@ beforeAll(async () => {
   await db.insert(sampleReceipts).values([
     {
       id: RCP_1,
-      contractId: "CONTRACT-001-sso",
+      contractId: "CONTRACT-001",
       commissionCode: "CALC-T1",
       commissionDate: "2026-11-25",
       categoryCode: "RN-101",
@@ -111,7 +113,7 @@ beforeAll(async () => {
     },
     {
       id: RCP_2,
-      contractId: "CONTRACT-001-sso",
+      contractId: "CONTRACT-001",
       commissionCode: "CALC-T2",
       commissionDate: "2026-11-25",
       categoryCode: "RN-101",
@@ -127,13 +129,23 @@ beforeAll(async () => {
     { id: SMP_1, receiptId: RCP_1, sampleCode: "CALC-T1-SP", tenantId: "tenant-A" },
     { id: SMP_2, receiptId: RCP_2, sampleCode: "CALC-T2-SP", tenantId: "tenant-A" },
   ]);
-  // OBJ_B 专属 obj 行（FK calc_rule_object_fk 必须真行；cleanupAll cascade 兜）
-  await db.insert(inspectionObjects).values({
-    code: OBJ_B,
-    sourceProjectNo: "R2-CALC-TEST",
-    sourceProjectName: "R2 calc 段测试自建",
-    name: "calc 测试 OBJ_B（升序在后）",
-  });
+  // OBJ_A/OBJ_B 专属 obj 行（FK calc_rule_object_fk 必须真行；cleanupAll 兜底删除）。
+  // OBJ_A 对象行历史上是 lab_test 泄漏行（无任何版本插入过它，绿灯靠泄漏撑）——
+  // 重浇冲掉泄漏行后 calc_rule_object_fk 红，2026-11-27 改自建+清理收口。
+  await db.insert(inspectionObjects).values([
+    {
+      code: OBJ_A,
+      sourceProjectNo: "R2-CALC-TEST",
+      sourceProjectName: "R2 calc 段测试自建",
+      name: "calc 测试 OBJ_A（升序在前）",
+    },
+    {
+      code: OBJ_B,
+      sourceProjectNo: "R2-CALC-TEST",
+      sourceProjectName: "R2 calc 段测试自建",
+      name: "calc 测试 OBJ_B（升序在后）",
+    },
+  ]);
   await db.insert(inspectionCalculationMethods).values([
     {
       inspectionObjectCode: OBJ_A,
