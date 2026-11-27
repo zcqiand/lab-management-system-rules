@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- refactor(standard-gen): **批M 产线整体迁入（自 nextjs 纯搬家零行为变化；计划
+  `docs/superpowers/plans/2026-11-27-standard-gen-migration-to-rules.md`）**——
+  管线纯函数 19 件（src/lib/standard-gen/）+ 数据资产 4 件（src/data/：锚规则/
+  语义字典/specimen manifest/param-code-registry）+ CLI 12 件（scripts/：tech-req/
+  calc-method/interface-config/specimen-config 四导入 CLI + corpus:dump/counts:
+  snapshot/probe:seeds/codes:check/changelog:draft/plan:dry-run/queue:run）+ 种子
+  护栏测试 38 件（tests/seeds/）+ 库测试 13 件（tests/lib/standard-gen/）+
+  seed-paths/shared-seeds 双仓并存复制件 + seed:db/seed:check 薄壳随迁——导入与
+  灌库同仓收拢。守卫两件转正/正锚：rebar 快照自 `_work/`（gitignored）转正
+  tests/fixtures/rebar-pre-hitchfix-snapshot.json（2026-11-27 人裁「过程件通用须
+  转正」首例）；report-name-judgment-basis L5 正锚 M03.F02.I01→M06.F07.I07（原挂
+  自出生即错挂，nextjs L5 不查 fnTest 数组从未暴露）。验证：tsc 绿 + vitest
+  67 files/625 全绿 + 门 exit 0（L0-L5）。同步清单：nextjs（产线迁出 36+11+38
+  deletions + formula-engine-check 适配件 + CHANGELOG）；suite（SKILL.md 示例仓
+  改 rules + HISTORY 批M 段 + gitlink）。
+
 - fix(technical-requirements): **minValue/maxValue 线格式 number 归一（2026-11-27
   用户实报「value.toFixed is not a function / 报告预览」崩溃收口）**——根因链：
   PG numeric 列 drizzle 默认回串（"4.0000"）→ toDto 原样透传打上线（契约
