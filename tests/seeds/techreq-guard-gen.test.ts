@@ -151,6 +151,19 @@ describe("genGuardTest", () => {
     expect(out).toContain('"inspection_object_code"]).toBe(OBJ)');
   });
 
+  it("③b增量批（existingRowsOk）：total 改批下限、全 OBJ 限批行子面（批R30 首例）", () => {
+    const mi = validateManifest({
+      ...(baseManifest as Record<string, unknown>),
+      existingRowsOk: true,
+    });
+    const out = genGuardTest(mi, accepted);
+    expect(out).toContain("toBeGreaterThanOrEqual(7)");
+    expect(out).not.toContain("toHaveLength(7)");
+    expect(out).toContain("const batchPicks = [");
+    // 全 OBJ 不再整标循环（既有行可能是别的 obj）
+    expect(out).not.toContain("for (const r of techReqs)");
+  });
+
   it("③standards 在册段（JUDGMENT）", () => {
     const out = genGuardTest(m, accepted);
     expect(out).toContain('role"] === "JUDGMENT"');

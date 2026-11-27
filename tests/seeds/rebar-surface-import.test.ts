@@ -2269,10 +2269,10 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 761; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8（负差=快照后净增 348）", () => {
+  it("total pinned 771; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8 + 批R30 51003×10（负差=快照后净增 358）", () => {
     expect(snapshot.length).toBe(413);
     expect(techReqs.length).toBe(seedCounts.technical_requirements.total);
-    expect(snapshot.length - techReqs.length).toBe(-348);
+    expect(snapshot.length - techReqs.length).toBe(-358);
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);

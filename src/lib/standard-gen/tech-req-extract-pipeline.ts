@@ -217,9 +217,14 @@ export function runExtract(
   // 语料块数=expectBlocks
   check("语料块数", corpus.length === m.expectBlocks);
 
-  // 该 std 现网 tech-req 零行（append-only 全新标）
+  // 该 std 现网 tech-req 零行（append-only 全新标）；
+  // 增量批（已入库标准随批扩面）显式声明 existingRowsOk 放行（批R30 首例）
   const existing = seeds.techReqs.filter((t) => t.judgment_standard_code === m.std);
-  check("现网零行", existing.length === 0);
+  if (m.existingRowsOk) {
+    check("现网零行(增量批 existingRowsOk 声明)", true);
+  } else {
+    check("现网零行", existing.length === 0);
+  }
 
   // newCodes 码 params 不在册（新码随批手写种子行；引擎只预检）
   for (const nc of m.newCodes ?? []) {

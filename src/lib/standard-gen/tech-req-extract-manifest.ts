@@ -80,6 +80,9 @@ export interface ExtractManifest {
   newCodes?: { code: string; name: string }[];
   /** 预检豁免：这些消费码允许 junction 缺行 */
   junctionAbsentOk?: string[];
+  /** 增量批声明：该 std 现网已有 tech-req 行（随批扩面非全新标）——
+   * 不声明时「现网零行」预检照旧要求全新标（批R30 首例） */
+  existingRowsOk?: boolean;
   blockAnchors: BlockAnchor[];
   rows: RowSpec[];
   rangeRows: RangeRowSpec[];
@@ -159,6 +162,10 @@ export function validateManifest(input: unknown): ExtractManifest {
     )
       fail("junctionAbsentOk 须为字符串数组");
     m.junctionAbsentOk = o.junctionAbsentOk as string[];
+  }
+  if (o.existingRowsOk !== undefined) {
+    if (typeof o.existingRowsOk !== "boolean") fail("existingRowsOk 若给须为布尔");
+    m.existingRowsOk = o.existingRowsOk;
   }
   if (o.hooks !== undefined) {
     if (typeof o.hooks !== "string" || o.hooks === "") fail("hooks 若给须非空字符串");

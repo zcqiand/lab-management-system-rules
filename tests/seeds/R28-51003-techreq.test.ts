@@ -48,8 +48,8 @@ function pick(
 }
 
 describe("R28 · GB/T 51003-2014 技术要求护栏", () => {
-  it("total=61", () => {
-    expect(techReqs).toHaveLength(61);
+  it("total=71（批R30 增量扩面 +10：表4.1.7 沸石粉 8+亚甲蓝值 1+碱度系数 1）", () => {
+    expect(techReqs).toHaveLength(71);
   });
 
   it("全 OBJ", () => {

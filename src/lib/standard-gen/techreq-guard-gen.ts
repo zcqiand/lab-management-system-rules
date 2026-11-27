@@ -178,15 +178,55 @@ export function genGuardTest(m: ExtractManifest, accepted: TechReqSeedRow[]): st
   out.push(`describe(${s(`${m.batch} · ${m.std} 技术要求护栏`)}, () => {`);
 
   // ===== 段2：total + 全 OBJ =====
-  out.push(`  it(${s(`total=${accepted.length}`)}, () => {`);
-  out.push(`    expect(techReqs).toHaveLength(${accepted.length});`);
-  out.push(`  });`);
-  out.push(``);
-  out.push(`  it("全 OBJ", () => {`);
-  out.push(`    for (const r of techReqs) {`);
-  out.push(`      expect(r["inspection_object_code"]).toBe(OBJ);`);
-  out.push(`    }`);
-  out.push(`  });`);
+  // 增量批（existingRowsOk）：std 现网含既有行——total 改批下限、全 OBJ 限批行
+  // 子面（整标既有行可能是别的 obj；批面真牙=逐行 pick，批R30 首例）
+  const pickTuples = [
+    ...m.rows.map(
+      (row) =>
+        [
+          row.param,
+          row.grade ?? "",
+          row.spec ?? "",
+          row.sieve ?? "",
+          row.clause,
+        ] as const,
+    ),
+    ...m.rangeRows.flatMap((group) =>
+      group.combos.map(
+        (combo) => [group.param, combo.grade, "", combo.sieve, group.clause] as const,
+      ),
+    ),
+  ];
+  if (m.existingRowsOk) {
+    out.push(
+      `  it(${s(`total>=${accepted.length}（增量批 existingRowsOk——std 现网含既有行，批面以逐行 pick 为准）`)}, () => {`,
+    );
+    out.push(`    expect(techReqs.length).toBeGreaterThanOrEqual(${accepted.length});`);
+    out.push(`  });`);
+    out.push(``);
+    out.push(`  it("全 OBJ（增量批：批行子面）", () => {`);
+    out.push(`    const batchPicks = [`);
+    for (const [param, grade, spec, sieve, clause] of pickTuples) {
+      out.push(
+        `      pick(${s(param)}, ${s(grade)}, ${s(spec)}, ${s(sieve)}, ${s(clause)}),`,
+      );
+    }
+    out.push(`    ].filter((r) => r !== undefined);`);
+    out.push(`    for (const r of batchPicks) {`);
+    out.push(`      expect(r["inspection_object_code"]).toBe(OBJ);`);
+    out.push(`    }`);
+    out.push(`  });`);
+  } else {
+    out.push(`  it(${s(`total=${accepted.length}`)}, () => {`);
+    out.push(`    expect(techReqs).toHaveLength(${accepted.length});`);
+    out.push(`  });`);
+    out.push(``);
+    out.push(`  it("全 OBJ", () => {`);
+    out.push(`    for (const r of techReqs) {`);
+    out.push(`      expect(r["inspection_object_code"]).toBe(OBJ);`);
+    out.push(`    }`);
+    out.push(`  });`);
+  }
   out.push(``);
 
   // ===== 段3：standards 在册 =====

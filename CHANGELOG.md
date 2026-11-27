@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R30——GB/T 51003-2014 遗留小项三项清偿（R28 挂账续；
+  清单方式五度实跑 + 增量批管线首例）**——tech-req +10（std 761→771）：
+  ①表4.1.7 沸石粉 4 参数×Ⅰ级/Ⅱ级 8 行（IP-0684 28天活性指数 ≥75/≥70、
+  IP-0217 细度 sieve=「80μm方孔筛」≤4/≤10、IP-0219 需水量比 ≤125/≤120、
+  IP-0685 吸铵值 ≥130/≥100 mmol/100g）——级别列序与需水量比归属全表用户口供
+  定案（列1=Ⅰ级；Ⅰ≤125/Ⅱ≤120 原表如此非 OCR 换位，物理自洽=Ⅰ级多孔吸水
+  限值放宽）。「扎筛」归一方孔筛（sieve 维复用 IP-0217，3183 先例不加新码）。
+  ②IP-0442 亚甲蓝值×石灰石粉 ≤1.4 unit=g/kg（附录 E.0.5 语料单证，R28
+  「全库无单位实证」撤行挂账收口）。③IP-0682 碱度系数×钢渣粉 ≥1.8 unit 空
+  （真无量纲比值）——**比值豁免白名单扩入 IP-0682（人批）**，tech-req-pipeline.ts
+  ratioParamAllowlist ["IP-0559","IP-0560","IP-0682"]。**增量批姿态全链 TDD
+  落地（本批两处工具缺陷先红后绿）**：①manifest 新键 existingRowsOk（R30=首例，
+  extract「现网零行」预检对增量批误红——引擎假设全新标）→
+  tech-req-extract-manifest.ts 接口+validator+tech-req-extract-pipeline.ts
+  预检分支；②techreq-guard-gen.ts 段2 增量批分支（total 改
+  toBeGreaterThanOrEqual 批下限 + 全 OBJ 限 batchPicks 批行子面——整标既有行
+  可能是别的 obj，批面真牙=逐行 pick），两测试组各加红测试先目击后转绿
+  （21/21 + 11/11）。清单管线链：manifest（_work/r30-manifest.json）→
+  tech-req:extract candidates=10 全 HIGH→import dry-run acceptedNew=10 零拒收
+  零旗标→techreq:guard 生成 13 用例先红（11 failed 目击）→--write 落 shared
+  seeds +292 行→护栏 13/13 绿→counts 快照 655/949/771/90。随批改钉面：
+  R28-51003 整标 total 61→71、rebar-surface title 761→771/-348→-358（R29
+  改钉先例）。**manifest unit 键禁空串**（validator 拒空串；IP-0682 行删 unit
+  键、gate ratioExempt 只看 expression 形状 + 白名单）。**quote 块行界指纹
+  （「||」变体）**：表4.1.7 为「>」前缀 quote 行内嵌 table——行间分隔符成
+  「>」非「||」，两级别值粘连整串作共享锚（≥7570/≤4≤10/<125≤120/≥130≥100
+  四组）。L4 首跑负载假红（隔离 vitest 复跑 789/789 绿=5214 dev server 在跑，
+  复跑门绿）。验证链：seed:db --reset 双库（lab_dev+lab_test，禁带
+  SAAS_TENANT_ID bash inline 纪律）+ seed:check clean → DB 探针 10 行逐值
+  实读全对（std total 71/IP-0685 在册）→ 双门 exit 0。同步清单：shared
+  （seeds 三文件 + CHANGELOG）；suite（HISTORY 批R30 段 + SKILL.md 两原则 +
+  双 gitlink）。
+
 - feat(standard-gen): **批R29——GB 8076-2008《混凝土外加剂》表2 匀质性指标 8 行导面
   （挂账 90 半收口；表1 主限值矩阵人裁「语料补给重跑」挂账续）**——表2 八参数
   ×OBJ-SP01-P6（混凝土外加剂，junction 23 码在册 + 本批手补 5：IP-0563 含固量/

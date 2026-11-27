@@ -101,7 +101,9 @@ try {
     {
       domain: domainArg,
       // 批B终审①收窄：比值 unit 豁免仅白名单参数（钢筋域现行强屈比/超强比）
-      ratioParamAllowlist: ["IP-0559", "IP-0560"],
+      // IP-0682 碱度系数随批R30 人批扩入（2026-11-27：真无量纲比值，注面定义
+      // 氧化钙/(二氧化硅+五氧化二磷)之和；R28 撤行挂账续）
+      ratioParamAllowlist: ["IP-0559", "IP-0560", "IP-0682"],
     },
   );
 } catch (e) {

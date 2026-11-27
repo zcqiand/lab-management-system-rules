@@ -227,6 +227,33 @@ describe("runExtract 预检守门", () => {
     expect(() => assertClean(r)).not.toThrow();
   });
 
+  it("⑥增量批：std 现网已有行 → 现网零行红；声明 existingRowsOk 后全绿且候选照发（R30 首例）", () => {
+    const seedsWithRows: SeedsSnapshot = {
+      ...seeds,
+      techReqs: [
+        {
+          inspection_object_code: "OBJ-X",
+          inspection_parameter_code: "IP-9001",
+          judgment_standard_code: "GB/T 9999-2026",
+          expression: "≥999",
+        },
+      ],
+    };
+    const r0 = runExtract(validateManifest(baseManifest), corpus, seedsWithRows);
+    expect(r0.failed).toContain("现网零行");
+    const r1 = runExtract(
+      validateManifest({
+        ...(baseManifest as Record<string, unknown>),
+        existingRowsOk: true,
+      }),
+      corpus,
+      seedsWithRows,
+    );
+    expect(r1.failed).not.toContain("现网零行");
+    expect(r1.failed).toEqual([]);
+    expect(r1.candidates).toHaveLength(7);
+  });
+
   it("①语料混入第二个 standard_no → 变体单一红（Review Focus 3）", () => {
     const mixed = [
       ...corpus,
