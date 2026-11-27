@@ -1499,7 +1499,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 632 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31)", () => {
+  it("row counts per standard pinned; tech-req total 638 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6)", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
