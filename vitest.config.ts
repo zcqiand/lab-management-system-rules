@@ -12,13 +12,14 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.{ts,tsx}"],
-    exclude: ["node_modules", "dist"],
+    exclude: ["node_modules", "dist", "tests/seeds/fixtures/**"],
     setupFiles: ["tests/setup-env.ts"],
     reporters: ["default", new FnReporter()],
   },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@scripts": fileURLToPath(new URL("./scripts", import.meta.url)),
     },
   },
 });

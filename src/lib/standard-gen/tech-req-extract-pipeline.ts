@@ -5,10 +5,7 @@
 // 审计红不产出；failed 非空由 IO 壳 assertClean 转停点。
 // T3 补预检守门段；T5 补 hooks 逃生舱。
 import { createHash } from "node:crypto";
-import type {
-  ExtractManifest,
-  RowSpec,
-} from "./tech-req-extract-manifest";
+import type { ExtractManifest, RowSpec } from "./tech-req-extract-manifest";
 import type { TechReqCandidate } from "./tech-req-gate";
 
 export interface CorpusBlock {
@@ -22,7 +19,11 @@ export interface CorpusBlock {
 export interface SeedsSnapshot {
   params: { code: string; name: string }[];
   objParams: { inspection_object_code: string; inspection_parameter_code: string }[];
-  objStandards: { inspection_object_code: string; inspection_standard_code: string; role: string }[];
+  objStandards: {
+    inspection_object_code: string;
+    inspection_standard_code: string;
+    role: string;
+  }[];
   techReqs: { judgment_standard_code: string; [k: string]: unknown }[];
 }
 
@@ -79,7 +80,12 @@ export interface EmitSpec {
 /** 块定位：按 BlockAnchor 在语料中唯一命中；命中失败/多命中审计红 */
 function locateBlock(
   corpus: CorpusBlock[],
-  anchor: { label: string; blockType: "table" | "prose"; titleContains?: string; clauseId?: string },
+  anchor: {
+    label: string;
+    blockType: "table" | "prose";
+    titleContains?: string;
+    clauseId?: string;
+  },
 ): { block: CorpusBlock | null; audit: AuditItem[] } {
   const hits = corpus.filter((b) => {
     if (anchor.blockType === "table") {
@@ -211,9 +217,7 @@ export function runExtract(
   check("语料块数", corpus.length === m.expectBlocks);
 
   // 该 std 现网 tech-req 零行（append-only 全新标）
-  const existing = seeds.techReqs.filter(
-    (t) => t.judgment_standard_code === m.std,
-  );
+  const existing = seeds.techReqs.filter((t) => t.judgment_standard_code === m.std);
   check("现网零行", existing.length === 0);
 
   // newCodes 码 params 不在册（新码随批手写种子行；引擎只预检）
@@ -230,8 +234,7 @@ export function runExtract(
       `junction 在册:${code}`,
       seeds.objParams.some(
         (op) =>
-          op.inspection_object_code === m.obj &&
-          op.inspection_parameter_code === code,
+          op.inspection_object_code === m.obj && op.inspection_parameter_code === code,
       ),
     );
   }
@@ -327,7 +330,12 @@ export function createHookCtx(
 ): {
   check(name: string, ok: boolean): void;
   findBlock(pred: (b: CorpusBlock) => boolean, label: string): CorpusBlock | null;
-  checkAnchor(corpus: CorpusBlock[], target: CorpusBlock, anchorContains: string, name: string): boolean;
+  checkAnchor(
+    corpus: CorpusBlock[],
+    target: CorpusBlock,
+    anchorContains: string,
+    name: string,
+  ): boolean;
   addRow(spec: EmitSpec): void;
 } {
   void m;

@@ -32,7 +32,13 @@ export interface RangeRowSpec {
   block: string;
   clause: string;
   unit: string;
-  combos: { grade: string; sieve: string; min: number; max: number; anchorContains: string }[];
+  combos: {
+    grade: string;
+    sieve: string;
+    min: number;
+    max: number;
+    anchorContains: string;
+  }[];
   remark?: string;
 }
 
@@ -140,11 +146,17 @@ export function validateManifest(input: unknown): ExtractManifest {
     if (!Array.isArray(o.newCodes)) fail("newCodes 须为数组");
     m.newCodes = o.newCodes.map((c, i) => {
       if (!isObj(c)) fail(`newCodes[${i}] 须为对象`);
-      return { code: reqStr(c, "code", `newCodes[${i}]`), name: reqStr(c, "name", `newCodes[${i}]`) };
+      return {
+        code: reqStr(c, "code", `newCodes[${i}]`),
+        name: reqStr(c, "name", `newCodes[${i}]`),
+      };
     });
   }
   if (o.junctionAbsentOk !== undefined) {
-    if (!Array.isArray(o.junctionAbsentOk) || o.junctionAbsentOk.some((x) => typeof x !== "string"))
+    if (
+      !Array.isArray(o.junctionAbsentOk) ||
+      o.junctionAbsentOk.some((x) => typeof x !== "string")
+    )
       fail("junctionAbsentOk 须为字符串数组");
     m.junctionAbsentOk = o.junctionAbsentOk as string[];
   }
@@ -174,7 +186,8 @@ export function validateManifest(input: unknown): ExtractManifest {
     if (a.contains !== undefined) anchor.contains = optStr(a, "contains");
     if (a.expectClause !== undefined) anchor.expectClause = optStr(a, "expectClause");
     if (a.expectPage !== undefined) {
-      if (typeof a.expectPage !== "number") fail(`blockAnchors[${i}] expectPage 须为数字`);
+      if (typeof a.expectPage !== "number")
+        fail(`blockAnchors[${i}] expectPage 须为数字`);
       anchor.expectPage = a.expectPage;
     }
     return anchor;
@@ -242,7 +255,9 @@ export function validateManifest(input: unknown): ExtractManifest {
       if (typeof c.min !== "number" || typeof c.max !== "number")
         fail(`${ctx}.combos[${j}] 缺 min/max（数字）`);
       if ((c.min as number) > (c.max as number))
-        fail(`${ctx}.combos[${j}] min > max（区间倒序未翻正——语料 max~min 记法须人工翻正）`);
+        fail(
+          `${ctx}.combos[${j}] min > max（区间倒序未翻正——语料 max~min 记法须人工翻正）`,
+        );
       const anchorContains = reqStr(c, "anchorContains", `${ctx}.combos[${j}]`);
       return { grade, sieve, min: c.min as number, max: c.max as number, anchorContains };
     });
@@ -255,7 +270,10 @@ export function validateManifest(input: unknown): ExtractManifest {
   if (!Array.isArray(o.excluded)) fail("根 缺 excluded（数组，可空）");
   m.excluded = o.excluded.map((e, i) => {
     if (!isObj(e)) fail(`excluded[${i}] 须为对象`);
-    return { label: reqStr(e, "label", `excluded[${i}]`), reason: reqStr(e, "reason", `excluded[${i}]`) };
+    return {
+      label: reqStr(e, "label", `excluded[${i}]`),
+      reason: reqStr(e, "reason", `excluded[${i}]`),
+    };
   });
 
   return m;

@@ -32,7 +32,11 @@ const seeds: SeedsSnapshot = {
     { inspection_object_code: "OBJ-X", inspection_parameter_code: "IP-9004" },
   ],
   objStandards: [
-    { inspection_object_code: "OBJ-X", inspection_standard_code: "GB/T 9999-2026", role: "JUDGMENT" },
+    {
+      inspection_object_code: "OBJ-X",
+      inspection_standard_code: "GB/T 9999-2026",
+      role: "JUDGMENT",
+    },
   ],
   techReqs: [],
 };
@@ -121,9 +125,7 @@ describe("runExtract 行发射", () => {
   it("①单值行候选字段逐项（obj/std/expression/哈希/模式/缺省空串）", () => {
     const p1 = corpus.find((b) => b.clause_id === "7.2")!;
     const expectedHash = createHash("sha256").update(p1.text).digest("hex").slice(0, 16);
-    const c1 = candidates.find(
-      (c) => c.row.inspection_parameter_code === "IP-9001",
-    )!;
+    const c1 = candidates.find((c) => c.row.inspection_parameter_code === "IP-9001")!;
     expect(c1.row.inspection_object_code).toBe("OBJ-X");
     expect(c1.row.judgment_standard_code).toBe("GB/T 9999-2026");
     expect(c1.row.expression).toBe("≥2500");
@@ -199,7 +201,8 @@ describe("runExtract 行发射", () => {
 
   it("③b 锚命中失败 → audit 红 + 候选不产出（审计红不产出）", () => {
     const m = JSON.parse(JSON.stringify(baseManifest)) as unknown;
-    ((m as { rows: { anchorContains: string }[] }).rows)[0]!.anchorContains = "语料里没有的锚";
+    (m as { rows: { anchorContains: string }[] }).rows[0]!.anchorContains =
+      "语料里没有的锚";
     const { candidates: cs, audit, failed } = run(m);
     expect(cs.find((c) => c.row.inspection_parameter_code === "IP-9001")).toBeUndefined();
     expect(audit.find((a) => a.name === "行串块内唯一:IP-9001")!.ok).toBe(false);
@@ -263,7 +266,9 @@ describe("runExtract 预检守门", () => {
       { label: "语料里不存在的段", reason: "本标准不涉" },
     ];
     const r = run(m);
-    expect(r.audit.find((a) => a.name === "excluded 锚:语料里不存在的段")!.ok).toBe(false);
+    expect(r.audit.find((a) => a.name === "excluded 锚:语料里不存在的段")!.ok).toBe(
+      false,
+    );
     expect(r.failed).toContain("excluded 锚:语料里不存在的段");
   });
 
@@ -271,8 +276,16 @@ describe("runExtract 预检守门", () => {
     const s: SeedsSnapshot = {
       ...seeds,
       objStandards: [
-        { inspection_object_code: "OBJ-X", inspection_standard_code: "GB/T 9999-2026", role: "JUDGMENT" },
-        { inspection_object_code: "OBJ-X", inspection_standard_code: "GB/T 7777-2020", role: "JUDGMENT" },
+        {
+          inspection_object_code: "OBJ-X",
+          inspection_standard_code: "GB/T 9999-2026",
+          role: "JUDGMENT",
+        },
+        {
+          inspection_object_code: "OBJ-X",
+          inspection_standard_code: "GB/T 7777-2020",
+          role: "JUDGMENT",
+        },
       ],
     };
     const r = runExtract(validateManifest(baseManifest), corpus, s);

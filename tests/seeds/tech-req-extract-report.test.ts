@@ -54,14 +54,21 @@ const manifest: unknown = {
 
 describe("renderReport 报告骨架", () => {
   const r = runExtract(validateManifest(manifest), corpus, {
-    params: Object.entries((manifest as { paramNames: Record<string, string> }).paramNames).map(
-      ([code, name]) => ({ code, name }),
-    ),
-    objParams: Object.keys((manifest as { paramNames: Record<string, string> }).paramNames).map(
-      (code) => ({ inspection_object_code: "OBJ-X", inspection_parameter_code: code }),
-    ),
+    params: Object.entries(
+      (manifest as { paramNames: Record<string, string> }).paramNames,
+    ).map(([code, name]) => ({ code, name })),
+    objParams: Object.keys(
+      (manifest as { paramNames: Record<string, string> }).paramNames,
+    ).map((code) => ({
+      inspection_object_code: "OBJ-X",
+      inspection_parameter_code: code,
+    })),
     objStandards: [
-      { inspection_object_code: "OBJ-X", inspection_standard_code: "GB/T 9999-2026", role: "JUDGMENT" },
+      {
+        inspection_object_code: "OBJ-X",
+        inspection_standard_code: "GB/T 9999-2026",
+        role: "JUDGMENT",
+      },
     ],
     techReqs: [],
   });
@@ -91,12 +98,16 @@ describe("renderReport 报告骨架", () => {
   });
 
   it("audit 红项显示 ❌、绿项 ✅", () => {
-    const withRed = runExtract(validateManifest(manifest), [...corpus, { ...corpus[0]!, clause_id: "表9", standard_no: "GB/T 8888-2025" }], {
-      params: [],
-      objParams: [],
-      objStandards: [],
-      techReqs: [],
-    });
+    const withRed = runExtract(
+      validateManifest(manifest),
+      [...corpus, { ...corpus[0]!, clause_id: "表9", standard_no: "GB/T 8888-2025" }],
+      {
+        params: [],
+        objParams: [],
+        objStandards: [],
+        techReqs: [],
+      },
+    );
     const redReport = renderReport(validateManifest(manifest), withRed);
     expect(redReport).toContain("❌");
     expect(redReport).toContain("变体单一");

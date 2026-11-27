@@ -13,7 +13,9 @@ export function renderReport(m: ExtractManifest, r: ExtractResult): string {
 
   // 数据源（like/语料面）
   lines.push(`## 数据源`);
-  lines.push(`- like=\`${m.like}\`，期望语料块数 ${m.expectBlocks}，实际 ${r.candidates.length > 0 || r.audit.length > 0 ? (r.audit.find((a) => a.name === "语料块数")?.ok ? m.expectBlocks : "不符") : "—"}；清单 variant=\`${m.variant}\``);
+  lines.push(
+    `- like=\`${m.like}\`，期望语料块数 ${m.expectBlocks}，实际 ${r.candidates.length > 0 || r.audit.length > 0 ? (r.audit.find((a) => a.name === "语料块数")?.ok ? m.expectBlocks : "不符") : "—"}；清单 variant=\`${m.variant}\``,
+  );
   lines.push("");
 
   // 对象
