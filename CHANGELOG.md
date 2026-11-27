@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R31——JG/T 494-2016 检测依据面 calc 零可达收口（账 96
+  引用展开批，14684-2011 废止版全本语料补给后人批四答①②③④）**——12 参数
+  formula 行落 `testing_standard_code="JG/T 494-2016"` 名下（前端传 494 为检测
+  依据 → runtime selectCalcMethod 字面匹配命中；14684-2011 废止退役仓不落源行），
+  calc total 90→**102**。公式真源=GB/T 14684-2011 **注日期冻结**（注日期引用按
+  引用原文版本）；公式翻向证据：7.13.1.4.3「用各粒级试样中的最大损失率作为判定
+  结果」→ 坚固性判定值 = **max(四粒级损失率)**（式(12) 内联×4，式(13) 总质量损失
+  为报告面进 remark）；贝壳式(11)/表观密度式(15)/空隙率式(17) 公式体 OCR 缺失，
+  人批「修补落行+remark 记依据」；堆积密度 g/L ≡ kg/m³ 数值直等（2022 现行式(18)
+  同形直出，×1000 印刷形仅当 G 以 kg 计）。**引擎函数库只增**：max 多实参
+  （functions.ts + parser validateCall arity ≥2，TDD 红 17→18 绿；nextjs 引擎
+  镜像同款同步——护栏全域 parse 撞 max 目击）。卡片面随批：sea-sand-chloride 卡
+  v1（式(1) computed 五采集键）+ IP-0004→RN-103-1 作用域 link（IP-0577 双 link
+  先例：全局 cement-chem-chloride 不动）。**Ruling①（已记录）**：12 行走 F2/F3
+  手写种子+护栏先例，不走 calc-method:import CLI 门（ce 字典 formulaKey 空集，
+  字典供货纪律「configField∈现行卡字段键集」前置不满足——forward 词禁倒挂）。
+  **Ruling②**：494 进 judgment-link-snapshot `WHITELIST_DUAL_CHAIN_STANDARDS`
+  （判定链快照锚 + 本批试验方法面 calc 12 行=真双链）。护栏
+  R31-494-ref-expansion.test.ts 五用例（12 行钉值/公式串逐字+键集全等/回归锚
+  ε=1e-9 兜浮点尾噪/remark 溯源/卡+link+字段键=idents）。随批改钉面（红先目击）：
+  calc-method-formula 用例2b 90→102 + 用例3 R31 豁免（EXPECTED 撞 IP-0004 双行
+  键不能并档，双面分护栏分管）+ 用例4 白名单经 import 生效；flat-card IP-0004
+  双 link 断言；nextjs cement-176 护栏 ①650→655 ②930→949（**批R30 漏改遗留，
+  本批撞出补钉**——shared 1c805da counts 771/655/949）+ ⑧IP-0004 双 link 豁免 +
+  seed-counts.snapshot.json 整体对齐 rules 现行（677→771 tech-req 等全滞后）。
+  验证链：三仓 seed+引擎组全绿（rules 449 / shared 3 / nextjs 46）→ seed:db
+  --reset 双库 + seed:check clean → DB 探针 12 行逐值实读全对 → live evaluate
+  探针 12/12 ALL-GREEN（**指纹二度命中：TaskStop 后 5214 孤儿 node 进程占端口，
+  新 dev server 起服失败退旧代码应答——须 taskkill 孤儿后重启**）→ 双门 exit 0
+  （rules/shared）。同步清单：shared（seeds 三文件 + calc-method-keys 90→102 +
+  CHANGELOG）；nextjs（引擎镜像 max + 护栏钉面）；suite（HISTORY 批R31 段 +
+  账 96 收口翻账 + 双 gitlink）。
+
 - feat(standard-gen): **批R30——GB/T 51003-2014 遗留小项三项清偿（R28 挂账续；
   清单方式五度实跑 + 增量批管线首例）**——tech-req +10（std 761→771）：
   ①表4.1.7 沸石粉 4 参数×Ⅰ级/Ⅱ级 8 行（IP-0684 28天活性指数 ≥75/≥70、

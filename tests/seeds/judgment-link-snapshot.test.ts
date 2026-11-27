@@ -320,4 +320,8 @@ export const WHITELIST_DUAL_CHAIN_STANDARDS: ReadonlySet<string> = new Set([
   // 2026-11-19 批CE8：判定（CE7 tech-req）+试验（IP-0568 总量合成 calc 行，
   // 7.3 锚「按 GB/T 176 进行」）真双链
   "GB/T 1596-2017",
+  // 2026-11-27 批R31：判定链（快照锚 OBJ-SP01-P3-细骨料 @ 494）+试验方法面
+  // （检测依据 494 → 14684-2011 引用展开 calc 12 行，testing_standard_code=494
+  // 字面匹配）真双链——公式真源 14684-2011 注日期冻结（R31 护栏在册）
+  "JG/T 494-2016",
 ]);

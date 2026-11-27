@@ -188,7 +188,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // + IP-0549（GB/T 1345-2026）manual 四行 → 84→88（P1 域计数无钉）
       // 2026-11-25 MgO 三参数三卡批（人批「② 三参数三卡」）：IP-0006 翻型
       // + IP-0678/0679 新行（GB/T 176-2025 三法，P1）→ 88→90（P1 域计数无钉）
-      expect(rows.length, `${name} 全文件行数`).toBe(90);
+      // 2026-11-27 批R31：JG/T 494-2016 引用展开 calc 12 行（P3 细骨料，人批四答
+      // ①②③④；钉值/回归锚在 R31-494-ref-expansion 护栏）→ 90→102（P2 域计数不变）
+      expect(rows.length, `${name} 全文件行数`).toBe(102);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(13);
     }
   });
@@ -213,17 +215,27 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     expect(bad, "calc 行锚定 verdict 标准（∉ method ∪ 白名单）").toEqual([]);
   });
 
-  it("用例3：全域扫描——formula 非空的行必属定稿十五参数（其余行不得被扰动）", () => {
+  it("用例3：全域扫描——formula 非空的行必属定稿参数面（其余行不得被扰动）", () => {
+    // 批R31 豁免（2026-11-27 人批）：JG/T 494-2016 引用展开 12 行 formula 面
+    // 归 R31-494-ref-expansion 护栏钉值（EXPECTED 撞 IP-0004 双行键不能并档，
+    // 双面分护栏分管）；其余全域行 formula 非空仍必属本文件定稿参数。
+    const r31 = (r: ReturnType<typeof normalize>) =>
+      r.object === "OBJ-SP01-P3-细骨料" && r.parameter !== undefined &&
+      [
+        "IP-0004", "IP-0171", "IP-0172", "IP-0175", "IP-0177", "IP-0178",
+        "IP-0179", "IP-0182", "IP-0183", "IP-0185", "IP-0577", "IP-0680",
+      ].includes(r.parameter);
     const touched: string[] = [];
     for (const [name, rows] of MIRRORS) {
       for (const r of rows) {
         if (r.formula === null) continue;
+        if (r31(r)) continue;
         if (!(r.parameter in EXPECTED))
           touched.push(
             `${name} ${r.object} ${r.parameter}: formula=${JSON.stringify(r.formula)}`,
           );
       }
     }
-    expect(touched, "formula 非空 ⇒ parameter ∈ 定稿十五参数").toEqual([]);
+    expect(touched, "formula 非空 ⇒ parameter ∈ 定稿参数面").toEqual([]);
   });
 });

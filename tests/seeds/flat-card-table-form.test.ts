@@ -113,8 +113,27 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
       const all = links.filter((l) => l.inspection_parameter_code === paramCode);
       const realloc = F2_REALLOCATED[paramCode];
       if (realloc) {
-        expect(all.length, `${paramCode} link 行数`).toBe(1);
-        expect(all[0]!["param_interface_code"], `${paramCode} 挂卡`).toBe(realloc);
+        // 批R31（2026-11-27 人批裁④）：IP-0004 双 link（IP-0577 先例）——
+        // 水泥 176 面 cement-chem-chloride 全局 + 海砂 494 面
+        // sea-sand-chloride RN-103-1 作用域；其余 realloc 参数维持恰一条。
+        if (paramCode === "IP-0004") {
+          expect(all.length, `${paramCode} link 行数（双卡并存）`).toBe(2);
+          expect(
+            all.some((l) => l.param_interface_code === realloc),
+            `${paramCode} 挂 ${realloc}`,
+          ).toBe(true);
+          expect(
+            all.some(
+              (l) =>
+                l.param_interface_code === "sea-sand-chloride" &&
+                l.report_name_code === "RN-103-1",
+            ),
+            `${paramCode} 挂 sea-sand-chloride @ RN-103-1`,
+          ).toBe(true);
+        } else {
+          expect(all.length, `${paramCode} link 行数`).toBe(1);
+          expect(all[0]!["param_interface_code"], `${paramCode} 挂卡`).toBe(realloc);
+        }
       } else {
         const hits = all.filter((l) => l.param_interface_code === "default");
         expect(hits.length, `${paramCode}→default link 缺失`).toBe(1);

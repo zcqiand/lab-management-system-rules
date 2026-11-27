@@ -1,9 +1,12 @@
 // 内置函数库（函数库只增不改，spec §3.2）：批 2 注册 PI、ROUND_HALF_EVEN；
-// R2 calc 段增 avg（算术均值，brief 用例①公式形状；空参 NaN 由求值器 non-finite→null 兜）。
+// R2 calc 段增 avg（算术均值，brief 用例①公式形状；空参 NaN 由求值器 non-finite→null 兜）；
+// 批R31 增 max（多粒级取最大——GB/T 14684-2011 7.13.1.4.3「用各粒级试样中的
+// 最大损失率作为判定结果」，坚固性判定面；实参 <2 由 parser validateCall arity 拒）。
 export const ENGINE_FUNCTIONS: Record<string, (args: number[]) => number> = {
   PI: () => Math.PI,
   ROUND_HALF_EVEN: (args) => roundHalfEven(args[0]!, args[1]!),
   avg: (args) => args.reduce((a, b) => a + b, 0) / args.length,
+  max: (args) => Math.max(...args),
 };
 
 /**
