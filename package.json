@@ -23,6 +23,7 @@
     "changelog:draft": "tsx --env-file-if-exists=.env scripts/changelog-draft.ts",
     "plan:dry-run": "tsx --env-file-if-exists=.env scripts/batch-plan-dry-run.ts",
     "corpus:dump": "tsx --env-file-if-exists=.env scripts/corpus-dump.ts",
+    "tech-req:extract": "tsx --env-file-if-exists=.env scripts/tech-req-extract.ts",
     "queue:run": "tsx --env-file-if-exists=.env scripts/queue-runner.ts"
   },
   "engines": {
