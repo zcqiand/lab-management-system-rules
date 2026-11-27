@@ -6,7 +6,10 @@ import { loadSharedSeedCamel } from "../helpers/shared-seeds";
 import { fnTest } from "../fn";
 
 describe("种子不变式：报告名称判定依据单值", () => {
-  fnTest(["M03.F02.I01"], "每个报告名称 role=JUDGMENT 的挂链标准 ≤ 1", () => {
+  // 批M L5 正锚（2026-11-27）：原挂 M03.F02.I01（任务分配端点）自出生即错挂
+  // （nextjs 55ebc3b；nextjs L5 不查 fnTest 数组故从未暴露，rules L5 查）。
+  // 本不变式守卫面 = 报告名称↔标准 link 的 role=JUDGMENT 语义 → M06.F07.I07。
+  fnTest(["M06.F07.I07"], "每个报告名称 role=JUDGMENT 的挂链标准 ≤ 1", () => {
     const inspectionReportNameStandards = loadSharedSeedCamel(
       "inspection_report_name_standards",
     ) as unknown as Array<{
