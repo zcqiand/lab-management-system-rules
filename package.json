@@ -24,6 +24,7 @@
     "plan:dry-run": "tsx --env-file-if-exists=.env scripts/batch-plan-dry-run.ts",
     "corpus:dump": "tsx --env-file-if-exists=.env scripts/corpus-dump.ts",
     "tech-req:extract": "tsx --env-file-if-exists=.env scripts/tech-req-extract.ts",
+    "techreq:guard": "tsx --env-file-if-exists=.env scripts/techreq-guard-gen.ts",
     "queue:run": "tsx --env-file-if-exists=.env scripts/queue-runner.ts"
   },
   "engines": {
