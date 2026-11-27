@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R32——JGJ 107-2016 表3.0.7 Agt/高应力/大变形导面批
+  （批R26 翻案三面；人批两答：表3.0.7 导面 + spec 维度堆叠全导）**——11 行
+  tech_req 落 OBJ-SP01-P2（Agt IP-0151×3：Ⅰ/Ⅱ ≥6.0%、Ⅲ ≥3.0%；高应力
+  IP-0154×3：全等级 ≤0.3mm；大变形 IP-0154×5：u₄ 0.3/0.3/0.6 + u₈ 0.6/0.6，
+  Ⅲ 级无 u₈ 行）。值面真源=原版 PDF（`_work/r32-jgj107-2016.pdf` 印刷页5 视读
+  快照）+语料碎片互证+条文说明佐证三重验证（R15 先例三度）；spec 维承载加载
+  制度轴与批R26 d 档轴并存（用户明批，选项明示无先例）。**TDD 红先目击**：删
+  批R26 旧护栏（total=6 翻案失效）→ techreq:guard 生成 R32-107-techreq.test.ts
+  → 12 红 20:57:10 → --write +297 行=11 行自洽 → 14/14 绿；随批改钉 rebar-
+  surface total 771→782 + 负差 369 + 指针注释两处；counts 快照重生成（782/
+  JGJ 107=17）。验证链：rules seeds 50 文件 459/459 → seed:db --reset 双库 +
+  seed:check clean → DB 探针双库 17 行逐值全对 → nextjs seeds 25/25 → 三门
+  exit 0。同步清单：shared（tech-req 种子 +11 + CHANGELOG）；nextjs（counts
+  快照同步 + CHANGELOG）；suite（HISTORY 批R32 段 + 账 24/62/82 + gitlink）。
+
 - feat(standard-gen): **批R31b——JG/T 494-2016 检测依据面 10 参数卡面补卡（批R31
   裁③挂账收口；人批两答：10 张全补 + IP-0179 本卡直采两密度）**——10 张 F3 形状
   formula 卡 v1（sand-fines/clay-lump/soundness/apparent-density/bulk-density/
