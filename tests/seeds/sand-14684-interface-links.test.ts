@@ -56,13 +56,43 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
     expect(missing, "无挂接参数（须补 link）").toEqual([]);
   });
 
-  it("12 单值参数 → 全局 default（恰好一条，无任何作用域）", () => {
+  it("12 单值参数挂卡面：4 参数仍全局 default 恰一条；8 参数批R31b 翻面=sand-*@RN-103-1 专属 + default 兜底恰两条（resolver scoped-priority 三层，专属恒优先）", () => {
+    // 批R31b（2026-11-27 人批两答）裁④翻案：这 8 参数升级 sand-* F3 formula 卡
+    // （RN-103-1 作用域），default 兜底保留（其他报告面 RN-103-2/3/4/5/108-1
+    // 的兜底缺口回归防护）；IP-0182 硫酸盐硫化物/IP-0680 云母 原零 link 同批闭合
+    // （junction 面外参数，见 sand-494-card-batch 护栏）。
+    const R31B_CARDS: Record<string, string> = {
+      "IP-0171": "sand-fines",
+      "IP-0172": "sand-clay-lump",
+      "IP-0175": "sand-soundness",
+      "IP-0177": "sand-apparent-density",
+      "IP-0178": "sand-bulk-density",
+      "IP-0179": "sand-void-ratio",
+      "IP-0183": "sand-light-matter",
+      "IP-0185": "sand-shell",
+    };
     for (const p of SINGLE_VALUE) {
       const all = links.filter((l) => l.inspection_parameter_code === p);
-      expect(all.length, `${p} link 行数`).toBe(1);
-      expect(all[0]!.param_interface_code, `${p} 挂卡`).toBe("default");
-      expect(all[0]!.report_name_code, `${p} 应无报告作用域`).toBeNull();
-      expect(all[0]!.inspection_standard_code, `${p} 应无标准作用域`).toBeNull();
+      const card = R31B_CARDS[p];
+      if (card) {
+        expect(all.length, `${p} link 行数`).toBe(2);
+        const scoped = all.find((l) => l.param_interface_code === card);
+        expect(scoped?.report_name_code, `${p} 专属卡作用域`).toBe("RN-103-1");
+        expect(
+          all.some(
+            (l) =>
+              l.param_interface_code === "default" &&
+              !l.report_name_code &&
+              !l.inspection_standard_code,
+          ),
+          `${p} default 兜底保留`,
+        ).toBe(true);
+      } else {
+        expect(all.length, `${p} link 行数`).toBe(1);
+        expect(all[0]!.param_interface_code, `${p} 挂卡`).toBe("default");
+        expect(all[0]!.report_name_code, `${p} 应无报告作用域`).toBeNull();
+        expect(all[0]!.inspection_standard_code, `${p} 应无标准作用域`).toBeNull();
+      }
     }
   });
 

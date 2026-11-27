@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R31b——JG/T 494-2016 检测依据面 10 参数卡面补卡（批R31
+  裁③挂账收口；人批两答：10 张全补 + IP-0179 本卡直采两密度）**——10 张 F3 形状
+  formula 卡 v1（sand-fines/clay-lump/soundness/apparent-density/bulk-density/
+  void-ratio/sulfate/light-matter/shell/mica；单 table + computed total，采集列
+  =公式键集，sea-sand-chloride R31 先例）+ 10 条 `RN-103-1` 作用域 link；IP-0182
+  硫酸盐硫化物/IP-0680 云母原零 link 顺带闭合；IP-0179 空隙率卡两输入（堆积/
+  表观密度）本卡直采（人批裁②：两次平均后值人工录入，不采质量三键重算）。参数
+  interface 44→**54**、links 158→**168**。**Ruling（裁④翻案，已记录）**：人批
+  选项原案「default link 随批摘除防 pool[0] 遮蔽」翻为 **default 保留**——现行
+  resolver scoped-priority 三层（std→report→generic，ADR-0056，nextjs/react/vue
+  同构）下专属 link 恒优先于兜底（F2 事故遮蔽机理已不存在），摘除的代价=批R22
+  修的「报告参数面兜底缺口」回归（RN-103-2/3/4/5/108-1 五报告的 10 参数失去
+  default 卡，用户二报同款缺口重现）；翻案在落盘前撞红（report-name-interface-
+  coverage 25 命中全红目击）后裁定。护栏 sand-494-card-batch.test.ts 五用例
+  （卡形状 v1/采集列=idents 集合（列序=人因语义序不比公式出现序）/link 面含
+  0004 双 link 与 0577 双 link 不回归/calc 真源存在性）；随批改钉：sand-14684-
+  interface-links 12 单值钉面翻 8 参数双条（专属+兜底）。验证链：rules seeds
+  454/454 + shared 全绿 + nextjs seeds 全绿 → seed:db --reset 双库 + seed:check
+  clean → DB 探针 10 卡/10 link/8 参数双条逐值实读全对 → live evaluate 探针
+  12/12 ALL-GREEN（5214 端口先查孤儿再起，taskkill 收尾）。同步清单：shared
+  （seeds 两文件 + CHANGELOG）；suite（HISTORY 批R31b 段 + session）。
+
 - feat(standard-gen): **批R31——JG/T 494-2016 检测依据面 calc 零可达收口（账 96
   引用展开批，14684-2011 废止版全本语料补给后人批四答①②③④）**——12 参数
   formula 行落 `testing_standard_code="JG/T 494-2016"` 名下（前端传 494 为检测

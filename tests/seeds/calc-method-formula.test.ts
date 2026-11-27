@@ -219,11 +219,22 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     // 批R31 豁免（2026-11-27 人批）：JG/T 494-2016 引用展开 12 行 formula 面
     // 归 R31-494-ref-expansion 护栏钉值（EXPECTED 撞 IP-0004 双行键不能并档，
     // 双面分护栏分管）；其余全域行 formula 非空仍必属本文件定稿参数。
-    const r31 = (r: ReturnType<typeof normalize>) =>
-      r.object === "OBJ-SP01-P3-细骨料" && r.parameter !== undefined &&
+    const r31 = (r: ReturnType<typeof normalize>[number]) =>
+      r.object === "OBJ-SP01-P3-细骨料" &&
+      r.parameter !== undefined &&
       [
-        "IP-0004", "IP-0171", "IP-0172", "IP-0175", "IP-0177", "IP-0178",
-        "IP-0179", "IP-0182", "IP-0183", "IP-0185", "IP-0577", "IP-0680",
+        "IP-0004",
+        "IP-0171",
+        "IP-0172",
+        "IP-0175",
+        "IP-0177",
+        "IP-0178",
+        "IP-0179",
+        "IP-0182",
+        "IP-0183",
+        "IP-0185",
+        "IP-0577",
+        "IP-0680",
       ].includes(r.parameter);
     const touched: string[] = [];
     for (const [name, rows] of MIRRORS) {

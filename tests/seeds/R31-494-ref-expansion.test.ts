@@ -61,9 +61,7 @@ const EXPECTED: Record<
     formula: "(sieveRetainMass - gAfter) / sieveRetainMass * 100",
     roundingRule: "精确至 0.1%（修约值比较）",
     remarkProbe: "14684-2011 7.6.3.1 式(6)",
-    cases: [
-      { ctx: { sieveRetainMass: 300.0, gAfter: 294.0 }, expected: 2.0 },
-    ],
+    cases: [{ ctx: { sieveRetainMass: 300.0, gAfter: 294.0 }, expected: 2.0 }],
   },
   // 14684-2011 7.13.1.4.1 式(12)×4 内联 max；7.13.1.4.3 判定=各粒级最大损失率
   "IP-0175": {
@@ -93,9 +91,7 @@ const EXPECTED: Record<
     formula: "m0 / (m0 + m2 - m1) * 1000",
     roundingRule: "精确至 10 kg/m³（修约值比较）",
     remarkProbe: "式(15)",
-    cases: [
-      { ctx: { m0: 530.0, m1: 1030.0, m2: 700.0 }, expected: 2650 },
-    ],
+    cases: [{ ctx: { m0: 530.0, m1: 1030.0, m2: 700.0 }, expected: 2650 }],
   },
   // 14684-2011 7.15.3.1 式(16)：G 以 g 计、V 以 L 计——g/L ≡ kg/m³ 数值直等
   // （2022 现行式(18) kg/m³ 直出同形；×1000 印刷形仅当 G 以 kg 计成立）
@@ -115,18 +111,14 @@ const EXPECTED: Record<
     formula: "(1 - bulkDensity / apparentDensity) * 100",
     roundingRule: "精确至 1%（修约值比较）",
     remarkProbe: "式(17)",
-    cases: [
-      { ctx: { bulkDensity: 1500.0, apparentDensity: 2500.0 }, expected: 40 },
-    ],
+    cases: [{ ctx: { bulkDensity: 1500.0, apparentDensity: 2500.0 }, expected: 40 }],
   },
   // 14684-2011 7.10.4.1 式(9)：Q=G2×0.343/G1×100（0.343=BaSO4→SO3 换算系数）
   "IP-0182": {
     formula: "precipMass * 0.343 / powderMass * 100",
     roundingRule: "精确至 0.1%（修约值比较）",
     remarkProbe: "0.343",
-    cases: [
-      { ctx: { precipMass: 0.1, powderMass: 1.0 }, expected: 3.43 },
-    ],
+    cases: [{ ctx: { precipMass: 0.1, powderMass: 1.0 }, expected: 3.43 }],
   },
   // 14684-2011 7.8.4.1 式(8)：Qd=(G2−G3)/G1×100（G2=轻物质+烧杯总质量，G3=烧杯）
   "IP-0183": {
@@ -164,9 +156,7 @@ const EXPECTED: Record<
     formula: "micaMass / sampleMass * 100",
     roundingRule: "精确至 0.1%（修约值比较）",
     remarkProbe: "式(7)",
-    cases: [
-      { ctx: { micaMass: 0.3, sampleMass: 15.0 }, expected: 2.0 },
-    ],
+    cases: [{ ctx: { micaMass: 0.3, sampleMass: 15.0 }, expected: 2.0 }],
   },
 };
 
@@ -183,9 +173,7 @@ const r31Rows = () =>
 describe("批R31 引用展开：JG/T 494-2016 calc 12 行钉值面", () => {
   it("用例1：12 行在册（obj/std/algorithm_type/conditions 旗标），IP-0004 双行并存", () => {
     const rows = r31Rows();
-    expect(rows.map((r) => r.inspection_parameter_code).sort()).toEqual(
-      EXPECTED_PARAMS,
-    );
+    expect(rows.map((r) => r.inspection_parameter_code).sort()).toEqual(EXPECTED_PARAMS);
     const bad: string[] = [];
     for (const r of rows) {
       if (r.conditions !== FLAG_JSON)
@@ -193,11 +181,11 @@ describe("批R31 引用展开：JG/T 494-2016 calc 12 行钉值面", () => {
     }
     expect(bad, "formula 行须带 resultNonNegative 旗标").toEqual([]);
     // IP-0004 双行并存：水泥 176（P1）+ 海砂 494（P3 细骨料）
-    const ip0004 = calcRows.filter(
-      (r) => r.inspection_parameter_code === "IP-0004",
-    );
+    const ip0004 = calcRows.filter((r) => r.inspection_parameter_code === "IP-0004");
     const stds = ip0004
-      .map((r) => `${String(r.inspection_object_code)}|${String(r.testing_standard_code)}`)
+      .map(
+        (r) => `${String(r.inspection_object_code)}|${String(r.testing_standard_code)}`,
+      )
       .sort();
     expect(stds).toContain("OBJ-SP01-P1|GB/T 176-2025");
     expect(stds).toContain(`${OBJ}|${STD}`);
@@ -252,8 +240,7 @@ describe("批R31 引用展开：JG/T 494-2016 calc 12 行钉值面", () => {
     for (const [param, exp] of Object.entries(EXPECTED)) {
       const row = r31Rows().find((r) => r.inspection_parameter_code === param);
       const remark = String(row?.remark ?? "");
-      if (!remark.includes("14684-2011"))
-        bad.push(`${param} remark 缺 14684-2011 真源`);
+      if (!remark.includes("14684-2011")) bad.push(`${param} remark 缺 14684-2011 真源`);
       if (!remark.includes(exp.remarkProbe))
         bad.push(`${param} remark 缺锚 ${exp.remarkProbe}`);
       if (!remark.includes("批R31")) bad.push(`${param} remark 缺批R31 批记`);
