@@ -182,10 +182,68 @@ export function runExtract(
   corpus: CorpusBlock[],
   seeds: SeedsSnapshot,
 ): ExtractResult {
-  void seeds; // 预检段（T3）消费：params/junction/现网行面
   const audit: AuditItem[] = [];
   const failed: string[] = [];
   const candidates: TechReqCandidate[] = [];
+
+  // ===== 预检段（T3）：全部落 audit，任一红 → failed 非空 =====
+  const check = (name: string, ok: boolean): void => {
+    audit.push({ name, ok });
+    if (!ok) failed.push(name);
+  };
+
+  // JUDGMENT 对象推导唯一且指本标
+  const judgments = seeds.objStandards.filter(
+    (s) => s.inspection_object_code === m.obj && s.role === "JUDGMENT",
+  );
+  check(
+    "JUDGMENT 唯一",
+    judgments.length === 1 && judgments[0]!.inspection_standard_code === m.std,
+  );
+
+  // standard_no 变体单一（语料混部防护，Review Focus 3）
+  const variants = new Set(corpus.map((b) => b.standard_no));
+  check("变体单一", variants.size === 1 && variants.has(m.variant));
+
+  // 语料块数=expectBlocks
+  check("语料块数", corpus.length === m.expectBlocks);
+
+  // 该 std 现网 tech-req 零行（append-only 全新标）
+  const existing = seeds.techReqs.filter(
+    (t) => t.judgment_standard_code === m.std,
+  );
+  check("现网零行", existing.length === 0);
+
+  // newCodes 码 params 不在册（新码随批手写种子行；引擎只预检）
+  for (const nc of m.newCodes ?? []) {
+    check(`新码不在册:${nc.code}`, !seeds.params.some((p) => p.code === nc.code));
+  }
+
+  // 消费码 junction 在册（newCodes/junctionAbsentOk 豁免面外）
+  const newCodeSet = new Set((m.newCodes ?? []).map((c) => c.code));
+  const absentOk = new Set(m.junctionAbsentOk ?? []);
+  for (const code of Object.keys(m.paramNames)) {
+    if (newCodeSet.has(code) || absentOk.has(code)) continue;
+    check(
+      `junction 在册:${code}`,
+      seeds.objParams.some(
+        (op) =>
+          op.inspection_object_code === m.obj &&
+          op.inspection_parameter_code === code,
+      ),
+    );
+  }
+
+  // excluded 锚必命中（定性不导段的语料实证面）
+  for (const e of m.excluded) {
+    const needle = squash(e.label);
+    check(
+      `excluded 锚:${e.label}`,
+      corpus.some((b) => squash(b.text).includes(needle)),
+    );
+  }
+
+  // ===== 行发射段（T2）=====
 
   // 块定位（每锚一次）
   const blocks = new Map<string, CorpusBlock | null>();
@@ -238,4 +296,13 @@ export function runExtract(
   }
 
   return { candidates, audit, failed };
+}
+
+/** 守门：failed 非空即 throw（IO 壳捕获转 exit 2 停点） */
+export function assertClean(result: ExtractResult): void {
+  if (result.failed.length > 0) {
+    throw new Error(
+      `预检未过（${result.failed.length} 项）：${result.failed.join("；")}`,
+    );
+  }
 }

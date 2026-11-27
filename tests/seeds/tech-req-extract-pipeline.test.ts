@@ -25,7 +25,12 @@ const seeds: SeedsSnapshot = {
     { code: "IP-9003", name: "细度" },
     { code: "IP-9004", name: "细度指标" },
   ],
-  objParams: [{ inspection_object_code: "OBJ-X", inspection_parameter_code: "IP-9001" }],
+  objParams: [
+    { inspection_object_code: "OBJ-X", inspection_parameter_code: "IP-9001" },
+    { inspection_object_code: "OBJ-X", inspection_parameter_code: "IP-9002" },
+    { inspection_object_code: "OBJ-X", inspection_parameter_code: "IP-9003" },
+    { inspection_object_code: "OBJ-X", inspection_parameter_code: "IP-9004" },
+  ],
   objStandards: [
     { inspection_object_code: "OBJ-X", inspection_standard_code: "GB/T 9999-2026", role: "JUDGMENT" },
   ],
@@ -206,5 +211,104 @@ describe("runExtract 行发射", () => {
     expect(c.row.comparison).toBe("≤");
     expect(c.row.expression).toBe("≤5");
     expect(c.row.remark.endsWith("表值原文为 <（严格小于）")).toBe(true);
+  });
+});
+
+// ===== 批2T3：预检与守门（全部落 audit，任一红 → failed 非空）=====
+import { assertClean } from "../../src/lib/standard-gen/tech-req-extract-pipeline";
+
+describe("runExtract 预检守门", () => {
+  it("⑤全绿 fixture → failed 空 + assertClean 不抛", () => {
+    const r = run();
+    expect(r.failed).toEqual([]);
+    expect(() => assertClean(r)).not.toThrow();
+  });
+
+  it("①语料混入第二个 standard_no → 变体单一红（Review Focus 3）", () => {
+    const mixed = [
+      ...corpus,
+      { ...corpus[0]!, standard_no: "GB/T 8888-2025", clause_id: "表9" },
+    ];
+    const r = runExtract(validateManifest(baseManifest), mixed, seeds);
+    expect(r.audit.find((a) => a.name === "变体单一")!.ok).toBe(false);
+    expect(r.failed).toContain("变体单一");
+    expect(() => assertClean(r)).toThrow(/预检未过/);
+  });
+
+  it("②语料块数不符 → 红", () => {
+    const fewer = corpus.slice(0, 1);
+    const r = runExtract(validateManifest(baseManifest), fewer, seeds);
+    expect(r.audit.find((a) => a.name === "语料块数")!.ok).toBe(false);
+    expect(r.failed).toContain("语料块数");
+  });
+
+  it("③std 现网已有行 → 红（append-only 全新标）", () => {
+    const s: SeedsSnapshot = {
+      ...seeds,
+      techReqs: [
+        {
+          judgment_standard_code: "GB/T 9999-2026",
+          inspection_parameter_code: "IP-0001",
+        },
+      ],
+    };
+    const r = runExtract(validateManifest(baseManifest), corpus, s);
+    expect(r.audit.find((a) => a.name === "现网零行")!.ok).toBe(false);
+    expect(r.failed).toContain("现网零行");
+  });
+
+  it("④excluded 锚语料缺失 → 红（语料实证面）", () => {
+    const m = JSON.parse(JSON.stringify(baseManifest)) as unknown;
+    (m as { excluded: { label: string; reason: string }[] }).excluded = [
+      { label: "语料里不存在的段", reason: "本标准不涉" },
+    ];
+    const r = run(m);
+    expect(r.audit.find((a) => a.name === "excluded 锚:语料里不存在的段")!.ok).toBe(false);
+    expect(r.failed).toContain("excluded 锚:语料里不存在的段");
+  });
+
+  it("⑥JUDGMENT 对象推导不唯一/不指本标 → 红", () => {
+    const s: SeedsSnapshot = {
+      ...seeds,
+      objStandards: [
+        { inspection_object_code: "OBJ-X", inspection_standard_code: "GB/T 9999-2026", role: "JUDGMENT" },
+        { inspection_object_code: "OBJ-X", inspection_standard_code: "GB/T 7777-2020", role: "JUDGMENT" },
+      ],
+    };
+    const r = runExtract(validateManifest(baseManifest), corpus, s);
+    expect(r.audit.find((a) => a.name === "JUDGMENT 唯一")!.ok).toBe(false);
+    expect(r.failed).toContain("JUDGMENT 唯一");
+  });
+
+  it("⑥b newCodes 码已入册 → 红（新码须 params 不在册）", () => {
+    const m = JSON.parse(JSON.stringify(baseManifest)) as unknown;
+    (m as { newCodes: { code: string; name: string }[] }).newCodes = [
+      { code: "IP-9001", name: "已有码" },
+    ];
+    const r = run(m);
+    expect(r.audit.find((a) => a.name === "新码不在册:IP-9001")!.ok).toBe(false);
+    expect(r.failed).toContain("新码不在册:IP-9001");
+  });
+
+  it("⑥c 消费码 junction 缺行且未豁免 → 红", () => {
+    const m = JSON.parse(JSON.stringify(baseManifest)) as unknown;
+    (m as { paramNames: Record<string, string> }).paramNames = {
+      "IP-9001": "抗压强度",
+      "IP-9999": "无 junction 的码",
+    };
+    const r = run(m);
+    expect(r.audit.find((a) => a.name === "junction 在册:IP-9999")!.ok).toBe(false);
+    expect(r.failed).toContain("junction 在册:IP-9999");
+  });
+
+  it("⑥d junctionAbsentOk 豁免 → 不红", () => {
+    const m = JSON.parse(JSON.stringify(baseManifest)) as unknown;
+    (m as { paramNames: Record<string, string> }).paramNames = {
+      "IP-9001": "抗压强度",
+      "IP-9999": "无 junction 的码",
+    };
+    (m as { junctionAbsentOk: string[] }).junctionAbsentOk = ["IP-9999"];
+    const r = run(m);
+    expect(r.failed).toEqual([]);
   });
 });
