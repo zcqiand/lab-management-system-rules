@@ -324,4 +324,10 @@ export const WHITELIST_DUAL_CHAIN_STANDARDS: ReadonlySet<string> = new Set([
   // （检测依据 494 → 14684-2011 引用展开 calc 12 行，testing_standard_code=494
   // 字面匹配）真双链——公式真源 14684-2011 注日期冻结（R31 护栏在册）
   "JG/T 494-2016",
+  // 2026-11-28 批R33：calc 回补批桶A——判值标=公式真源同标（产品标判定面+
+  // 本标试验方法/附录公式章，13788 同形产品标双链）；钉值/回归锚 R33-b1-calc-backfill
+  // 护栏在册（人批四裁：挂判值标+全量一批）
+  "GB 1499.2-2024", // P2 钢筋：表4/6.2.2/附录A/B/7.3 calc 六行
+  "GB/T 51003-2014", // P7 掺合料：附录A/B/C/D/E calc 八行
+  "GB/T 18242-2025", // P10 防水卷材：7.18 calc 一行
 ]);

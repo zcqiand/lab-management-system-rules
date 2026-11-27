@@ -112,6 +112,7 @@ function normalize(rows: unknown[]) {
   return (rows as Row[]).map((r) => ({
     object: String(r.inspection_object_code),
     parameter: String(r.inspection_parameter_code),
+    standard: String(r.testing_standard_code),
     formula: r.formula === undefined ? null : (r.formula as string | null),
     roundingRule: (r.rounding_rule ?? null) as string | null,
     sortOrder: Number(r.sort_order),
@@ -190,8 +191,13 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // + IP-0678/0679 新行（GB/T 176-2025 三法，P1）→ 88→90（P1 域计数无钉）
       // 2026-11-27 批R31：JG/T 494-2016 引用展开 calc 12 行（P3 细骨料，人批四答
       // ①②③④；钉值/回归锚在 R31-494-ref-expansion 护栏）→ 90→102（P2 域计数不变）
-      expect(rows.length, `${name} 全文件行数`).toBe(102);
-      expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(13);
+      // 2026-11-28 批R33：calc 回补批桶A 16 行（P2×1499.2 六行 IP-0153/0603/0605/
+      // 0608/0615/0618 + P7×51003 八行 + P7×1596 IP-0219 + P10×18242 IP-0646；
+      // 人批四裁挂判值标+全量一批，钉值/回归锚在 R33-b1-calc-backfill 护栏；
+      // IP-0153/IP-0608 差值类不带旗标——人批豁免见 calc-method-non-negative）
+      // → 102→118 / 13→19
+      expect(rows.length, `${name} 全文件行数`).toBe(118);
+      expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(19);
     }
   });
 
@@ -219,6 +225,12 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     // 批R31 豁免（2026-11-27 人批）：JG/T 494-2016 引用展开 12 行 formula 面
     // 归 R31-494-ref-expansion 护栏钉值（EXPECTED 撞 IP-0004 双行键不能并档，
     // 双面分护栏分管）；其余全域行 formula 非空仍必属本文件定稿参数。
+    // 批R33 豁免（2026-11-28 人批四裁）：calc 回补批桶A 16 行 formula 面
+    // 归 R33-b1-calc-backfill 护栏钉值（同 R31 先例，双面分护栏分管）。
+    const r33 = (r: ReturnType<typeof normalize>[number]) =>
+      ["GB 1499.2-2024", "GB/T 51003-2014", "GB/T 1596-2017", "GB/T 18242-2025"].includes(
+        r.standard,
+      );
     const r31 = (r: ReturnType<typeof normalize>[number]) =>
       r.object === "OBJ-SP01-P3-细骨料" &&
       r.parameter !== undefined &&
@@ -241,6 +253,7 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       for (const r of rows) {
         if (r.formula === null) continue;
         if (r31(r)) continue;
+        if (r33(r)) continue;
         if (!(r.parameter in EXPECTED))
           touched.push(
             `${name} ${r.object} ${r.parameter}: formula=${JSON.stringify(r.formula)}`,

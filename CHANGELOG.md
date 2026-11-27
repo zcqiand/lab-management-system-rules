@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R33——calc 回补批·桶A 16 行导面（B1 审计收官前半；
+  人批四裁：挂判值标/IP-0103 不立/OCR 破损等原版 PDF/全量一批）**——calc
+  102→**118**：GB 1499.2-2024 ×6（IP-0153/0603/0605/0608/0615/0618，P2）+
+  GB/T 51003-2014 ×8（P7 掺合料）+ GB/T 1596-2017 ×1（IP-0219 需水比，P7）+
+  GB/T 18242-2025 ×1（IP-0646 avg 三试件，P10）。姿态=手写种子+护栏（批R31
+  Ruling① 先例）；formula ident 自命名 camelCase；公式原文全部经 dump 逐段核读。
+  差值类 2 行旗标豁免人批（IP-0153/IP-0608，NEGATIVE_FLAG_EXEMPT 显式清单）。
+  护栏 R33-b1-calc-backfill 六用例（formula 逐字钉/回归锚 ε=1e-9/旗标/溯源/
+  rounding）+ 随批改钉四处（calc-method-formula 118/19+全域豁免、non-negative
+  豁免清单、judgment-link 白名单+3、counts 快照 118）。新指纹在册：引擎函数
+  必须调用形式（`PI()` 非 `PI`——裸 ident 报 CONTEXT_KEY_MISSING）。桶B 24 行
+  等 15 件原版 PDF+21839 语料补给挂批（禁本机扫盘）。验证链：rules seeds 51
+  文件 465/465 → seed:db --reset 双库 + seed:check clean → DB 探针全中 →
+  三门 exit 0。同步清单：shared（calc 种子+16+计数护栏+CHANGELOG）；nextjs
+  （引擎 avg+counts 快照+CHANGELOG）；suite（HISTORY 批R33 段+gitlink）。
+
 - feat(standard-gen): **批R32——JGJ 107-2016 表3.0.7 Agt/高应力/大变形导面批
   （批R26 翻案三面；人批两答：表3.0.7 导面 + spec 维度堆叠全导）**——11 行
   tech_req 落 OBJ-SP01-P2（Agt IP-0151×3：Ⅰ/Ⅱ ≥6.0%、Ⅲ ≥3.0%；高应力
