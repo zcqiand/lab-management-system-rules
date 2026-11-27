@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R29——GB 8076-2008《混凝土外加剂》表2 匀质性指标 8 行导面
+  （挂账 90 半收口；表1 主限值矩阵人裁「语料补给重跑」挂账续）**——表2 八参数
+  ×OBJ-SP01-P6（混凝土外加剂，junction 23 码在册 + 本批手补 5：IP-0563 含固量/
+  IP-0156 含水率/IP-0074 密度/IP-0217 细度/IP-0562 pH值，943→948）× string/eq
+  人工判面（target=生产厂控制值相对段/范围语，GB 1499.2「D=5d」/55030「P8」
+  先例族；autoVerdict string/eq 返回空转人工判）。八码全在册复用零新码（码选
+  裁定：pH值=IP-0562 全等名非 IP-0207 带空格拌合用水码；含水率=IP-0156 全等名
+  非 IP-0211「固体含量（或含水率）」复合名——8076 表2 含固量/含水率分立两行）。
+  清单方式管线四度实跑：manifest→tech-req:extract 8 全 HIGH→import dry-run
+  acceptedNew=8 零拒收零旗标→guard 生成 11 用例先红（9 failed 目击）→--write
+  落 shared tech-req +216 行（8×27）→护栏 11/11 绿→counts 快照 tech-req
+  753→761 / object_parameters 943→948。**表1 整面不导（excluded 留痕）**：
+  13 列×~10 行主限值矩阵 OCR 列错散重超可证边界（列头读序互斥「标准型早强型…」
+  vs「WR-S HPWR-A…」/行内列漂移 28d 行前缀 2 值/减水率行仅 7/13 值/含气量行
+  11 值缺 2/N4.0=≤4.0/08 09≥ 倒序/—+号互换注3 明示语义相反），probe-r29-raw.ts
+  逐字符取证——2026-11-27 人裁选「语料补给重跑」，待人侧干净语料重入库后另批
+  （3-resources 无 8076 源文件，补给全用户侧）。OCR 归一：生产广→厂（氯离子行
+  target）/D士0.03、D土0.02→±（密度行）/限值本体在表体续行（含固量/含水率/
+  密度主行指标列空）组合目标串，依据入 normalize/remark。锚指纹：titleContains
+  用「表 2匀质性指标」带空格避 pg2 目次残块双命中；行界 4 管道段「含水率/%|||
+  密度/（g/cm²）」双向锚（指标列空行）。随批改：rebar surface total 钉
+  753→761 + zero-drift 滤出 + rebarStds 跳过集加 GB 8076-2008。首跑 L4 负载
+  假红（隔离复跑 8.03s 绿，gate-ops 总账指纹在册）。验证链：seed:db --reset
+  双库 + seed:check clean 双库 → DB 探针 8 行逐字段（撤面零泄漏/junction 五码
+  在/total 761）→ 双门 exit 0。同步清单：shared（seeds 两文件 + CHANGELOG）；
+  suite（HISTORY 批R29 段 + 双 gitlink）。
+
 - feat(standard-gen): **批R28——GB/T 51003-2014《矿物掺合料应用技术规范》掺合料族
   表4.1.1~4.1.8 八表 61 行导面（挂账 91 收口，2026-11-27 人批「8 表全导」）**——
   粉煤灰（IP-0403 F/C 类×2 行）+ 粒化高炉矿渣粉/硅灰/石灰石粉/钢渣粉/磷渣粉/

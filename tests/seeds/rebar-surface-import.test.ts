@@ -2269,10 +2269,10 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 753; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61（负差=快照后净增 340）", () => {
+  it("total pinned 761; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8（负差=快照后净增 348）", () => {
     expect(snapshot.length).toBe(413);
     expect(techReqs.length).toBe(seedCounts.technical_requirements.total);
-    expect(snapshot.length - techReqs.length).toBe(-340);
+    expect(snapshot.length - techReqs.length).toBe(-348);
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
@@ -2301,6 +2301,7 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
       "JGJ 107-2016", // 批R26: 6 行新标单独钉死见 R26-107-techreq.test.ts
       "GB 55030-2022", // 批R27: 9 行新标单独钉死见 R27-55030-techreq.test.ts
       "GB/T 51003-2014", // 批R28: 61 行新标单独钉死见 R28-51003-techreq.test.ts
+      "GB 8076-2008", // 批R29: 8 行新标单独钉死见 R29-8076-techreq.test.ts
       "GB/T 14685-2022",
       "TB 10424-2018",
       "TB∕T 3275-2018",
@@ -3136,7 +3137,9 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
         // 批R27：GB 55030-2022 9 行滤出（单独钉死见 R27-55030-techreq.test.ts）
         r.judgment_standard_code !== "GB 55030-2022" &&
         // 批R28：GB/T 51003-2014 61 行滤出（单独钉死见 R28-51003-techreq.test.ts）
-        r.judgment_standard_code !== "GB/T 51003-2014",
+        r.judgment_standard_code !== "GB/T 51003-2014" &&
+        // 批R29：GB 8076-2008 8 行滤出（单独钉死见 R29-8076-techreq.test.ts）
+        r.judgment_standard_code !== "GB 8076-2008",
     );
     expect(snapUntouched.length).toBe(382);
     expect(nowUntouched.length).toBe(382); // 三部批 35 行同批AG 单行及各批新标行（含批R12/R13）+ 2026-11-23 氯离子回填两行 + MgO 批 20 行一并滤出
