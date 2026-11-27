@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R26 首航批——JGJ 107-2016 表3.0.7 技术要求 6 行导面
+  （批2 清单方式现役首例 live 实跑）**——IP-0154 残余变形 ×OBJ-SP01-P2 ×
+  Ⅰ/Ⅱ/Ⅲ级 × d≤32/d>32 六行（≤0.10/0.14/0.14 | 0.14/0.16/0.16 mm，列序按
+  等级单调性实证解码，OCR 粘连「IⅡ级|HI 级」；锚唯一性借管道符绕回显）。Agt/
+  高应力/大变形/表3.0.5 四面定性不导（挂账 62/RA-107-1 续）。管线：
+  tech-req:extract（预检红→修引擎→6 candidates 审计 22 项全绿）→ dry-run 全绿 →
+  techreq:guard 生成 → --write 落 shared seeds +162 行 → 护栏 9/9 →
+  counts:snapshot 677→683 + 两 surface 测试钉数随批改。首航咬出并修复生成器
+  两缺陷（见下条）。同步清单：shared（seeds +162 + CHANGELOG）；suite（HISTORY
+  批R26 段 + SKILL.md 首航标注 + gitlink）。
+- fix(standard-gen): **首航批R26 咬出生成器两缺陷（TDD 修复）**——①护栏 pick
+  缺 spec 键（批2 在册 minor M2 实咬）：四参 pick 对 spec 维度区分行撞键（d>32
+  三个 it 落库后永久红），五参化（param/grade/spec/sieve/clause）+匹配行增
+  `r["spec"] === spec`+单值标题 dims 双成员；②生成物 TS6133：params/objParams
+  consts 与两 import 仅 newCodes 段消费而模板无条件发射——条件发射双侧（无新码
+  批零引用）+双成员 import 单行形+describe 尾空行弹出（prettier 形状直出）。
+  golden 重生成（fixture 含新码，条件发射不改 golden 全等面）；gen 测试 ③新增
+  spec 键断言+旧区间/单值段断言改五参。同步清单：无（本仓内自洽）。
 - feat(standard-gen): **批2 tech-req 抽取/护栏工具化（产线提速批 2）**——A 声明式
   清单驱动抽取引擎：manifest schema+校验（坏清单 fail-fast manifest: 前缀）→
   runExtract 行发射+三证锚（块唯一/块内唯一/全语料唯一，squash 只剥空白）+预检
