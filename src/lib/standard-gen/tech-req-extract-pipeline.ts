@@ -1,0 +1,241 @@
+// 批2T2（spec 2026-11-27-techreq-extract-tooling-design §3.3/§4）：tech-req 声明式
+// 抽取引擎——纯函数，不打 live Weaviate（语料/种子快照由 IO 壳供给）。
+// 行发射：块定位（table=block_type+titleContains / prose=clauseId）→ 行锚 squash 后
+// 块内唯一 + 全语料唯一双面三证 → TechReqCandidate（字段面与手写脚本逐字段一致）。
+// 审计红不产出；failed 非空由 IO 壳 assertClean 转停点。
+// T3 补预检守门段；T5 补 hooks 逃生舱。
+import { createHash } from "node:crypto";
+import type {
+  ExtractManifest,
+  RowSpec,
+} from "./tech-req-extract-manifest";
+import type { TechReqCandidate } from "./tech-req-gate";
+
+export interface CorpusBlock {
+  standard_no: string;
+  block_type: string;
+  clause_id: string;
+  text: string;
+  page: number;
+}
+
+export interface SeedsSnapshot {
+  params: { code: string; name: string }[];
+  objParams: { inspection_object_code: string; inspection_parameter_code: string }[];
+  objStandards: { inspection_object_code: string; inspection_standard_code: string; role: string }[];
+  techReqs: { judgment_standard_code: string; [k: string]: unknown }[];
+}
+
+export interface AuditItem {
+  name: string;
+  ok: boolean;
+}
+
+export interface ExtractResult {
+  candidates: TechReqCandidate[];
+  audit: AuditItem[];
+  failed: string[];
+}
+
+/** 仅剥空白（\s+→""），不改任何字符——半角/全角混排锚须与语料逐字符相等（Review Focus 1） */
+export function squash(text: string): string {
+  return text.replace(/\s+/g, "");
+}
+
+function sha16(text: string): string {
+  return createHash("sha256").update(text).digest("hex").slice(0, 16);
+}
+
+function countOccurrences(haystack: string, needle: string): number {
+  let n = 0;
+  let i = haystack.indexOf(needle);
+  while (i !== -1) {
+    n += 1;
+    i = haystack.indexOf(needle, i + 1);
+  }
+  return n;
+}
+
+/** 发射面行规范：单值行与区间格统一投影 */
+export interface EmitSpec {
+  param: string;
+  comparison: string;
+  min?: number;
+  max?: number;
+  unit?: string;
+  valueType?: string;
+  target?: string;
+  grade?: string;
+  sieve?: string;
+  spec?: string;
+  clause: string;
+  normalize?: string;
+  remark?: string;
+  anchorContains: string;
+}
+
+/** 块定位：按 BlockAnchor 在语料中唯一命中；命中失败/多命中审计红 */
+function locateBlock(
+  corpus: CorpusBlock[],
+  anchor: { label: string; blockType: "table" | "prose"; titleContains?: string; clauseId?: string },
+): { block: CorpusBlock | null; audit: AuditItem[] } {
+  const hits = corpus.filter((b) => {
+    if (anchor.blockType === "table") {
+      return b.block_type === "table" && b.text.includes(anchor.titleContains ?? "");
+    }
+    return b.block_type === "prose" && b.clause_id === anchor.clauseId;
+  });
+  const ok = hits.length === 1;
+  return {
+    block: ok ? hits[0]! : null,
+    audit: [{ name: `锚块唯一:${anchor.label}`, ok }],
+  };
+}
+
+/** 行锚三证之二：块内唯一 + 全语料唯一（squash 后 count===1 双面） */
+function checkRowAnchor(
+  corpus: CorpusBlock[],
+  target: CorpusBlock,
+  anchorContains: string,
+  name: string,
+): { ok: boolean; audit: AuditItem[]; failed: string[] } {
+  const needle = squash(anchorContains);
+  const okBlock = countOccurrences(squash(target.text), needle) === 1;
+  const corpusTotal = corpus.reduce(
+    (n, b) => n + countOccurrences(squash(b.text), needle),
+    0,
+  );
+  const okCorpus = corpusTotal === 1;
+  return {
+    ok: okBlock && okCorpus,
+    audit: [
+      { name: `行串块内唯一:${name}`, ok: okBlock },
+      { name: `行串全语料唯一:${name}`, ok: okCorpus },
+    ],
+    failed: [
+      ...(okBlock ? [] : [`行串块内唯一:${name}`]),
+      ...(okCorpus ? [] : [`行串全语料唯一:${name}`]),
+    ],
+  };
+}
+
+/** 单值/区间格共用发射段：行规范 → 候选（缺省空串/占位三键与手写脚本逐字段一致） */
+function emitRow(m: ExtractManifest, spec: EmitSpec, src: CorpusBlock): TechReqCandidate {
+  // 表值 '<' 归一发射 ≤（依据文本进 remark 尾部；校验器已强制 normalize 非空）
+  const comparison = spec.comparison === "<" ? "≤" : spec.comparison;
+  let expression: string;
+  let minValue: number | null = null;
+  let maxValue: number | null = null;
+  if (spec.comparison === "range") {
+    minValue = spec.min ?? null;
+    maxValue = spec.max ?? null;
+    expression = `${String(spec.min)}~${String(spec.max)}`;
+  } else if (spec.comparison === "eq") {
+    expression = spec.target ?? "";
+  } else if (spec.comparison === "≥") {
+    minValue = spec.min ?? null;
+    expression = `${comparison}${String(spec.min)}`;
+  } else {
+    maxValue = spec.max ?? null;
+    expression = `${comparison}${String(spec.max)}`;
+  }
+  const remarkParts: string[] = [];
+  if (spec.remark) remarkParts.push(spec.remark);
+  if (spec.comparison === "<" && spec.normalize) remarkParts.push(spec.normalize);
+  return {
+    row: {
+      inspection_object_code: m.obj,
+      inspection_parameter_code: spec.param,
+      judgment_standard_code: m.std,
+      conditions: "",
+      value_type: spec.valueType ?? "numeric",
+      min_value: minValue,
+      max_value: maxValue,
+      target_value: spec.comparison === "eq" ? (spec.target ?? "") : "",
+      expression,
+      unit: spec.unit ?? "",
+      comparison,
+      judgment_mode: "automatic",
+      verification_status: "draft",
+      clause: spec.clause,
+      source_page: src.page,
+      source_hash: sha16(src.text),
+      brand: "",
+      model: "",
+      grade: spec.grade ?? "",
+      spec: spec.spec ?? "",
+      sieve: spec.sieve ?? "",
+      remark: remarkParts.join("；"),
+      // 占位三键：管线写入时分配（sort_order=max+10 / now / now）
+      sort_order: 0,
+      created_at: "",
+      updated_at: "",
+    },
+    confidence: "HIGH",
+    evidence: `block=${src.clause_id} page=${src.page} anchor=${spec.anchorContains}`,
+  };
+}
+
+/** 抽取引擎主入口：清单+语料+种子快照 → 候选+自审计+失败清单 */
+export function runExtract(
+  m: ExtractManifest,
+  corpus: CorpusBlock[],
+  seeds: SeedsSnapshot,
+): ExtractResult {
+  void seeds; // 预检段（T3）消费：params/junction/现网行面
+  const audit: AuditItem[] = [];
+  const failed: string[] = [];
+  const candidates: TechReqCandidate[] = [];
+
+  // 块定位（每锚一次）
+  const blocks = new Map<string, CorpusBlock | null>();
+  for (const anchor of m.blockAnchors) {
+    const { block, audit: items } = locateBlock(corpus, anchor);
+    for (const it of items) {
+      audit.push(it);
+      if (!it.ok) failed.push(it.name);
+    }
+    blocks.set(anchor.label, block);
+  }
+
+  const emitAnchored = (
+    anchorContains: string,
+    param: string,
+    blockLabel: string,
+    spec: EmitSpec,
+  ): void => {
+    const src = blocks.get(blockLabel) ?? null;
+    if (!src) return; // 块红已在 audit，行不再产
+    const anchor = checkRowAnchor(corpus, src, anchorContains, param);
+    for (const it of anchor.audit) {
+      audit.push(it);
+      if (!it.ok) failed.push(it.name);
+    }
+    if (!anchor.ok) return; // 审计红不产出（Review Focus 1/3）
+    candidates.push(emitRow(m, spec, src));
+  };
+
+  for (const row of m.rows as RowSpec[]) {
+    emitAnchored(row.anchorContains, row.param, row.block, { ...row });
+  }
+
+  for (const group of m.rangeRows) {
+    for (const combo of group.combos) {
+      const spec: EmitSpec = {
+        param: group.param,
+        comparison: "range",
+        min: combo.min,
+        max: combo.max,
+        unit: group.unit,
+        clause: group.clause,
+        remark: group.remark,
+        grade: combo.grade,
+        sieve: combo.sieve,
+        anchorContains: combo.anchorContains,
+      };
+      emitAnchored(combo.anchorContains, group.param, group.block, spec);
+    }
+  }
+
+  return { candidates, audit, failed };
+}
