@@ -272,15 +272,11 @@ describe("runExtract 预检守门", () => {
     expect(r.failed).toContain("excluded 锚:语料里不存在的段");
   });
 
-  it("⑥JUDGMENT 对象推导不唯一/不指本标 → 红", () => {
-    const s: SeedsSnapshot = {
+  it("⑥JUDGMENT 推导=（对象×本标）唯一：多部判定标准并存 → 绿，本标缺挂 → 红", () => {
+    const multi: SeedsSnapshot = {
       ...seeds,
       objStandards: [
-        {
-          inspection_object_code: "OBJ-X",
-          inspection_standard_code: "GB/T 9999-2026",
-          role: "JUDGMENT",
-        },
+        ...seeds.objStandards,
         {
           inspection_object_code: "OBJ-X",
           inspection_standard_code: "GB/T 7777-2020",
@@ -288,9 +284,19 @@ describe("runExtract 预检守门", () => {
         },
       ],
     };
-    const r = runExtract(validateManifest(baseManifest), corpus, s);
-    expect(r.audit.find((a) => a.name === "JUDGMENT 唯一")!.ok).toBe(false);
-    expect(r.failed).toContain("JUDGMENT 唯一");
+    const r1 = runExtract(validateManifest(baseManifest), corpus, multi);
+    expect(r1.audit.find((a) => a.name === "JUDGMENT 唯一")!.ok).toBe(true);
+    expect(r1.failed).not.toContain("JUDGMENT 唯一");
+
+    const absent: SeedsSnapshot = {
+      ...seeds,
+      objStandards: seeds.objStandards.filter(
+        (s) => s.inspection_standard_code !== "GB/T 9999-2026",
+      ),
+    };
+    const r2 = runExtract(validateManifest(baseManifest), corpus, absent);
+    expect(r2.audit.find((a) => a.name === "JUDGMENT 唯一")!.ok).toBe(false);
+    expect(r2.failed).toContain("JUDGMENT 唯一");
   });
 
   it("⑥b newCodes 码已入册 → 红（新码须 params 不在册）", () => {

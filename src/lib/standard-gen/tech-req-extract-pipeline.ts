@@ -200,14 +200,15 @@ export function runExtract(
     if (!ok) failed.push(name);
   };
 
-  // JUDGMENT 对象推导唯一且指本标
+  // （对象×本标）JUDGMENT junction 唯一在册（对象挂多部判定标准是常态——
+  // 首航批R26 修正：原实现漏按 std 收窄，对象级唯一误红）
   const judgments = seeds.objStandards.filter(
-    (s) => s.inspection_object_code === m.obj && s.role === "JUDGMENT",
+    (s) =>
+      s.inspection_object_code === m.obj &&
+      s.role === "JUDGMENT" &&
+      s.inspection_standard_code === m.std,
   );
-  check(
-    "JUDGMENT 唯一",
-    judgments.length === 1 && judgments[0]!.inspection_standard_code === m.std,
-  );
+  check("JUDGMENT 唯一", judgments.length === 1);
 
   // standard_no 变体单一（语料混部防护，Review Focus 3）
   const variants = new Set(corpus.map((b) => b.standard_no));
