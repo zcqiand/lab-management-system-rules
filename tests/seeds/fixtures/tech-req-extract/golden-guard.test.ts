@@ -35,6 +35,7 @@ const objStandards = seedRows(OBJECT_STANDARDS_LINK_SEED_PATH).filter(
 function pick(
   param: string,
   grade: string,
+  spec: string,
   sieve: string,
   clause: string,
 ): Record<string, unknown> | undefined {
@@ -42,6 +43,7 @@ function pick(
     (r) =>
       r["inspection_parameter_code"] === param &&
       r["grade"] === grade &&
+      r["spec"] === spec &&
       r["sieve"] === sieve &&
       r["clause"] === clause,
   );
@@ -67,7 +69,7 @@ describe("批N · GB/T 9999-2026 技术要求护栏", () => {
   });
 
   it("IP-9001 @ 7.2", () => {
-    const r = pick("IP-9001", "", "", "7.2");
+    const r = pick("IP-9001", "", "", "", "7.2");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≥");
     expect(r!["min_value"]).toBe(2500);
@@ -78,7 +80,7 @@ describe("批N · GB/T 9999-2026 技术要求护栏", () => {
   });
 
   it("IP-9003 @ 7.3", () => {
-    const r = pick("IP-9003", "", "", "7.3");
+    const r = pick("IP-9003", "", "", "", "7.3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≤");
     expect(r!["max_value"]).toBe(1);
@@ -89,7 +91,7 @@ describe("批N · GB/T 9999-2026 技术要求护栏", () => {
   });
 
   it("IP-9004 @ 表1", () => {
-    const r = pick("IP-9004", "", "", "表1");
+    const r = pick("IP-9004", "", "", "", "表1");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≤");
     expect(r!["max_value"]).toBe(5);
@@ -100,7 +102,7 @@ describe("批N · GB/T 9999-2026 技术要求护栏", () => {
   });
 
   it("IP-9002 42.5/ @ 表1", () => {
-    const r = pick("IP-9002", "42.5", "", "表1");
+    const r = pick("IP-9002", "42.5", "", "", "表1");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("range");
     expect(r!["min_value"]).toBe(10);
@@ -110,7 +112,7 @@ describe("批N · GB/T 9999-2026 技术要求护栏", () => {
   });
 
   it("IP-9002 42.5/P.O @ 表1", () => {
-    const r = pick("IP-9002", "42.5", "P.O", "表1");
+    const r = pick("IP-9002", "42.5", "", "P.O", "表1");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("range");
     expect(r!["min_value"]).toBe(12);
@@ -120,7 +122,7 @@ describe("批N · GB/T 9999-2026 技术要求护栏", () => {
   });
 
   it("IP-9002 52.5/ @ 表1", () => {
-    const r = pick("IP-9002", "52.5", "", "表1");
+    const r = pick("IP-9002", "52.5", "", "", "表1");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("range");
     expect(r!["min_value"]).toBe(15);
@@ -130,7 +132,7 @@ describe("批N · GB/T 9999-2026 技术要求护栏", () => {
   });
 
   it("IP-9002 52.5/P.O @ 表1", () => {
-    const r = pick("IP-9002", "52.5", "P.O", "表1");
+    const r = pick("IP-9002", "52.5", "", "P.O", "表1");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("range");
     expect(r!["min_value"]).toBe(18);

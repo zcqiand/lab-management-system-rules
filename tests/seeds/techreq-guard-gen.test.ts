@@ -158,14 +158,14 @@ describe("genGuardTest", () => {
 
   it("③区间行 grade×sieve 逐格段", () => {
     const out = genGuardTest(m, accepted);
-    expect(out).toContain('pick("IP-9002", "42.5", "P.O", "表1")');
+    expect(out).toContain('pick("IP-9002", "42.5", "", "P.O", "表1")');
     expect(out).toContain('min_value"]).toBe(12)');
     expect(out).toContain('expression"]).toBe("12~22")');
   });
 
   it("③单值行逐行段", () => {
     const out = genGuardTest(m, accepted);
-    expect(out).toContain('pick("IP-9001", "", "", "7.2")');
+    expect(out).toContain('pick("IP-9001", "", "", "", "7.2")');
     expect(out).toContain('expression"]).toBe("≥2500")');
     expect(out).toContain('comparison"]).toBe("≤")');
     expect(out).toContain('value_type"]).toBe("numeric")');
@@ -180,5 +180,11 @@ describe("genGuardTest", () => {
   it("③guardOverrides 段（absent_junction note 面在产物）", () => {
     const out = genGuardTest(m, accepted);
     expect(out).toContain("IP-9050 无 junction（预留面）");
+  });
+
+  it("③pick 含 spec 键（spec 维度区分行不撞键——批R26 首航修正）", () => {
+    const out = genGuardTest(m, accepted);
+    expect(out).toContain('r["spec"] === spec &&');
+    expect(out).toContain('pick("IP-9001", "", "", "", "7.2")');
   });
 });

@@ -12,8 +12,14 @@ import type { TechReqSeedRow } from "./tech-req-gate";
 const s = (v: string): string => JSON.stringify(v);
 const n = (v: number | null): string => String(v);
 
-function pickLine(param: string, grade: string, sieve: string, clause: string): string {
-  return `    const r = pick(${s(param)}, ${s(grade)}, ${s(sieve)}, ${s(clause)});`;
+function pickLine(
+  param: string,
+  grade: string,
+  spec: string,
+  sieve: string,
+  clause: string,
+): string {
+  return `    const r = pick(${s(param)}, ${s(grade)}, ${s(spec)}, ${s(sieve)}, ${s(clause)});`;
 }
 
 /** 单字段断言行：expect(r!["key"]).toBe(<lit>) */
@@ -25,13 +31,16 @@ function expectLine(key: string, lit: string): string {
 function singleIt(
   param: string,
   grade: string,
+  spec: string,
   sieve: string,
   clause: string,
   row: TechReqSeedRow,
 ): string[] {
   const lines: string[] = [];
-  lines.push(`  it(${s(`${param} @ ${clause}`)}, () => {`);
-  lines.push(pickLine(param, grade, sieve, clause));
+  const dims = [grade, spec].filter(Boolean).join("/");
+  const title = dims ? `${param} ${dims} @ ${clause}` : `${param} @ ${clause}`;
+  lines.push(`  it(${s(title)}, () => {`);
+  lines.push(pickLine(param, grade, spec, sieve, clause));
   lines.push(`    expect(r).toBeDefined();`);
   lines.push(expectLine("comparison", s(row.comparison)));
   if (row.min_value !== null) lines.push(expectLine("min_value", n(row.min_value)));
@@ -52,13 +61,14 @@ function singleIt(
 function rangeIt(
   param: string,
   grade: string,
+  spec: string,
   sieve: string,
   clause: string,
   row: TechReqSeedRow,
 ): string[] {
   const lines: string[] = [];
   lines.push(`  it(${s(`${param} ${grade}/${sieve} @ ${clause}`)}, () => {`);
-  lines.push(pickLine(param, grade, sieve, clause));
+  lines.push(pickLine(param, grade, spec, sieve, clause));
   lines.push(`    expect(r).toBeDefined();`);
   lines.push(expectLine("comparison", s(row.comparison)));
   lines.push(expectLine("min_value", n(row.min_value)));
@@ -110,12 +120,19 @@ export function genGuardTest(m: ExtractManifest, accepted: TechReqSeedRow[]): st
   out.push(`//   表值 '<' 行发射面已归一 ≤（依据文本在种子 remark 尾部）。`);
   out.push(`import { readFileSync } from "node:fs";`);
   out.push(`import { describe, expect, it } from "vitest";`);
-  out.push(`import {`);
-  out.push(`  OBJECT_PARAMS_SEED_PATH,`);
-  out.push(`  OBJECT_STANDARDS_LINK_SEED_PATH,`);
-  out.push(`  PARAMS_SEED_PATH,`);
-  out.push(`  TECH_REQ_SEED_PATH,`);
-  out.push(`} from "@scripts/seed-paths";`);
+  // 无新码批不引 params 面两 import（TS6133 防生成物 tsc 红，批R26 首航实证）
+  if ((m.newCodes ?? []).length > 0) {
+    out.push(`import {`);
+    out.push(`  OBJECT_PARAMS_SEED_PATH,`);
+    out.push(`  OBJECT_STANDARDS_LINK_SEED_PATH,`);
+    out.push(`  PARAMS_SEED_PATH,`);
+    out.push(`  TECH_REQ_SEED_PATH,`);
+    out.push(`} from "@scripts/seed-paths";`);
+  } else {
+    out.push(
+      `import { OBJECT_STANDARDS_LINK_SEED_PATH, TECH_REQ_SEED_PATH } from "@scripts/seed-paths";`,
+    );
+  }
   out.push(``);
   out.push(`function seedRows(path: string): Record<string, unknown>[] {`);
   out.push(`  const parsed: unknown = JSON.parse(readFileSync(path, "utf-8"));`);
@@ -129,10 +146,14 @@ export function genGuardTest(m: ExtractManifest, accepted: TechReqSeedRow[]): st
   out.push(`const techReqs = seedRows(TECH_REQ_SEED_PATH).filter(`);
   out.push(`  (r) => r["judgment_standard_code"] === std,`);
   out.push(`);`);
-  out.push(`const params = seedRows(PARAMS_SEED_PATH);`);
-  out.push(`const objParams = seedRows(OBJECT_PARAMS_SEED_PATH).filter(`);
-  out.push(`  (r) => r["inspection_object_code"] === OBJ,`);
-  out.push(`);`);
+  // params/objParams 仅 newCodes 段消费——无新码批不发射（TS6133 防生成物 tsc 红，
+  // 批R26 首航实证）
+  if ((m.newCodes ?? []).length > 0) {
+    out.push(`const params = seedRows(PARAMS_SEED_PATH);`);
+    out.push(`const objParams = seedRows(OBJECT_PARAMS_SEED_PATH).filter(`);
+    out.push(`  (r) => r["inspection_object_code"] === OBJ,`);
+    out.push(`);`);
+  }
   out.push(`const objStandards = seedRows(OBJECT_STANDARDS_LINK_SEED_PATH).filter(`);
   out.push(`  (r) => r["inspection_object_code"] === OBJ,`);
   out.push(`);`);
@@ -140,6 +161,7 @@ export function genGuardTest(m: ExtractManifest, accepted: TechReqSeedRow[]): st
   out.push(`function pick(`);
   out.push(`  param: string,`);
   out.push(`  grade: string,`);
+  out.push(`  spec: string,`);
   out.push(`  sieve: string,`);
   out.push(`  clause: string,`);
   out.push(`): Record<string, unknown> | undefined {`);
@@ -147,6 +169,7 @@ export function genGuardTest(m: ExtractManifest, accepted: TechReqSeedRow[]): st
   out.push(`    (r) =>`);
   out.push(`      r["inspection_parameter_code"] === param &&`);
   out.push(`      r["grade"] === grade &&`);
+  out.push(`      r["spec"] === spec &&`);
   out.push(`      r["sieve"] === sieve &&`);
   out.push(`      r["clause"] === clause,`);
   out.push(`  );`);
@@ -181,13 +204,22 @@ export function genGuardTest(m: ExtractManifest, accepted: TechReqSeedRow[]): st
   // ===== 段4/5：单值行 + 区间行逐格（断言值=accepted 行实值）=====
   for (const row of m.rows) {
     const hit = findAccepted(row.param, row.grade ?? "", row.sieve ?? "", row.spec ?? "");
-    out.push(...singleIt(row.param, row.grade ?? "", row.sieve ?? "", row.clause, hit));
+    out.push(
+      ...singleIt(
+        row.param,
+        row.grade ?? "",
+        row.spec ?? "",
+        row.sieve ?? "",
+        row.clause,
+        hit,
+      ),
+    );
     out.push(``);
   }
   for (const group of m.rangeRows) {
     for (const combo of group.combos) {
       const hit = findAccepted(group.param, combo.grade, combo.sieve, "");
-      out.push(...rangeIt(group.param, combo.grade, combo.sieve, group.clause, hit));
+      out.push(...rangeIt(group.param, combo.grade, "", combo.sieve, group.clause, hit));
       out.push(``);
     }
   }
@@ -217,6 +249,8 @@ export function genGuardTest(m: ExtractManifest, accepted: TechReqSeedRow[]): st
   }
 
   // ===== 段8：HANDWRITTEN(SLOT) 尾块 =====
+  // prettier 删 describe 收尾前空行——尾空行弹掉再闭合（批R26 首航实证）
+  while (out[out.length - 1] === "") out.pop();
   out.push(`});`);
   out.push(``);
   out.push(
