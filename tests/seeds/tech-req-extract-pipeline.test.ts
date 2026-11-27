@@ -312,3 +312,64 @@ describe("runExtract 预检守门", () => {
     expect(r.failed).toEqual([]);
   });
 });
+
+// ===== 批2T5：hooks 逃生舱（ctx）=====
+import { createHookCtx } from "../../src/lib/standard-gen/tech-req-extract-pipeline";
+import type { TechReqCandidate } from "../../src/lib/standard-gen/tech-req-gate";
+
+describe("createHookCtx hooks 逃生舱", () => {
+  const mkCtx = () => {
+    const sink: { drafts: TechReqCandidate[]; audit: { name: string; ok: boolean }[] } = {
+      drafts: [],
+      audit: [],
+    };
+    const ctx = createHookCtx(validateManifest(baseManifest), corpus, seeds, sink);
+    return { ctx, sink };
+  };
+
+  it("①addRow 带合法锚证据 → 候选落 sink.drafts 且字段面与声明行同构", () => {
+    const { ctx, sink } = mkCtx();
+    ctx.addRow({
+      param: "IP-9001",
+      comparison: "≥",
+      min: 2500,
+      unit: "kN",
+      clause: "7.2",
+      block: "p1",
+      anchorContains: "抗压强度按表1",
+    });
+    expect(sink.drafts).toHaveLength(1);
+    const row = sink.drafts[0]!.row as unknown as Record<string, unknown>;
+    expect(row.inspection_parameter_code).toBe("IP-9001");
+    expect(row.expression).toBe("≥2500");
+    expect(row.judgment_mode).toBe("automatic");
+    expect(row.verification_status).toBe("draft");
+    expect(sink.audit.find((a) => a.name === "hooks 锚:IP-9001")!.ok).toBe(true);
+  });
+
+  it("②不带 anchorContains → audit 红 + 候选不落（Review Focus 5）", () => {
+    const { ctx, sink } = mkCtx();
+    ctx.addRow({
+      param: "IP-9001",
+      comparison: "≥",
+      min: 2500,
+      clause: "7.2",
+      block: "p1",
+      anchorContains: "",
+    } as never);
+    expect(sink.drafts).toHaveLength(0);
+    expect(sink.audit.find((a) => a.name === "hooks 锚:IP-9001")!.ok).toBe(false);
+  });
+
+  it("③check(name, ok) 记审计；findBlock 按锚取块；checkAnchor 三证复用", () => {
+    const { ctx, sink } = mkCtx();
+    ctx.check("自定义检查", true);
+    ctx.check("自定义坏检查", false);
+    const b = ctx.findBlock((x) => x.block_type === "table", "t1");
+    expect(b!.clause_id).toBe("表1");
+    const ok = ctx.checkAnchor(corpus, b!, "42.5 普通", "IP-9001");
+    expect(ok).toBe(true);
+    expect(sink.audit.find((a) => a.name === "行串块内唯一:IP-9001")!.ok).toBe(true);
+    expect(sink.audit.find((a) => a.name === "自定义坏检查")!.ok).toBe(false);
+  });
+});

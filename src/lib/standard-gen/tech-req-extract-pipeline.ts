@@ -69,6 +69,8 @@ export interface EmitSpec {
   sieve?: string;
   spec?: string;
   clause: string;
+  /** 引用 blockAnchors[].label（hooks addRow 面必需；runExtract 内部行发射自带块） */
+  block?: string;
   normalize?: string;
   remark?: string;
   anchorContains: string;
@@ -305,4 +307,83 @@ export function assertClean(result: ExtractResult): void {
       `预检未过（${result.failed.length} 项）：${result.failed.join("；")}`,
     );
   }
+}
+
+/**
+ * hooks 逃生舱（T5）：清单写不下的特殊行（跨表聚合/形状怪行）由 _work/ hooks
+ * 模块经 ctx.addRow 走与声明行完全相同的 emit 路径（同缺省/同审计）。
+ * 强制锚证据：anchorContains 缺失/不命中 → 审计红 + 候选不落（Review Focus 5）。
+ */
+export interface HookSink {
+  drafts: TechReqCandidate[];
+  audit: AuditItem[];
+}
+
+export function createHookCtx(
+  m: ExtractManifest,
+  corpus: CorpusBlock[],
+  seeds: SeedsSnapshot,
+  sink: HookSink,
+): {
+  check(name: string, ok: boolean): void;
+  findBlock(pred: (b: CorpusBlock) => boolean, label: string): CorpusBlock | null;
+  checkAnchor(corpus: CorpusBlock[], target: CorpusBlock, anchorContains: string, name: string): boolean;
+  addRow(spec: EmitSpec): void;
+} {
+  void m;
+  void seeds;
+  const blocks = new Map<string, CorpusBlock>();
+  return {
+    check(name: string, ok: boolean): void {
+      sink.audit.push({ name, ok });
+    },
+    findBlock(pred: (b: CorpusBlock) => boolean, label: string): CorpusBlock | null {
+      const hits = corpus.filter(pred);
+      if (hits.length === 1) {
+        blocks.set(label, hits[0]!);
+        return hits[0]!;
+      }
+      return null;
+    },
+    checkAnchor(
+      corpusArg: CorpusBlock[],
+      target: CorpusBlock,
+      anchorContains: string,
+      name: string,
+    ): boolean {
+      const anchor = checkRowAnchor(corpusArg, target, anchorContains, name);
+      sink.audit.push(...anchor.audit);
+      return anchor.ok;
+    },
+    addRow(spec: EmitSpec): void {
+      // 锚证据强制：缺 anchorContains 直接审计红（禁无锚行进 candidates）
+      if (!spec.anchorContains || spec.anchorContains.trim() === "") {
+        sink.audit.push({ name: `hooks 锚:${spec.param}`, ok: false });
+        return;
+      }
+      // 块定位：优先 findBlock 已登记，否则按清单锚解析（spec.block 引用 label）
+      let target: CorpusBlock | null = null;
+      if (spec.block) {
+        target = blocks.get(spec.block) ?? null;
+        if (!target) {
+          const anchor = m.blockAnchors.find((a) => a.label === spec.block);
+          if (anchor) {
+            const located = locateBlock(corpus, anchor);
+            sink.audit.push(...located.audit);
+            target = located.block;
+            if (target) blocks.set(spec.block, target);
+          }
+        }
+      }
+      if (!target) {
+        sink.audit.push({ name: `hooks 锚:${spec.param}`, ok: false });
+        return;
+      }
+      const anchor = checkRowAnchor(corpus, target, spec.anchorContains, spec.param);
+      sink.audit.push(...anchor.audit);
+      sink.audit.push({ name: `hooks 锚:${spec.param}`, ok: anchor.ok });
+      if (!anchor.ok) return; // 审计红不产出
+      sink.drafts.push(emitRow(m, spec, target));
+    },
+  };
 }
