@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批2 tech-req 抽取/护栏工具化（产线提速批 2）**——A 声明式
+  清单驱动抽取引擎：manifest schema+校验（坏清单 fail-fast manifest: 前缀）→
+  runExtract 行发射+三证锚（块唯一/块内唯一/全语料唯一，squash 只剥空白）+预检
+  守门（JUDGMENT 唯一/变体单一/语料块数/现网零行/newCodes/junction/excluded 锚）
+  → 人核报告八段 → hooks 逃生舱（extraRows(ctx) 同路审计）→ IO 壳 tech-req:extract
+  （exactGate 等值过滤/红打印审计 exit 2/绿写 _work 候选+报告）；B 护栏生成器：
+  genGuardTest 八段模板直出+缺席行 throw（accepted 缺行: limitKey 八段）+golden
+  全等面+IO 壳 techreq:guard（文件已存在报阻 exit 1 禁覆盖手补段）。TDD 57 用例
+  全绿（manifest 10/pipeline 38/report 5/guard-gen 9/guard-shell 5→实际 67 文件
+  672 全绿）；spec §7 实现偏差回填；runbook Step 2 清单方式现役化（suite 仓）。
+  首航=队列下一标准。同步清单：suite（SKILL/spec/HISTORY/CHANGELOG）。
 - refactor(standard-gen): **批M 产线整体迁入（自 nextjs 纯搬家零行为变化；计划
   `docs/superpowers/plans/2026-11-27-standard-gen-migration-to-rules.md`）**——
   管线纯函数 19 件（src/lib/standard-gen/）+ 数据资产 4 件（src/data/：锚规则/
