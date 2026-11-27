@@ -5,13 +5,15 @@
 // 五断言：
 //  ① 不变量：每条判定行 (object, judgmentStandardCode) ∈ JUDGMENT 链集合
 //    ∪ 例外集（批AG 起为空——§5 两版本错位例外已升格真链入锚）。
-//  ② JUDGMENT 链全集合 == 快照锚 EXPECTED_JUDGMENT_STANDARDS（102 对，写死在测试内；
-//    T1 后 104 + §8.2 翻转 2 + 批AG 归一 2；批R19 废止退役 −6 = 102）。
+//  ② JUDGMENT 链全集合 == 快照锚 EXPECTED_JUDGMENT_STANDARDS（103 对，写死在测试内；
+//    T1 后 104 + §8.2 翻转 2 + 批AG 归一 2；批R19 废止退役 −6 = 102；批R27
+//    GB 55030-2022 @ P5 挂链 +1 = 103）。
 //  ③ 四个代表方法标准零 JUDGMENT 链（GB/T 1346-2024 / GB/T 17671-2021 /
 //    JTG 3420-2020 / GB/T 228.1-2021，跨全量 object 扫）。
-//  ④ 全量挂链总行数 == 192（批R19 废止退役 200−8；沿革：194 + 批R3 P2×
+//  ④ 全量挂链总行数 == 193（沿革：194 + 批R3 P2×
 //    GB 13788-2024 TESTING 补链 1 → 195 + 批M 补链 4 → 199 + 批CE8 补链 1
-//    → 200；原 GBJ 82-85 @ P5 翻转钉锚随批R19 废止链删除退役）。
+//    → 200；批R19 废止退役 8 部 → 192；批R27 GB 55030-2022 @ P5 JUDGMENT 挂链
+//    +1 → 193；原 GBJ 82-85 @ P5 翻转钉锚随批R19 废止链删除退役）。
 //  ⑤ §8.6 不变量：TESTING 链上零 verdict 标准——每条 TESTING 链 standard ∈
 //    method 集合（40 条，草案机械生成内联钉锚）∪ 白名单（5 条，§8.3 + 批R2
 //    JGJ 107-2016 + 批R3 GB 13788-2024 双链）∪ 版本错位例外（GB/T 50082-2009，
@@ -101,6 +103,8 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P5", "GB/T 50081-2019"],
   // 批AG 既有缺链随批归一（管线 JUDGMENT 维护补入；原 §5 例外钉锚升格为真链）
   ["OBJ-SP01-P5", "GB/T 50082-2009"],
+  // 批R27：GB 55030-2022 表4.2.3 导面随批挂链（挂账 93 收口，人批 2026-11-27）
+  ["OBJ-SP01-P5", "GB 55030-2022"],
   ["OBJ-SP01-P6", "GB 23439-2009"],
   ["OBJ-SP01-P6", "GB 50119-2013"],
   ["OBJ-SP01-P6", "GB 8076-2008"],
@@ -182,8 +186,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     ).toEqual([]);
   });
 
-  it("JUDGMENT link set equals the post-clean snapshot anchor (102 pairs)", () => {
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(102);
+  it("JUDGMENT link set equals the post-clean snapshot anchor (103 pairs)", () => {
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(103);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -213,11 +217,12 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("total link rows pinned 192 (批R19 废止退役 200−8)", () => {
+  it("total link rows pinned 193 (批R19 废止退役 200−8 + 批R27 挂链 +1)", () => {
     // 沿革：194 → 批R3 补链 1 → 195 → 批M 补链 4 → 199 → 批CE8 补链 1 → 200
-    // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192。
+    // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192
+    // → 批R27（2026-11-27 人批）GB 55030-2022 @ P5 JUDGMENT 挂链 +1 → 193。
     // 原 ④ 钉锚（GBJ 82-85 @ P5 恰 1 链 role=TESTING）随该废止链删除退役。
-    expect(objectStandards.length, "total object-standards rows").toBe(192);
+    expect(objectStandards.length, "total object-standards rows").toBe(193);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {

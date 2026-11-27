@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R27——GB 55030-2022 表4.2.3 明挖法防水混凝土最低抗渗等级
+  3×3 矩阵 9 行导面（挂账 93 收口，2026-11-27 人批「导一行族」）**——IP-0190
+  抗渗性能 ×OBJ-SP01-P5 ×一级/二级/三级 ×市政/建筑/装配式九行（P8/P8/P10 |
+  P6/P8/P10 | P6/P6/P8，同格多列值拆行共享行锚、列归属由列头原读进 remark，
+  三行锚全语料 grep=1）。行形状=「最低抗渗等级 P8」等级值本身为要求：
+  value_type string + comparison eq + target P8（GB 1499.2「D=5d」文本 eq 先例族；
+  autoVerdict 对 string/eq 返回空转人工判；**禁 P→MPa 换算建模**——本标原文无
+  MPa 值，未证列不推断）。表4.2.4 设防措施/表4.3.1 防水做法两类矩阵面维持
+  批R21 定性不导（通用规范面整体暂挂维持）。清单方式管线：manifest→extract
+  9 HIGH→import dry-run 零拒收→--write +243 行（9×27）；P5×IP-0190 junction
+  与 P5×GB 55030-2022 JUDGMENT link 历史缺挂随批补（shared seeds append 2 行）。
+  随批改：counts:snapshot tech-req 683→692 + object_parameters 930→931；
+  judgment-link-snapshot 锚 102→103 对 + total 钉 192→193；cement/rebar surface
+  钉数+zero-drift 滤出+rebarStds 跳过集随批。同步清单：shared（seeds 三文件
+  +270 行 + CHANGELOG）；suite（HISTORY 批R27 段 + gitlink）。
+
 - feat(standard-gen): **批R26 首航批——JGJ 107-2016 表3.0.7 技术要求 6 行导面
   （批2 清单方式现役首例 live 实跑）**——IP-0154 残余变形 ×OBJ-SP01-P2 ×
   Ⅰ/Ⅱ/Ⅲ级 × d≤32/d>32 六行（≤0.10/0.14/0.14 | 0.14/0.16/0.16 mm，列序按
