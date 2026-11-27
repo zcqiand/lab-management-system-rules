@@ -1,15 +1,15 @@
 {
   "parameters": {
-    "total": 650
+    "total": 654
   },
   "object_parameters": {
-    "total": 931
+    "total": 943
   },
   "standard_parameters": {
     "total": 532
   },
   "technical_requirements": {
-    "total": 692,
+    "total": 753,
     "by_standard": {
       "GB 13788-2024": 31,
       "GB 1499.1-2024": 19,
@@ -37,6 +37,7 @@
       "GB/T 3183-2025": 20,
       "GB/T 50081-2019": 1,
       "GB/T 50082-2009": 1,
+      "GB/T 51003-2014": 61,
       "GB/T 5101-2017": 5,
       "GB18243-2008": 3,
       "JC/T 600-2010": 25,

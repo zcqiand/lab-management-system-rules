@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R28——GB/T 51003-2014《矿物掺合料应用技术规范》掺合料族
+  表4.1.1~4.1.8 八表 61 行导面（挂账 91 收口，2026-11-27 人批「8 表全导」）**——
+  粉煤灰（IP-0403 F/C 类×2 行）+ 粒化高炉矿渣粉/硅灰/石灰石粉/钢渣粉/磷渣粉/
+  沸石粉/复合矿物掺合料七品种 × OBJ-SP01-P7 × 21 参数码（17 复用 + 新码 4：
+  IP-0681 碳酸钙含量/IP-0682 碱度系数/IP-0683 7 天活性指数/IP-0684 28 天活性
+  指数，批前手补 shared params+junction 走「在册」分支，junction 931→943）。
+  清单方式管线（批2 现役）：manifest→tech-req:extract 61 全 HIGH→import
+  dry-run acceptedNew=61 零拒收零旗标（人裁③免看）→techreq:guard 生成 64 用例
+  先红（62 failed 目击）→--write 落 shared seeds tech-req +1647 行（61×27）→
+  护栏 64/64 绿。三裁定入 reportMeta：①**品种进 spec 维**——limitKey 八键无
+  「品种」维，同 std 多品种表跨表同参数单值行同键互吞（dry-run 实测 24
+  skipped），品种名逐表注入 spec 维（IP-0403 F/C 类先例族）；②IP-0442 亚甲蓝
+  值/IP-0682 碱度系数两行撤出挂账续（numeric 空单位 SANITY_INVALID：单位语料
+  未证禁补 vs 比值豁免白名单硬编码扩须人批）；③**行界双竖线锚指纹**——表格
+  行间「|+换行+|」squash 后成 `||`，跨行锚一律 `||` 拼接、单 `|` 是同格三列行
+  分隔（probe-r28-raw.ts 引擎原文取证实破）。表值归一：密度 g/cm²（OCR
+  「gcm"」「m²kg」残迹）、需水量比 <125→≤125、玻璃体含量 ≥8()→≥80 等
+  归一依据逐行入 remark。随批改：counts:snapshot tech-req 692→753 +
+  parameters 650→654 + object_parameters 931→943；rebar surface total 钉
+  692→753 + zero-drift 滤出 + rebarStds 跳过集加 GB/T 51003-2014；
+  judgment-link-snapshot 零改动（P7×51003 JUDGMENT 已在位零补链）。挂账续：
+  吸铵值 IP-0685 空留（表4.1.7 吸铵值行）；批2 deferred minors M1/M3/M4 不清
+  偿不复活。同步清单：shared（seeds 三文件 + CHANGELOG）；suite（HISTORY
+  批R28 段 + 双 gitlink）。
+
 - feat(standard-gen): **批R27——GB 55030-2022 表4.2.3 明挖法防水混凝土最低抗渗等级
   3×3 矩阵 9 行导面（挂账 93 收口，2026-11-27 人批「导一行族」）**——IP-0190
   抗渗性能 ×OBJ-SP01-P5 ×一级/二级/三级 ×市政/建筑/装配式九行（P8/P8/P10 |
