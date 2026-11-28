@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R34——防水族批1 GB 12952-2011 导面 9 行（域排队人批
+  先导；50208 验收规范族暂缓人裁另批）**——tech-req:extract 声明式引擎（批2
+  工具化产物）首航实战：manifest 7 rows + hooks 2 rows（5.1 厚度 ≥1.20mm /
+  5.4 抗风揭 ≥4.3kPa——pipeline prose 锚 block_type 词表与本语料 clause 词表
+  失配，走 hooks findBlock 谓词逃生舱）共 9 行落 OBJ-SP01-P10-防水卷材
+  （不透水 0.3MPa·2h / 冲击 0.5kg·m / 静载 20kg / 吸水率 ≤4.0% / 胎基树脂层
+  ≥0.40 P/G/GL 三档 + hooks 两行）。新码 4（IP-0686~0689）shared 随批立码+绑
+  junction；**挂链先行**（JUDGMENT junction 手写预置在册）补链 linkAdd=0，绕开
+  预检/补链鸡蛋问题（批R31 先例同款）。表2 OCR 列带塌缩 11 面 excluded 有据
+  挂账等原版 PDF（批R26 先例；拉伸性能族/撕裂×2/尺寸变化率/低温弯折/接缝剥离/
+  老化族/表1 允差）。TDD：techreq:guard 生成 `批R34-12952-techreq.test.ts`
+  10 断言，8 红目击 → `--write`（TR 782→**791**，GB 12952-2011 0→**9**）→
+  10/10 绿；dry-run acceptedNew=9 零旗标零拒收。随批改钉六处：judgment-link
+  锚清单+1=104、object_standards 194、rebar zero-drift 滤出条件+TR 总数 791+
+  负差 -378+逐标白名单、wp-r14 P10 junction 27→31、counts 快照重产+nextjs
+  字节拷贝、nextjs cement-176 字典 655→659。新指纹在册：**长 CJK payload
+  生成退化 4 连命中**（Write 工具截断/断引号×2 + heredoc 截断×2）→ 微 chunk
+  拼装对策（≤10 行短块渐进构建 python 拼装器+锚唯一性 assert 回验）；pipeline
+  prose 锚词表=clause 非 prose；hooks ctx 无 corpus（findBlock 谓词替代）。
+  验证链：rules 822/822 → seed:db --reset + seed:check clean → DB 探针 9 行
+  逐值全对（verified×9，IP-0688 三档）→ 三门 exit 0（L1 prettier 漂移两测试
+  文件随批修，批R31b 同款指纹）。同步清单：shared（standards 97/os 194/
+  params 659/op 953/tr 791 种子五件+CHANGELOG）；nextjs（快照+cement-176
+  659+CHANGELOG）；suite（HISTORY 批R34 段+gitlink）。
+
 - feat(standard-gen): **批R33——calc 回补批·桶A 16 行导面（B1 审计收官前半；
   人批四裁：挂判值标/IP-0103 不立/OCR 破损等原版 PDF/全量一批）**——calc
   102→**118**：GB 1499.2-2024 ×6（IP-0153/0603/0605/0608/0615/0618，P2）+
