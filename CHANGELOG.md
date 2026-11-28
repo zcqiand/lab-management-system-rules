@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R34批2——防水族 GB 18173.1-2012（高分子防水材料
+  第1部分：片材）导面 68 行**——tech-req:extract 引擎第 2 次实战：manifest 68
+  rows 零 hooks（表5 复合片 60 = 16 族×FL/FF/FS1/FS2 类轴 grade + 表6 自粘层
+  8 = IP-0041 -25℃ / IP-0698 持粘性 ≥20min / IP-0042 剥离强度 6 spec；温度/
+  粘接部位/状态轴 spec 批R32 先例）；**锚串程序化直取新对策**（build-manifest
+  `line_anchor(key)` dump 行 squash 直取+全语料唯一断言内置，免转写免管道符
+  猜测，25 distinct anchors 全过）；excluded 5 面有据挂账（表4 九类列带塌缩/
+  表7 膜厚三档推读/表8 DS2·TS2 半缺/规格允差 OCR 破损/5.2 定性外观——四面等
+  原版 PDF，批R26 先例）；人裁三答在案（①片材绑 P10-防水卷材 remark 记形态
+  ②表5+表6 一起③「—」格按不考核采信：FS1 低温伸长率/臭氧 FS1·FS2/浸水
+  FL·FS1 行不发+FS2 低温 300 remark 记原版 PDF 复核候选；5.3.2.2/5.3.2.3
+  子型从严条款入 remark 不立行，12952 注a 先例）；TDD：techreq:guard 生成
+  批R34-批2-18173.1-techreq.test.ts 71 断言 69 红目击 → --write（TR
+  791→859）→ 71/71 绿；随批改钉四钉（judgment-link 锚清单 104→105+
+  object_standards 195 / wp-r14 P10 junction 31→44 / rebar TR 总数 859+负差
+  −446+18173.1 白名单+滤出 / counts 快照重产）；**预检两红两裁定**——新码
+  不在册×9=引擎设计「extract 时新码须未立码」而本批种子面先行已立码 →
+  manifest 摘除 newCodes（junction 已预置在册照过）；表6 锚块不唯一=
+  「自粘层性能」裸串撞表10 → titleContains 改唯一标题串「表 6自粘层性能」；
+  挂链先行 linkAdd=0（批R31 先例同款）；验证链：rules seeds 组 546/546 →
+  nextjs 25/25 → seed:db --reset + seed:check clean → DB 探针 68 行逐值全对
+  → 三门 exit 0；同步清单：shared（种子五件+CHANGELOG）、nextjs（counts 快照
+  字节拷贝+cement-176 668+CHANGELOG）、suite（HISTORY 批R34 段补批2+gitlink）
+
 - feat(standard-gen): **批R34——防水族批1 GB 12952-2011 导面 9 行（域排队人批
   先导；50208 验收规范族暂缓人裁另批）**——tech-req:extract 声明式引擎（批2
   工具化产物）首航实战：manifest 7 rows + hooks 2 rows（5.1 厚度 ≥1.20mm /

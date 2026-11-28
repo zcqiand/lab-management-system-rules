@@ -316,8 +316,8 @@ describe("批R14 tech-req 批护栏（GB/T 18242-2025 全面导 + GB18242-2008 �
     ]) {
       expect(junc(code), `junction ${code}`).toBe(true);
     }
-    // 批R34 12952 立码 4（IP-0686~0689 junction 绑 P10）→ 27→31
-    expect(objParams.filter((x) => x.inspection_object_code === OBJ).length).toBe(31);
+    // 批R34 批2 18173.1 立码 9（IP-0690~0698）+ 在册补绑 4（IP-0034/0041/0042/0043）→ 31→44
+    expect(objParams.filter((x) => x.inspection_object_code === OBJ).length).toBe(44);
     const bound = (code: string) =>
       stdParams.some(
         (x) => x.inspection_standard_code === S25 && x.inspection_parameter_code === code,

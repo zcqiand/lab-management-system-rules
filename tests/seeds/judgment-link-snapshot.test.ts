@@ -52,6 +52,7 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P1", "TB 10424-2018"],
   ["OBJ-SP01-P1", "TB∕T 3275-2018"],
   ["OBJ-SP01-P10-防水卷材", "GB 12952-2011"], // 批R34 防水族批1（表2 pg5 九行导面）
+  ["OBJ-SP01-P10-防水卷材", "GB 18173.1-2012"], // 批R34 防水族批2（表5/表6 六八行导面，片材绑卷材人裁）
   ["OBJ-SP01-P10-防水卷材", "GB 18967-2009"],
   ["OBJ-SP01-P10-防水卷材", "GB 50208-2011"],
   ["OBJ-SP01-P10-防水卷材", "GB 55030-2022"],
@@ -188,8 +189,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
   });
 
   it("JUDGMENT link set equals the post-clean snapshot anchor (103 pairs)", () => {
-    // 批R34 +1（OBJ-SP01-P10-防水卷材 × GB 12952-2011 JUDGMENT）→ 103→104
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(104);
+    // 批R34 批2 +1（OBJ-SP01-P10-防水卷材 × GB 18173.1-2012 JUDGMENT）→ 104→105
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(105);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -224,8 +225,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192
     // → 批R27（2026-11-27 人批）GB 55030-2022 @ P5 JUDGMENT 挂链 +1 → 193。
     // 原 ④ 钉锚（GBJ 82-85 @ P5 恰 1 链 role=TESTING）随该废止链删除退役。
-    // 批R34 +1 → 194
-    expect(objectStandards.length, "total object-standards rows").toBe(194);
+    // 批R34 批2 +1 → 195
+    expect(objectStandards.length, "total object-standards rows").toBe(195);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
