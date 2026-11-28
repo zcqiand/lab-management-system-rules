@@ -2,6 +2,34 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R34批3——防水族 GB 18445-2012（水泥基渗透结晶型
+  防水材料）导面 23 行（涂料 13+防水剂 10，双对象双 manifest）**——tech-req:extract
+  引擎第 3 次实战：人裁四答在案（①涂料 C→防水涂料对象+防水剂 A→密封材料「其他」
+  兜底零树变更 ②表1+表2 可判读面一起 ③「报告实测值」×7 不导+「—」不考核采信
+  ④五码全立表行名原文命名）；**跨行锚对策确立**（抗渗压力比 4 行同文复现 250×2/
+  175×2——checkRowAnchor 全语料唯一强制下单行锚发不了，连续行段拼接（前导行名+
+  目标行 ns=[570,571] 形）过锚，非连续拼接 count=0 实锤；同一锚串可多行复用批2
+  先例）；**excluded.label=语料锚语义确立**（预检 excluded 锚=label 经 squash 须
+  为某语料块子串——描述性 label 三连红后全换 dump 原文串）；**≤ 行引擎吃 max
+  键**（manifest helper 统一 `d["max" if cmp_=="≤" else "min"]`，≤undefined
+  SANITY_INVALID 四连红后修）；**双对象共用一标=双 guard 增量态**（M/MB 均
+  existingRowsOk，total 改下限+全 OBJ 限批行——严格态 total=10 撞涂料 13 行
+  两断言红后改）；龄期规则落地零停人（2026-11-15 常设规则+字典先例：表2 抗压
+  强度比 7d/28d 两码制 IP-0704/0705、IP-0209 age-neutral 留用；表1 抗折/抗压
+  复用 IP-0557/0558）；种子面先行幂等脚本（std +1 / JUDGMENT os +2 / params
+  +7 IP-0699~0705 / junction +19 涂料 14→23+密封材料 34→44）；挂链先行
+  linkAdd=0；TDD：techreq:guard 双 guard（A 16 断言 14 红目击 / B 13 断言
+  12 红目击）→ --write（TR 859→882）→ 29/29 绿；随批改钉五钉（judgment-link
+  锚清单 105→107+os 195→197+calc 同源 / rebar TR 总数 882+负差 −469+18445
+  白名单滤出 / counts 快照重产 / nextjs counts 快照字节拷贝 / nextjs
+  cement-176 668→675）；生成退化 6+ 连坏写史无前例——微 chunk+逐 chunk
+  py_compile+截断重做对策收敛（独立采样）；验证链：rules seeds 575/575 →
+  seed:db --reset + seed:check clean → DB 探针 23 行逐值全对 → 三门 exit 0
+  （nextjs 首跑 L4 红=负载假红，隔离 vitest 871/872 绿定性，二跑绿）；挂账：
+  表1 细度值缺失/表2 细度·减水率「—」不考核/表2 终凝差缺失/总碱量+实测值×7
+  等原版 PDF；同步清单：shared（种子五件+CHANGELOG）、nextjs（counts 快照
+  字节拷贝+cement-176 675+CHANGELOG）、suite（HISTORY 批R34 段补批3+gitlink）
+
 - feat(standard-gen): **批R34批2——防水族 GB 18173.1-2012（高分子防水材料
   第1部分：片材）导面 68 行**——tech-req:extract 引擎第 2 次实战：manifest 68
   rows 零 hooks（表5 复合片 60 = 16 族×FL/FF/FS1/FS2 类轴 grade + 表6 自粘层
