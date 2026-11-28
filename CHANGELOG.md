@@ -2,6 +2,32 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R34批5——防水族 GB/T 23445-2009（聚合物水泥防水涂料）
+  导面 43 行**——tech-req:extract 引擎第 5 次实战：人裁四答在案（2026-11-28
+  全推荐项：①聚合物水泥防水涂料→OBJ-SP01-P10-防水涂料零树变更 ②表1 全可
+  判读面一起（表2 试件清单、6.3 自闭性零限值面不导）③不透水/抗渗采信 8.1.1
+  互证判读——不透水仅Ⅰ型 1 行、抗渗 Ⅱ0.6/Ⅲ0.8 两行，出厂检验项目清单=列
+  归属互证源先例确立 ④紫外线两行单值挂账等原版 PDF）。**引擎词表修复**：
+  locateBlock prose 锚分支收 `["prose","clause"]` 双词表——真语料（corpus:dump）
+  叙述块 block_type 是 "clause"（23445 全 72 块）、fixture 语料是 "prose"，
+  批3 指纹终局修复（hooks 逃生舱路径不再需要）；TDD：红测试「锚块唯一:c62」
+  目击→修复→22/22 绿。43 行=固3+拉3+热保3+碱保3+浸保3+伸长率四组12+低温柔
+  性1+不透水1+抗渗2+粘结强度四组12；码面 11 码零新码为主（复用 IP-0022 本标
+  原生名/IP-0058/IP-0691/0693 同款条件/IP-0699 潮湿基层），新码仅 IP-0718
+  浸水处理拉伸强度保持率（随批立码绑 junction）；OCR 行名断裂「断裂/伸长率
+  碱处理/%」拼合判读记 remark、错字「1. c」=1.0 原读记 remark。**值修正
+  事故与路径确立**：manifest builder 六组 `for g in (...)` 硬编码 min→Ⅱ/Ⅲ
+  型 12 行吃Ⅰ型值——guard 抓不住（guard 断言值取自 accepted=管线输出，
+  seeds==管线输出≠真值），DB 探针抓到；CROSS_SOURCE_MISMATCH 机械门拦下
+  修正候选→**先删种子错行（键+错值双匹配恰 12）→dry-run→--write 补写**
+  修正路径确立；值修正轮 guard RED 13 目击→GREEN 46/46。验证链：extract
+  43/43 HIGH 零旗标 → import 全收 linkAdd=0 linkSkip=46 → rules seeds
+  683/683 → nextjs 25/25 → seed:db --reset + seed:check clean → DB 探针
+  43 行逐值+IP-0718+junction 46+JUDGMENT+std sort 152 ALL GREEN → 三门
+  exit 0。挂账：紫外线两行+表2+自闭性等原版 PDF。随批改钉六钉（judgment-
+  link 锚清单 109+os 199/rebar TR 983+负差 −570+白名单滤出/counts 快照
+  重产/nextjs 字节拷贝+cement-176 688/prettier 门红即修）。
+
 - feat(standard-gen): **批R34批4——防水族 GB/T 19250-2013（聚氨酯防水涂料）导面
   58 行**——tech-req:extract 引擎第 4 次实战：人裁四答在案（①聚氨酯防水涂料→
   OBJ-SP01-P10-防水涂料零树变更 ②表1+表2+表3 可判读面一起（表4 试件形状非限值

@@ -91,7 +91,8 @@ function locateBlock(
     if (anchor.blockType === "table") {
       return b.block_type === "table" && b.text.includes(anchor.titleContains ?? "");
     }
-    return b.block_type === "prose" && b.clause_id === anchor.clauseId;
+    // 真语料（corpus:dump）叙述块词表是 "clause"（如 23445 全 72 块）；fixture 语料用 "prose"——两者都收
+    return ["prose", "clause"].includes(b.block_type) && b.clause_id === anchor.clauseId;
   });
   const ok = hits.length === 1;
   return {

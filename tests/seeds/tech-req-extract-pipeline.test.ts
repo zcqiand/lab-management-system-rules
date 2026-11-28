@@ -108,6 +108,50 @@ const baseManifest: unknown = {
 
 const run = (m: unknown = baseManifest) => runExtract(validateManifest(m), corpus, seeds);
 
+describe("runExtract prose 锚词表", () => {
+  // 真实语料（corpus:dump）的叙述块词表是 "clause"（如 GB/T 23445-2009 全 72 块），
+  // 引擎 prose 锚必须同时接受 "prose" 与 "clause" 两种 block_type——否则锚块唯一必红。
+  const clauseCorpus: CorpusBlock[] = [
+    {
+      standard_no: "GB/T 9999-2026",
+      block_type: "clause",
+      clause_id: "6.2",
+      page: 4,
+      text: "6.2 产品物理力学性能应符合表1的要求。固体含量/% 70 70 70",
+    },
+  ];
+  const clauseManifest: unknown = {
+    ...(baseManifest as Record<string, unknown>),
+    expectBlocks: 1,
+    blockAnchors: [{ label: "c62", blockType: "prose", clauseId: "6.2" }],
+    rows: [
+      {
+        param: "IP-9001",
+        comparison: "≥",
+        min: 70,
+        unit: "%",
+        clause: "表1",
+        block: "c62",
+        anchorContains: "固体含量",
+      },
+    ],
+    rangeRows: [],
+  };
+
+  it("prose 锚（clauseId 匹配）定位 block_type=clause 块（真语料词表）", () => {
+    const { candidates, audit, failed } = runExtract(
+      validateManifest(clauseManifest),
+      clauseCorpus,
+      seeds,
+    );
+    expect(failed).toEqual([]);
+    expect(audit.find((a) => a.name === "锚块唯一:c62")!.ok).toBe(true);
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0]!.row.min_value).toBe(70);
+    expect(candidates[0]!.row.source_page).toBe(4);
+  });
+});
+
 describe("squash", () => {
   it("⑤剥空白不改半全角字符（半角右括号保持）", () => {
     expect(squash("云母（按质量计)/%")).toBe("云母（按质量计)/%");
