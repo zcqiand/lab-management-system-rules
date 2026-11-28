@@ -2269,10 +2269,10 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 882; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8 + 批R30 51003×10 + 批R32 107×11批R34 12952×9批R34批2 18173.1×68批R34批3 18445×23（负差=快照后净增 469）", () => {
+  it("total pinned 882; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8 + 批R30 51003×10 + 批R32 107×11批R34 12952×9批R34批2 18173.1×68批R34批3 18445×23批R34批4 19250×58（负差=快照后净增 527）", () => {
     expect(snapshot.length).toBe(413);
     expect(techReqs.length).toBe(seedCounts.technical_requirements.total);
-    expect(snapshot.length - techReqs.length).toBe(-469); // 批R34批3 18445×23 → −446→−469
+    expect(snapshot.length - techReqs.length).toBe(-527); // 批R34批4 19250×58 → −469→−527
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
@@ -2325,6 +2325,7 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
       "GB 12952-2011", // 批R34: 9 行新标单独钉死见 批R34-12952-techreq.test.ts
       "GB 18173.1-2012", // 批R34批2: 68 行新标单独钉死见 批R34-批2-18173.1-techreq.test.ts
       "GB 18445-2012", // 批R34批3: 23 行新标（涂料 13+防水剂 10）单独钉死见 批R34-批3-18445-{a,b}-techreq.test.ts
+      "GB/T 19250-2013", // 批R34批4: 58 行新标单独钉死见 批R34-批4-19250-techreq.test.ts
     ]);
     const stds = new Set([
       ...snapshot.map((r) => r.judgment_standard_code as string),
@@ -3148,7 +3149,9 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
         // 批R34批2：GB 18173.1-2012 68 行滤出（单独钉死见 批R34-批2-18173.1-techreq.test.ts）
         r.judgment_standard_code !== "GB 18173.1-2012" &&
         // 批R34批3：GB 18445-2012 23 行滤出（单独钉死见 批R34-批3-18445-{a,b}-techreq.test.ts）
-        r.judgment_standard_code !== "GB 18445-2012",
+        r.judgment_standard_code !== "GB 18445-2012" &&
+        // 批R34批4：GB/T 19250-2013 58 行滤出（单独钉死见 批R34-批4-19250-techreq.test.ts）
+        r.judgment_standard_code !== "GB/T 19250-2013",
     );
     expect(snapUntouched.length).toBe(382);
     expect(nowUntouched.length).toBe(382); // 三部批 35 行同批AG 单行及各批新标行（含批R12/R13）+ 2026-11-23 氯离子回填两行 + MgO 批 20 行一并滤出

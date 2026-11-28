@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R34批4——防水族 GB/T 19250-2013（聚氨酯防水涂料）导面
+  58 行**——tech-req:extract 引擎第 4 次实战：人裁四答在案（①聚氨酯防水涂料→
+  OBJ-SP01-P10-防水涂料零树变更 ②表1+表2+表3 可判读面一起（表4 试件形状非限值
+  面不导）③三值列带塌缩行判读全导、列归属记 remark ④表3 A类/B类→grade 轴，
+  18173.1 FL/FF 类轴先例）；**三值列序互证定案**：处理后断裂伸长率 [400,450,200]
+  = 处理前 [450,500,250] 每型减 50 三行自洽锁列序，Ⅱ型=高伸长低强度变形适应型
+  （前言高铁桥梁定位自洽）；拉伸强度Ⅱ型 2.00 无跨检互证→疑位面 remark 挂账等
+  原版 PDF；**锚指纹两条**：`>` quote 行的 `>` 字符保留在 squash 串（燃烧性能锚
+  须 `>18燃烧性能b>无燃烧滴落物引燃滤纸` 双 `>` 形，count=0 两轮后修）；弯折跨行
+  锚 `||` 拼接撞双→补序号 14 唯一化（「40014断裂伸长率/%450200||一30℃…」）；
+  **eq 定性行显式 valueType:"string"**（9 拒 SANITY_INVALID「numeric 但 unit 空」
+  后 builder 后处理补钉——批2 先例复用）；处理轴码复用 IP-0691/0693/0696（热/碱/
+  人工气候，18173.1 语义同源）+ 酸处理新立 IP-0709；新码 12（IP-0706~0717：实干
+  时间/流平性/加热伸缩率/酸处理保持率/VOC/甲苯+乙苯+二甲苯/苯酚/蒽/萘/可溶性
+  重金属/耐冲击性/接缝动态变形能力）；种子面先行幂等脚本（std +1 sort_order=151 /
+  JUDGMENT os +1 P10×19250 / params +12 / junction +22 REBIND 15+NEW 12 skip 5
+  已绑 → P10 23→45）；挂链先行 linkAdd=0；TDD：techreq:guard 61 断言（--write
+  前 59 红目击）→ --write（TR 882→940）→ 61/61 绿；随批改钉六钉（judgment-link
+  锚清单 107→108 + os 197→198 / rebar TR 总数 940 + 负差 −527 + 19250 白名单
+  滤出 / counts 快照重产 / nextjs counts 字节拷贝 / nextjs cement-176 675→687 /
+  guard 测试 prettier L1 门红即修）；manifest 禁 newCodes 摘除纪律批2 先例
+  规避命中；验证链：extract 58/58 HIGH 零旗标 → import 干跑 58/58 全收 →
+  rules seeds 636/636 → seed:db --reset + seed:check clean → DB 探针 58 行逐值
+  全对 + 12 新码名值 + junction 45 + JUDGMENT 1 + std sort 151 ALL GREEN →
+  三门 exit 0（串行防负载假红）；18259-2018 裁定跳过（纯术语标准零限值面，
+  非 tech-req 导入对象）；挂账：硬度（邵AM）行值缺失 / 游离 TDI 值缺失 /
+  「无裂纹及变形」×2 归属三义歧 / 拉伸强度Ⅱ型 2.00 疑位 等原版 PDF；表1 注a
+  （流平性商定条款）注b（仅外露）已入 remark；同步清单：shared（种子五件
+  +CHANGELOG）、nextjs（counts 快照字节拷贝+cement-176 687+CHANGELOG）、
+  suite（HISTORY 批R34 段补批4+gitlink）
+
 - feat(standard-gen): **批R34批3——防水族 GB 18445-2012（水泥基渗透结晶型
   防水材料）导面 23 行（涂料 13+防水剂 10，双对象双 manifest）**——tech-req:extract
   引擎第 3 次实战：人裁四答在案（①涂料 C→防水涂料对象+防水剂 A→密封材料「其他」
