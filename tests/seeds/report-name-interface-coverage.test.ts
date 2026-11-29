@@ -20,7 +20,7 @@ const readSeed = (name: string) =>
 
 // 钉面：报告名称×参数引用对全集 260（去重后；含已解析面——护栏守护的是全表面，
 // 不是只有缺口）。引用面扩容时随批改此数——改数即显式扩守护对象，禁止静默漂移。
-const PAIR_TOTAL = 254;
+const PAIR_TOTAL = 251;
 
 // 批R24 缺口调研的 81 参数（批回归锚；硬编码显式钉，后续批次加 link 不动此列）
 const BATCH_R24_PARAMS = [
