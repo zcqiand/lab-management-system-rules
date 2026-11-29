@@ -1521,7 +1521,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 20065-2016")).toBe(29); // 20 + 9（钢筋组导面批）
     expect(countFor("GB 1499.1-2024")).toBe(19); // 8 + 11（钢筋组导面批）
     expect(countFor("GB/T 14684-2022")).toBe(11);
-    expect(countFor("GB/T 14685-2022")).toBe(2); // 1 + 批AG IP-0177 表观密度 ≥2600（§6.7）
+    expect(countFor("GB/T 14685-2022")).toBe(8); // 1 + 批AG IP-0177 表观密度 ≥2600（§6.7）+ 批R34批12 IP-0179 空隙率×3 + IP-0059 吸水率×3（表8/表9 可判面）
     expect(countFor("JGJ 52")).toBe(1);
     expect(countFor("GB/T 50081-2019")).toBe(1);
     expect(countFor("GB/T 50082-2009")).toBe(1);

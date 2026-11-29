@@ -2272,10 +2272,10 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 1093; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8 + 批R30 51003×10 + 批R32 107×11批R34 12952×9批R34批2 18173.1×68批R34批3 18445×23批R34批4 19250×58批R34批5 23445×43批R34批6 23457×2=73+54批R34批7 984×30批R34批8 18242×33批R34批9 18173.2×10批R34批10 18173.3×11批R34批11 175细度×2（负差=快照后净增 783）", () => {
+  it("total pinned 1093; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8 + 批R30 51003×10 + 批R32 107×11批R34 12952×9批R34批2 18173.1×68批R34批3 18445×23批R34批4 19250×58批R34批5 23445×43批R34批6 23457×2=73+54批R34批7 984×30批R34批8 18242×33批R34批9 18173.2×10批R34批10 18173.3×11批R34批11 175细度×2批R34批12 14685碎石×6（负差=快照后净增 789）", () => {
     expect(snapshot.length).toBe(413);
     expect(techReqs.length).toBe(seedCounts.technical_requirements.total);
-    expect(snapshot.length - techReqs.length).toBe(-783); // 批R34批11 GB 175-2023 细度×2 → −781→−783
+    expect(snapshot.length - techReqs.length).toBe(-789); // 批R34批12 GB/T 14685-2022 碎石×6 → −783→−789
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
@@ -3183,6 +3183,12 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
         !(
           r.judgment_standard_code === "GB 175-2023" &&
           ["IP-0548", "IP-0549"].includes(String(r.inspection_parameter_code))
+        ) &&
+        // 批R34批12：GB/T 14685-2022 碎石 6 行滤出（IP-0179 空隙率×3 + IP-0059 吸水率×3——
+        // 批AG IP-0177 单行 isAgRow 已滤，14685 std 级滤出在 rebarStds 单独钉死面=cement 同名 pin）
+        !(
+          r.judgment_standard_code === "GB/T 14685-2022" &&
+          ["IP-0179", "IP-0059"].includes(String(r.inspection_parameter_code))
         ),
     );
     expect(snapUntouched.length).toBe(382);
