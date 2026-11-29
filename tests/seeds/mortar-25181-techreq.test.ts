@@ -1,4 +1,8 @@
 // GB/T 25181-2019（预拌砂浆）tech-req 导入批护栏（2026-11-20 批R12）。
+// 批R34批14（2026-11-29）：表5/表10 保水率×12 解挂入库（⚠️ 14 条清单人批推进
+// +列位判读双表互证新证据）——新行形状由 批R34-批14-25181-techreq.test.ts 钉，
+// 本文件总数钉 10→22、形状断言收窄批R12 行；账74 部分清偿（保水率面），余面
+// （凝结时间/拉伸粘结/收缩率/泌水/抗冻/保塑/稠度偏差/表观密度）仍挂账。
 // 净导入面 10 行：表6 抗压强度 ×7——IP-0055 grade=M5~M30（grade 字典 P8 七档
 // 原形，≥5.0/7.5/10.0/15.0/20.0/25.0/30.0 MPa）+ 表7 抗渗压力 ×3——IP-0569
 // grade=P6/P8/P10（≥0.6/0.8/1.0 MPa，P 级 grade 键照 GB/T 50082-2009 IP-0190
@@ -56,12 +60,12 @@ const OBJ = "OBJ-SP01-P8";
 const rows = techReqs.filter((r) => r.judgment_standard_code === STD);
 
 describe("GB/T 25181-2019 tech-req 批护栏", () => {
-  it("恰 10 行（净导入面钉死：表6×7 + 表7×3；表5/9/10/11/12 损形、± 区间面、分类表、检验项目清单不导）", () => {
-    expect(rows.length).toBe(10);
+  it("恰 22 行（批R12 净导入面 10：表6×7 + 表7×3；批R34批14 保水率×12 另批护栏钉——本文件形状断言只钉批R12 行）", () => {
+    expect(rows.length).toBe(22);
     expect(
       [...new Set(rows.map((r) => r.inspection_parameter_code))].sort(),
-      "参数面=两码（抗压强度/抗渗压力）",
-    ).toEqual(["IP-0055", "IP-0569"]);
+      "参数面=三码（抗压强度/抗渗压力/保水率）",
+    ).toEqual(["IP-0005", "IP-0055", "IP-0569"]);
   });
 
   it("grade 面钉死（M5~M30 七档 + P6/P8/P10 三档）+ min_value 面（5.0..30.0 / 0.6~1.0）", () => {
@@ -87,8 +91,10 @@ describe("GB/T 25181-2019 tech-req 批护栏", () => {
     }
   });
 
-  it("逐行形状钉（expression/unit/comparison/clause/source_page=10/automatic/verified；grade 哨兵面）", () => {
-    for (const r of rows) {
+  it("逐行形状钉（批R12 行收窄：expression/unit/comparison/clause/source_page=10/automatic/verified；grade 哨兵面）", () => {
+    const legacy = rows.filter((r) => r.inspection_parameter_code !== "IP-0005");
+    expect(legacy.length).toBe(10);
+    for (const r of legacy) {
       expect(r.inspection_object_code).toBe(OBJ);
       expect(r.value_type).toBe("numeric");
       expect(r.comparison).toBe("≥");
@@ -153,8 +159,9 @@ describe("GB/T 25181-2019 tech-req 批护栏", () => {
     expect(allKeys.size).toBe(techReqs.length);
   });
 
-  it("source_hash 恰两组（表6/表7 各同源 pg10 语料块 pipe 层直锚）", () => {
-    const hashes = new Set(rows.map((x) => x.source_hash));
+  it("source_hash 恰两组（批R12 行收窄：表6/表7 各同源 pg10 语料块 pipe 层直锚）", () => {
+    const legacy = rows.filter((r) => r.inspection_parameter_code !== "IP-0005");
+    const hashes = new Set(legacy.map((x) => x.source_hash));
     expect(hashes.size).toBe(2);
   });
 });

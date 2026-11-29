@@ -1507,7 +1507,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 746 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11)", () => {
+  it("row counts per standard pinned; tech-req total 758 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11 + 批R34批14 25181保水率×12)", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
@@ -1522,6 +1522,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB 1499.1-2024")).toBe(19); // 8 + 11（钢筋组导面批）
     expect(countFor("GB/T 14684-2022")).toBe(11);
     expect(countFor("GB/T 14685-2022")).toBe(8); // 1 + 批AG IP-0177 表观密度 ≥2600（§6.7）+ 批R34批12 IP-0179 空隙率×3 + IP-0059 吸水率×3（表8/表9 可判面）
+    expect(countFor("GB/T 25181-2019")).toBe(22); // 批R12 10（表6 强度×7+表7 抗渗×3）+ 批R34批14 IP-0005 保水率×12（表5 湿拌×5+表10 干混×7 可判面）
     expect(countFor("JGJ 52")).toBe(1);
     expect(countFor("GB/T 50081-2019")).toBe(1);
     expect(countFor("GB/T 50082-2009")).toBe(1);
