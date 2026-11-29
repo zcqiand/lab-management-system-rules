@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- test(seeds): **RN-109-3 最大干密度绑卡批——coverage BATCH_R24_PARAMS 80→79 改钉（2026-11-30，shared 种子手术同批）**：shared 绑定 IP-0226→soil-compaction-degree-ring @ RN-109-3 + 同批摘 IP-0226 default 通用行（详见 shared CHANGELOG RN-109-3 最大干密度绑卡批段）——护栏用例「批R24 的 80 参数各恰一条全局 default link」红（IP-0226 全局 default 行数 0≠1），按批R34人裁1 删 IP-0564 先例将 IP-0226 移出清单（80→79，头注释记两笔摘除史：IP-0564 拆双码 / IP-0226 引用面全被作用域卡覆盖后 default 摘除）。PAIR_TOTAL 251 不动（report_name_parameters 零动）；seeds 全组 962/962 绿。
+
 - test(seeds): **RN-109 干密度摘除批——report-name-interface-coverage PAIR_TOTAL 改钉（2026-11-30 用户裁定，shared 种子手术同批）**：shared `inspection_report_name_parameters` 摘 RN-109-1/2/3 × IP-0189 三行 + orphan 卡绑定 `IP-0189→soil-compaction @ RN-109-1` 摘除（详见 shared CHANGELOG RN-109 干密度摘除批段）——引用对全集 254→**251**，PAIR_TOTAL 随批改钉（TDD：改钉前红灯取证 expected 251 to be 254）。护栏其余断言零动：IP-0189 仍被 RN-104-4/5 砂浆面引用、default 通用行解析不变；seeds 全组 962/962 绿。
 
 - test(seeds): **缺专属卡补绑批——flat-card-table-form 护栏改钉（2026-11-30，shared 种子手术同批，完成度列口径 v3 落地面）**：shared `inspection_param_interface_links.json` 五参数挂现行 v2 表格卡并同批摘 default（IP-0568 挂真卡摘 default 先例——resolveInterfaceByParam pool[0] 先落库先赢，残留 default=新卡被遮蔽）：IP-0548→cement-fineness / IP-0550/0551→cement-setting-time / IP-0552→cement-soundness / IP-0227→soil-compaction；**IP-0549 双 link 特例**（RN-101 水泥面挂 cement-fineness 作用域行 + 粉煤灰 RN-107-2 面保留 default 兜底，IP-0004 批R31 双 link 先例同形）。改钉：F2_REALLOCATED 增五参数 + IP-0549 专用分支（all===2：cement-fineness@RN-101 + default 保留；realloc 清单值仅作分支路由）。本批护栏真源=shared 种子手术（详见 shared CHANGELOG 缺专属卡补绑批段）；TDD 纪律注记：rules 仓写测试不自动入红（nextjs 有 hook），须显式 `phase.py --to red` → gate --only L4 取证 → `--to green`（--force 须人批未用，ADR-0044）。

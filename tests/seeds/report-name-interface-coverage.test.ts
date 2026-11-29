@@ -22,7 +22,10 @@ const readSeed = (name: string) =>
 // 不是只有缺口）。引用面扩容时随批改此数——改数即显式扩守护对象，禁止静默漂移。
 const PAIR_TOTAL = 251;
 
-// 批R24 缺口调研的 81 参数（批回归锚；硬编码显式钉，后续批次加 link 不动此列）
+// 批R24 缺口调研的参数清单（批回归锚；硬编码显式钉，后续批次加 link 不动此列；
+// 原始 81，删 IP-0564 拆双码后 80（2026-11-29 批R34人裁1），删 IP-0226 后 79
+//（2026-11-30 环刀法最大干密度绑卡批——引用面 RN-109-1/3 双双有作用域卡，
+// default 同批摘除无失卡面，IP-0568 先例））
 const BATCH_R24_PARAMS = [
   "IP-0003",
   "IP-0005",
@@ -76,7 +79,6 @@ const BATCH_R24_PARAMS = [
   "IP-0220",
   "IP-0222",
   "IP-0223",
-  "IP-0226",
   "IP-0293",
   "IP-0322",
   "IP-0327",
@@ -135,8 +137,8 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
     expect(missing, "报告引用参数无法解析到参数界面").toEqual([]);
   });
 
-  it("批R24 的 80 参数各恰一条全局 default link（无任何作用域）", () => {
-    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(80);
+  it("批R24 的 79 参数各恰一条全局 default link（无任何作用域）", () => {
+    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(79);
     for (const pc of BATCH_R24_PARAMS) {
       const generic = links.filter(
         (l) =>
