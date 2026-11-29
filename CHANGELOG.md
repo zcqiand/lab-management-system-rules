@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R34批7——防水族 JC/T 984-2011《聚合物水泥防水砂浆》
+  表1 全可判读面 30 行入库**——tech-req:extract 引擎第 7 次实战：人裁三答在案
+  （①聚合物水泥防水砂浆→OBJ-SP01-P10-防水密封材料及其他防水材料「其他」兜底，
+  零树变更（批3 防水剂先例同款）②表1 全可判读面一起（excluded=[]，本批零挂账
+  面）③前半 OCR 塌缩单列值（「45初凝」「24终凝」「1.0柔韧」「无开裂耐碱」×3）
+  两型同值采信）。码面 5 新码 IP-0731~0735 随批立码（r34b7-seed-prep.py 种子面
+  先行：std+1（JC/T 984-2011 sort 155）/os+1（JUDGMENT 兜底）/params+5/junction
+  +13=5 立码+8 复用补绑 IP-0550/0551/0557/0558/0107/0570/0059/0452）+龄期两码
+  制先例复用（IP-0046「7d 粘结强度」在册+新立 IP-0734「28d 粘结强度」；抗渗压力
+  形态×龄期组合→三新码 IP-0731 涂层 7d/IP-0732 砂浆 7d/IP-0733 砂浆 28d；单龄期
+  记 remark 不码化——收缩率 28d）。**锚避撞指纹**：粘结 7d 锚「>7d0.8」——frag
+  「7d0.81.0」与抗渗砂浆行（0.8 1.0）构成子串关系，改用行首标记串避开（la 全语料
+  唯一断言兜住）；终凝行 unit="h" 行级覆盖（字典 IP-0551 unit=min，b6 IP-0035
+  unit=HB 先例同款）。TDD：techreq:guard 33 断言，stash 种子回 HEAD 红目击
+  **32 failed|1 passed** → pop 恢复 → 33/33 绿。验证链：extract 30/30 HIGH 零
+  旗标 → import 全收 linkAdd=0 linkSkip=49 → rules seeds 849/849 → nextjs 25/25
+  → seed:db --reset + seed:check clean → DB 探针 candidates↔DB 8-key 30 行逐值
+  全对账（junction 兜底 57+JUDGMENT+std sort 155+字典 705+IP-0731~0735 名称单位
+  核验）ALL GREEN → 三门 exit 0。随批改钉九处：judgment-link 锚清单 111→112+
+  os 201→202+total link 201→202 / rebar TR 1009→1039+负差 −697→−727+白名单滤出
+  JC/T 984-2011+zero-drift 滤出 / 字典钉两处 650→655+647→652 / counts 快照重产
+  （params 705/op 1035/TR 1140）/ nextjs 字节拷贝 / nextjs cement-176 字典
+  700→705。
+
 - feat(standard-gen): **批R34批6——防水族 GB/T 23457 双版入库（2025 73 行 +
   2017 54 行 = 127 行）**——tech-req:extract 引擎第 6 次实战：人裁四答在案
   （①预铺防水卷材→OBJ-SP01-P10-防水卷材零树变更 ②表2 全可判读面一起（表1

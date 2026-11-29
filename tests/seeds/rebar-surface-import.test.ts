@@ -55,7 +55,7 @@ const NEW_CODES: Array<[string, string, string | null]> = [
 ];
 
 describe("rebar surface import T1: new dictionary totals", () => {
-  it("dictionary total pinned at 650 (596 + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 2 MgO 三参数三卡批 + 1 批R25 IP-0680 云母含量)", () => {
+  it("dictionary total pinned at 655 (596 + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 2 MgO 三参数三卡批 + 1 批R25 IP-0680 云母含量 + 5 批R34批7 wp 立码)", () => {
     // 2026-11-19 批54：IP-0638 标准稠度用水量（GB/T 1346-2024 水泥域）→ 636→637
     // 2026-11-21 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（18242-2025，人批立码）→ 638→646
@@ -2269,10 +2269,10 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 1009; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8 + 批R30 51003×10 + 批R32 107×11批R34 12952×9批R34批2 18173.1×68批R34批3 18445×23批R34批4 19250×58批R34批5 23445×43批R34批6 23457×2=73+54（负差=快照后净增 697）", () => {
+  it("total pinned 1039; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R28 51003×61 + 批R29 8076×8 + 批R30 51003×10 + 批R32 107×11批R34 12952×9批R34批2 18173.1×68批R34批3 18445×23批R34批4 19250×58批R34批5 23445×43批R34批6 23457×2=73+54批R34批7 984×30（负差=快照后净增 727）", () => {
     expect(snapshot.length).toBe(413);
     expect(techReqs.length).toBe(seedCounts.technical_requirements.total);
-    expect(snapshot.length - techReqs.length).toBe(-697); // 批R34批6 23457 2025×73+2017×54=127 → −570→−697
+    expect(snapshot.length - techReqs.length).toBe(-727); // 批R34批7 JC/T 984×30 → −697→−727
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
@@ -2329,6 +2329,7 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
       "GB/T 23445-2009", // 批R34批5: 43 行新标单独钉死见 批R34-批5-23445-techreq.test.ts
       "GB/T 23457-2025", // 批R34批6: 73 行新标单独钉死见 批R34-批6-23457-2025-techreq.test.ts
       "GB/T 23457-2017", // 批R34批6: 54 行新标单独钉死见 批R34-批6-23457-2017-techreq.test.ts
+      "JC/T 984-2011", // 批R34批7: 30 行新标单独钉死见 批R34-批7-984-techreq.test.ts
     ]);
     const stds = new Set([
       ...snapshot.map((r) => r.judgment_standard_code as string),
@@ -3159,7 +3160,9 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
         r.judgment_standard_code !== "GB/T 23445-2009" &&
         // 批R34批6：GB/T 23457-2025×73 + 2017×54 双版滤出（单独钉死见 批R34-批6-23457-{2025,2017}-techreq.test.ts）
         r.judgment_standard_code !== "GB/T 23457-2025" &&
-        r.judgment_standard_code !== "GB/T 23457-2017",
+        r.judgment_standard_code !== "GB/T 23457-2017" &&
+        // 批R34批7：JC/T 984-2011 30 行滤出（单独钉死见 批R34-批7-984-techreq.test.ts）
+        r.judgment_standard_code !== "JC/T 984-2011",
     );
     expect(snapUntouched.length).toBe(382);
     expect(nowUntouched.length).toBe(382); // 三部批 35 行同批AG 单行及各批新标行（含批R12/R13）+ 2026-11-23 氯离子回填两行 + MgO 批 20 行 + 批R34 全系新标行一并滤出

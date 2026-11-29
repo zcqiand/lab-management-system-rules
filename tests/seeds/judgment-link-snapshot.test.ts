@@ -66,6 +66,7 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P10-防水涂料", "GB/T 23445-2009"], // 批R34 防水族批5（表1 涂料面 43 行，人裁① 零树变更）
   ["OBJ-SP01-P10-防水卷材", "GB/T 23457-2017"], // 批R34 防水族批6（表2 面双版入库，人裁①③ 零树变更）
   ["OBJ-SP01-P10-防水卷材", "GB/T 23457-2025"], // 批R34 防水族批6（表2 面双版入库，人裁①③ 零树变更）
+  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "JC/T 984-2011"], // 批R34 防水族批7（表1 全可判读面 30 行，人裁①「其他」兜底零树变更）
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB 18173.4-2010"],
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 18173.2-2014"],
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 18173.3-2014"],
@@ -199,7 +200,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批4 +1（涂料 × 19250，人裁① 零树变更）→ 107→108
     // 批R34 批5 +1（涂料 × 23445，人裁① 零树变更）→ 108→109
     // 批R34 批6 +2（卷材 × 23457 双版，人裁①③ 零树变更）→ 109→111
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(111);
+    // 批R34 批7 +1（兜底「其他」× JC/T 984-2011，人裁① 零树变更）→ 111→112
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(112);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -229,7 +231,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("total link rows pinned 201 (批R19 废止退役 200−8 + 批R27 挂链 +1)", () => {
+  it("total link rows pinned 202 (批R19 废止退役 200−8 + 批R27 挂链 +1)", () => {
     // 沿革：194 → 批R3 补链 1 → 195 → 批M 补链 4 → 199 → 批CE8 补链 1 → 200
     // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192
     // → 批R27（2026-11-27 人批）GB 55030-2022 @ P5 JUDGMENT 挂链 +1 → 193。
@@ -238,7 +240,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批4 +1（GB/T 19250-2013 JUDGMENT：涂料，人裁① 零树变更）→ 198
     // 批R34 批5 +1（GB/T 23445-2009 JUDGMENT：涂料，人裁① 零树变更）→ 199
     // 批R34 批6 +2（GB/T 23457-2017/2025 JUDGMENT：卷材，人裁①③ 零树变更）→ 201
-    expect(objectStandards.length, "total object-standards rows").toBe(201);
+    // 批R34 批7 +1（JC/T 984-2011 JUDGMENT：兜底「其他」，人裁① 零树变更）→ 202
+    expect(objectStandards.length, "total object-standards rows").toBe(202);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
