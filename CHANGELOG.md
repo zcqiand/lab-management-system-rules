@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R34批8——防水族 GB 18242-2008《弹性体改性沥青防水卷材》
+  表2 材料性能全可判读面 33 行入库**——tech-req:extract 引擎第 8 次实战：人裁三答在案
+  （①防水卷材 OBJ-SP01-P10 零树变更 ②表2 全可判读面一起、表1 规格面+表3 试件面不导
+  ③互证判读=管道区×quote 区双渲染+I/II 语义链+单调性互证）。**双码形并存人裁 A**
+  （2026-11-29）：本批带空格 GB 18242-2008 与 R14 遗留壳 GB18242-2008（superseded，
+  9 条 std-bind 历史面不动保 FK）并存，判定面由带空格码承载，legacy os 行 remark 互注
+  （r34b8-dualcode-remark.py）。码面 9 新码 IP-0736~0744（最大峰拉力/次高峰拉力/第二峰
+  时延伸率/浸水后质量增加/延伸率保持率/热老化后低温柔性/人工气候老化拉力保持率/人工
+  气候老化低温柔性/人工气候老化外观——处理轴化名族形 8-key 结构约束；复用 IP-0723 拉伸
+  现象/IP-0721 撕裂力语义精确同免新码）+std+1（sort 156）+os+1（JUDGMENT）+junction
+  卷材 58→67。**8-key 双面冲突裁定**：数值行+eq 现象行同码同 grade 撞 PK 互吞（首轮
+  dry 4 skip 实锤）→ 现象 remark 并入温度行（工程约束非偏好，IP-0741/0743 处理轴化名
+  族形同判），37→33 行全收。锚避撞：低温行「无裂缝」全语料 3 处同文 → 连续行段拼接过
+  锚（批3 先例）。TDD：techreq:guard 36 断言，stash 种子红目击 **35 failed|1 passed** →
+  pop → 36/36 绿。验证链：extract 33/33 HIGH 零旗标 → import WRITE 33 全收 linkAdd=0 →
+  rules seeds 885/885 → nextjs 25/25 → seed:db --reset + seed:check clean → DB 探针九项
+  （TR 33/std 156/junction 67/九码/双码 A/可溶物 2100·2900·3500/低温 −20·−25/最大峰
+  500·800·900/外观 string 面）ALL GREEN → 三门 exit 0。随批改钉十处：judgment-link
+  锚清单 112→113+os 202→203+total link 202→203 / wp-r14 junction 58→67 / rebar TR
+  1039→1072+负差 −727→−760+白名单滤出 GB 18242-2008+zero-drift 滤出 / 字典钉两处
+  652→661+655→664 / counts 快照重产（params 714/op 1044/TR 1173）/ nextjs 字节拷贝 /
+  nextjs cement-176 字典 705→714。挂账等原版 PDF（禁本机扫盘）：18173.2 整标+本批四面
+  （最大峰时延伸率「40」列归属不明/最大峰拉力 II=800 未见实印复核点/渗油性值面缺失/
+  胎基不燃双渲染矛盾）。
+
 - feat(standard-gen): **批R34批7——防水族 JC/T 984-2011《聚合物水泥防水砂浆》
   表1 全可判读面 30 行入库**——tech-req:extract 引擎第 7 次实战：人裁三答在案
   （①聚合物水泥防水砂浆→OBJ-SP01-P10-防水密封材料及其他防水材料「其他」兜底，

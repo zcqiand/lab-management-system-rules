@@ -56,13 +56,14 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 652 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15)", () => {
+  it("dictionary total pinned at 661 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 9 批R34批8 wp 立码)", () => {
     // 2026-11-20 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（GB/T 18242-2025，人批立码）→ 638→646
     // 2026-11-21 批F2：+29（646→675）；批F3 同日翻案撤码 → 675→646（中间量改卡字段键，非检测参数）
     // 2026-11-25 批R15：IP-0677 反复弯曲次数 次（GB 13788-2024 表2，人批立码；初立 IP-0648 撞批F3 退役段改号）→ 646→647
     // 2026-11-25 MgO 三参数三卡批：IP-0678/0679 三法立码 + IP-0006 改名带方法名（人批）→ 647→649
     // 2026-11-29 批R34批7：IP-0731~0735 wp 域 5 参（JC/T 984-2011 表1：抗渗三形态+28d 粘结+耐碱性，随批立码）→ 647→652
+    // 2026-11-29 批R34批8：IP-0736~0744 wp 域 9 参（GB 18242-2008 表2，随批立码）→ 652→661
     expect(params.length).toBe(snapshot.parameters.total);
   });
 
@@ -1500,7 +1501,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 692 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9)", () => {
+  it("row counts per standard pinned; tech-req total 725 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33)", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;

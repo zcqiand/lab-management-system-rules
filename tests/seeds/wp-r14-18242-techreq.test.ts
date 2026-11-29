@@ -318,7 +318,8 @@ describe("批R14 tech-req 批护栏（GB/T 18242-2025 全面导 + GB18242-2008 �
     }
     // 批R34 批2 18173.1 立码 9（IP-0690~0698）+ 在册补绑 4（IP-0034/0041/0042/0043）→ 31→44
     // 批R34 批6 23457 双版立码 12（IP-0719~0730）+ 复用补绑 2（IP-0035/0027）→ 44→58
-    expect(objParams.filter((x) => x.inspection_object_code === OBJ).length).toBe(58);
+    // 批R34 批8 18242-2008 立码 9（IP-0736~0744，复用 11 码在册免动）→ 58→67
+    expect(objParams.filter((x) => x.inspection_object_code === OBJ).length).toBe(67);
     const bound = (code: string) =>
       stdParams.some(
         (x) => x.inspection_standard_code === S25 && x.inspection_parameter_code === code,

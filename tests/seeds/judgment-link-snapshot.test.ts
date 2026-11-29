@@ -53,6 +53,7 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P1", "TB∕T 3275-2018"],
   ["OBJ-SP01-P10-防水卷材", "GB 12952-2011"], // 批R34 防水族批1（表2 pg5 九行导面）
   ["OBJ-SP01-P10-防水卷材", "GB 18173.1-2012"], // 批R34 防水族批2（表5/表6 六八行导面，片材绑卷材人裁）
+  ["OBJ-SP01-P10-防水卷材", "GB 18242-2008"], // 批R34 批8（表2 三三行导面；双码形并存人裁——legacy 无空格 GB18242-2008 壳不动）
   ["OBJ-SP01-P10-防水卷材", "GB 18967-2009"],
   ["OBJ-SP01-P10-防水卷材", "GB 50208-2011"],
   ["OBJ-SP01-P10-防水卷材", "GB 55030-2022"],
@@ -201,7 +202,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批5 +1（涂料 × 23445，人裁① 零树变更）→ 108→109
     // 批R34 批6 +2（卷材 × 23457 双版，人裁①③ 零树变更）→ 109→111
     // 批R34 批7 +1（兜底「其他」× JC/T 984-2011，人裁① 零树变更）→ 111→112
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(112);
+    // 批R34 批8 +1（卷材 × GB 18242-2008，人裁① 零树变更；legacy GB18242-2008 链 R14 保留在册不动）→ 112→113
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(113);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -231,7 +233,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("total link rows pinned 202 (批R19 废止退役 200−8 + 批R27 挂链 +1)", () => {
+  it("total link rows pinned 203 (批R19 废止退役 200−8 + 批R27 挂链 +1 + 批R34批8 +1)", () => {
     // 沿革：194 → 批R3 补链 1 → 195 → 批M 补链 4 → 199 → 批CE8 补链 1 → 200
     // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192
     // → 批R27（2026-11-27 人批）GB 55030-2022 @ P5 JUDGMENT 挂链 +1 → 193。
@@ -241,7 +243,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批5 +1（GB/T 23445-2009 JUDGMENT：涂料，人裁① 零树变更）→ 199
     // 批R34 批6 +2（GB/T 23457-2017/2025 JUDGMENT：卷材，人裁①③ 零树变更）→ 201
     // 批R34 批7 +1（JC/T 984-2011 JUDGMENT：兜底「其他」，人裁① 零树变更）→ 202
-    expect(objectStandards.length, "total object-standards rows").toBe(202);
+    // 批R34 批8 +1（GB 18242-2008 JUDGMENT：卷材，人裁① 零树变更）→ 203
+    expect(objectStandards.length, "total object-standards rows").toBe(203);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
