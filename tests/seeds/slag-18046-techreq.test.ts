@@ -29,8 +29,8 @@ const OBJ = "OBJ-SP01-P7";
 const rows = techReqs.filter((r) => r.judgment_standard_code === STD);
 
 describe("GB/T 18046-2017 tech-req 批护栏", () => {
-  it("恰 5 行（净导入面钉死：表1 全级别单值行×5；OCR 阻塞/无码面不导）", () => {
-    expect(rows.length).toBe(5);
+  it("恰 16 行（净导入面钉死：表1 全级别单值行×5；批R34批13 +11——密度/比表面积×3/活性指数 7d·28d×6/玻璃体含量；氯离子/初凝时间比/不溶物 OCR 阻塞面不导）", () => {
+    expect(rows.length).toBe(16);
   });
 
   it("IP-0222 流动度比 ≥95 %（numeric，表1 pg4，全级别单行哨兵空）", () => {
