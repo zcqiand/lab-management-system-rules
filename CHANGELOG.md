@@ -2,6 +2,35 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R34批6——防水族 GB/T 23457 双版入库（2025 73 行 +
+  2017 54 行 = 127 行）**——tech-req:extract 引擎第 6 次实战：人裁四答在案
+  （①预铺防水卷材→OBJ-SP01-P10-防水卷材零树变更 ②表2 全可判读面一起（表1
+  厚度面挂账；表3/4/5 不导）③两版都导各立 TR 面 ④塌缩行互证判读+不可判挂账）。
+  **弹豫自洽互证判读法确立**：老化行相对非老化行 2℃/3℃ 弛豫自洽终裁列归属
+  （2025 低柔 PE=-35 由「若 -20 则老化 -33 为不可能方向」反证定案；2017 弯折/
+  低柔/老化弯折/老化低柔合并格 grade="PE/TPO" 2 行组）。**行数裁定翻案**：
+  2017 浸水后剥离值行实印三值 [1.0,1.0,0.5]（「15」=序号与值前印刷混行），
+  旧定案 53 行系算术 sloppy → 54 行终裁（TPO 0.5 行内聚破坏措辞入 remark）。
+  值前印刷序直取先例批量复用（「800拉力 600 350」=[col1,param,col2,col3]）。
+  码面 12 新码 IP-0719~0730 随批立码（r34b6-seed-prep.py 种子面先行：std+2
+  /os+2/params+12/junction+14 含 IP-0035/IP-0027 复用补绑）；manifest 摘
+  newCodes（b5 形状）。**锚指纹两条**：2025「拉伸时现象」prose 行×2+表行
+  nth=2；2017「浸水后剥离」nth=0=pg1 项目清单行（非表2值行）须 nth=1。首轮
+  import 拦 SANITY_INVALID 1（IP-0035 硬度 numeric 无 unit）→ 行级补 unit=HB
+  → 全收。TDD：双 guard 133 断言，**stash 种子回 HEAD 红目击 131 failed|
+  2 passed** → pop 恢复 → 133/133 绿。验证链：extract 73/73+54/54 HIGH 零
+  旗标 → import 全收 linkAdd=0 linkSkip=47/48 → rules seeds 816/816 →
+  nextjs 872（1 红改钉后绿）→ seed:db --reset + seed:check clean → DB 探针
+  双标 candidates↔DB 8-key 逐值全对账+junction 58+JUDGMENT 双标+std sort
+  153/154+字典 700 ALL GREEN → 三门 exit 0（nextjs 首跑 L4 红=字典钉 688
+  漏改真红非负载假红，隔离复跑定性）。挂账（等原版 PDF）：2025 抗穿刺四值/
+  渗油/尺寸冲突/吸水率/拉力 PE·TPO 列+表1 厚度面；2017 钉杆撕裂/渗油/尺寸/
+  保持率×2。随批改钉九钉：judgment-link 锚清单 109→111+os 199→201 / rebar
+  TR 1009+负差 −697+白名单滤出 23457×2+zero-drift 滤出 / counts 快照重产
+  （TR 1110）/ nextjs 字节拷贝 / cement-176 字典 688→700 / wp-r14 junction
+  44→58 / prettier 门红即修×2。防水涂料卡模板供货（Step 4 param_interfaces
+  零防水条目，RN-110-4 用户问在案）挂账另批候选。
+
 - feat(standard-gen): **批R34批5——防水族 GB/T 23445-2009（聚合物水泥防水涂料）
   导面 43 行**——tech-req:extract 引擎第 5 次实战：人裁四答在案（2026-11-28
   全推荐项：①聚合物水泥防水涂料→OBJ-SP01-P10-防水涂料零树变更 ②表1 全可
