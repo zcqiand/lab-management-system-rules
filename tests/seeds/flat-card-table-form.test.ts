@@ -94,6 +94,10 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
     // formula 卡（cement-chem-*），default 旧 link 随批摘除（IP-0568 挂真卡
     // 摘 default 先例）——resolveInterfaceByParam pool[0] 先落库先赢，残留
     // default=新卡被遮蔽（用户上屏验收发现）。其余 15 参数维持 default。
+    // 2026-11-30 缺专属卡补绑批（完成度列口径 v3 落地面）：五参数挂现行 v2
+    // 表格卡并同批摘 default（引用面仅 RN-101/RN-109-1，摘除无失卡面）；
+    // IP-0549 走 IP-0004 双 link 形状（RN-101 水泥面挂 cement-fineness，
+    // RN-107-2 粉煤灰面保留 default 兜底）。
     const F2_REALLOCATED: Record<string, string> = {
       "IP-0004": "cement-chem-chloride",
       "IP-0007": "cement-chem-alkali",
@@ -103,6 +107,14 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
       // MgO 三参数三卡批（2026-11-25 人批）：IP-0006 default link 重指
       // EDTA 差减法 formula 卡（同批 F2 五参数先例）。
       "IP-0006": "cement-chem-mgo-edta",
+      // 2026-11-30 补绑批：水泥/土工五参数挂现行真卡（摘 default）；
+      // IP-0549 双 link 特例（值仅作分支路由，断言见 IP-0549 专用分支）。
+      "IP-0548": "cement-fineness",
+      "IP-0549": "cement-fineness",
+      "IP-0550": "cement-setting-time",
+      "IP-0551": "cement-setting-time",
+      "IP-0552": "cement-soundness",
+      "IP-0227": "soil-compaction",
     };
     const links = readSeed("inspection_param_interface_links.json") as Array<
       Record<string, unknown>
@@ -129,6 +141,22 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
                 l.report_name_code === "RN-103-1",
             ),
             `${paramCode} 挂 sea-sand-chloride @ RN-103-1`,
+          ).toBe(true);
+        } else if (paramCode === "IP-0549") {
+          // 2026-11-30 补绑批：IP-0549 双 link——RN-101 水泥面挂
+          // cement-fineness 作用域行 + 粉煤灰 RN-107-2 面保留 default 兜底。
+          expect(all.length, `${paramCode} link 行数（双卡并存）`).toBe(2);
+          expect(
+            all.some(
+              (l) =>
+                l.param_interface_code === "cement-fineness" &&
+                l.report_name_code === "RN-101",
+            ),
+            `${paramCode} 挂 cement-fineness @ RN-101`,
+          ).toBe(true);
+          expect(
+            all.some((l) => l.param_interface_code === "default"),
+            `${paramCode} 保留 default（粉煤灰面兜底）`,
           ).toBe(true);
         } else {
           expect(all.length, `${paramCode} link 行数`).toBe(1);
