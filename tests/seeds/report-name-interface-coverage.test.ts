@@ -137,6 +137,29 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
     expect(missing, "报告引用参数无法解析到参数界面").toEqual([]);
   });
 
+  it("RN-109 含水率 IP-0156 挂土工域作用域卡（2026-11-30 含水率绑卡批；default 兜底仅供其余引用面）", () => {
+    // 用户令「都没有含水率，请修复」：IP-0156 此前仅 default 兜底（v3 口径④
+    // 判齐但无真卡面），按 IP-0189 补绑批同款绑到土工域现役卡——击实卡含水率
+    // w 列 / 灌砂·环刀卡 waterContents 列。
+    const CASES: Array<[string, string]> = [
+      ["RN-109-1", "soil-compaction"],
+      ["RN-109-2", "soil-compaction-degree-sand"],
+      ["RN-109-3", "soil-compaction-degree-ring"],
+    ];
+    for (const [rn, card] of CASES) {
+      const scoped = links.filter(
+        (l) => l.inspection_parameter_code === "IP-0156" && l.report_name_code === rn,
+      );
+      expect(scoped.length, `${rn} IP-0156 作用域行数`).toBe(1);
+      expect(scoped[0]!.param_interface_code, `${rn} IP-0156 挂卡`).toBe(card);
+    }
+    // default 兜底保留：RN-103-1..4/RN-106-1/RN-107-1 六份引用面仍消费
+    const generic = links.filter(
+      (l) => l.inspection_parameter_code === "IP-0156" && !l.report_name_code,
+    );
+    expect(generic.length, "IP-0156 全局 default 行数（其余引用面兜底）").toBe(1);
+  });
+
   it("批R24 的 79 参数各恰一条全局 default link（无任何作用域）", () => {
     expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(79);
     for (const pc of BATCH_R24_PARAMS) {

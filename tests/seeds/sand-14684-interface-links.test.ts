@@ -56,7 +56,7 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
     expect(missing, "无挂接参数（须补 link）").toEqual([]);
   });
 
-  it("12 单值参数挂卡面：4 参数仍全局 default 恰一条；8 参数批R31b 翻面=sand-*@RN-103-1 专属 + default 兜底恰两条（resolver scoped-priority 三层，专属恒优先）", () => {
+  it("12 单值参数挂卡面：3 参数仍全局 default 恰一条 + IP-0156 default 兜底/RN-109 作用域三行（含水率绑卡批）；8 参数批R31b 翻面=sand-*@RN-103-1 专属 + default 兜底恰两条（resolver scoped-priority 三层，专属恒优先）", () => {
     // 批R31b（2026-11-27 人批两答）裁④翻案：这 8 参数升级 sand-* F3 formula 卡
     // （RN-103-1 作用域），default 兜底保留（其他报告面 RN-103-2/3/4/5/108-1
     // 的兜底缺口回归防护）；IP-0182 硫酸盐硫化物/IP-0680 云母 原零 link 同批闭合
@@ -86,6 +86,24 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
               !l.inspection_standard_code,
           ),
           `${p} default 兜底保留`,
+        ).toBe(true);
+      } else if (p === "IP-0156") {
+        // 2026-11-30 RN-109 含水率绑卡批：+RN-109-1/2/3 土工域作用域行
+        //（soil-compaction/degree-sand/degree-ring）——砂面不变：无 RN-103-1
+        // 作用域行，全局 default 兜底保留供 RN-103-*/106-1/107-1 消费。
+        expect(all.length, `${p} link 行数`).toBe(4);
+        expect(
+          all.filter((l) => l.param_interface_code === "default" && !l.report_name_code)
+            .length,
+          `${p} 全局 default 恰一条`,
+        ).toBe(1);
+        expect(
+          all.every(
+            (l) =>
+              l.report_name_code === null ||
+              String(l.report_name_code).startsWith("RN-109"),
+          ),
+          `${p} 作用域仅 RN-109 面`,
         ).toBe(true);
       } else {
         expect(all.length, `${p} link 行数`).toBe(1);

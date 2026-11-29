@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- test(seeds): **RN-109 含水率绑卡批——coverage 新钉 + sand-14684 IP-0156 形状改钉（2026-11-30，shared 种子手术同批）**：shared +3 行 IP-0156→土工域作用域卡（详见 shared CHANGELOG RN-109 含水率绑卡批段）。改钉两件：①coverage 新增 it()——IP-0156 三份报告挂卡断言（soil-compaction@RN-109-1 / degree-sand@RN-109-2 / degree-ring@RN-109-3）+ 全局 default 恰一条保留断言（**TDD stash 红灯目击：种子 stash 下 1 failed → pop 转绿**）；②sand-14684「12 单值参数」IP-0156 专用分支——link 行数 1→4（default 1 + RN-109 作用域 3），断言无 RN-103-1 作用域（砂面不变）+ 全局 default 恰一条。seeds 全组 963/963 绿。
+
 - test(seeds): **RN-109-3 最大干密度绑卡批——coverage BATCH_R24_PARAMS 80→79 改钉（2026-11-30，shared 种子手术同批）**：shared 绑定 IP-0226→soil-compaction-degree-ring @ RN-109-3 + 同批摘 IP-0226 default 通用行（详见 shared CHANGELOG RN-109-3 最大干密度绑卡批段）——护栏用例「批R24 的 80 参数各恰一条全局 default link」红（IP-0226 全局 default 行数 0≠1），按批R34人裁1 删 IP-0564 先例将 IP-0226 移出清单（80→79，头注释记两笔摘除史：IP-0564 拆双码 / IP-0226 引用面全被作用域卡覆盖后 default 摘除）。PAIR_TOTAL 251 不动（report_name_parameters 零动）；seeds 全组 962/962 绿。
 
 - test(seeds): **RN-109 干密度摘除批——report-name-interface-coverage PAIR_TOTAL 改钉（2026-11-30 用户裁定，shared 种子手术同批）**：shared `inspection_report_name_parameters` 摘 RN-109-1/2/3 × IP-0189 三行 + orphan 卡绑定 `IP-0189→soil-compaction @ RN-109-1` 摘除（详见 shared CHANGELOG RN-109 干密度摘除批段）——引用对全集 254→**251**，PAIR_TOTAL 随批改钉（TDD：改钉前红灯取证 expected 251 to be 254）。护栏其余断言零动：IP-0189 仍被 RN-104-4/5 砂浆面引用、default 通用行解析不变；seeds 全组 962/962 绿。
