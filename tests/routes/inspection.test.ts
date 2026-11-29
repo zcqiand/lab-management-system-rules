@@ -249,15 +249,11 @@ describe("GET /api/inspection/parameters 列表（回显不切片 + sourceType �
         {
           code: customCode,
           name: "参数甲",
-          rawName: "raw 甲",
-          canonicalName: "can 甲",
           sourceType: "custom",
         },
         {
           code: officialCode,
           name: "参数乙",
-          rawName: "raw 乙",
-          canonicalName: "can 乙",
         },
       ]);
       try {
@@ -275,7 +271,6 @@ describe("GET /api/inspection/parameters 列表（回显不切片 + sourceType �
         expect(codes).not.toContain(officialCode);
         const item = body.items.find((r: { code: string }) => r.code === customCode);
         expect(item.id).toBe(customCode);
-        expect(item.aliases).toEqual([]);
         expect(typeof item.createdAt).toBe("string");
       } finally {
         await cleanupAll();
@@ -295,8 +290,6 @@ describe("POST /api/inspection/parameters", () => {
         payload: {
           code,
           name: "新建参数",
-          rawName: "raw 新",
-          canonicalName: "can 新",
         },
       });
       expect(res.statusCode).toBe(201);
@@ -310,8 +303,6 @@ describe("POST /api/inspection/parameters", () => {
         payload: {
           code,
           name: "重复参数",
-          rawName: "raw 重",
-          canonicalName: "can 重",
         },
       });
       expect(dup.statusCode).toBe(400);
@@ -326,9 +317,7 @@ describe("POST /api/inspection/parameters", () => {
 describe("PUT /api/inspection/parameters/{code}", () => {
   fnTest(["M06.F03.I03"], "改 name→200；missing→404「Parameter not found」", async () => {
     const code = `${TAG}prm-put`;
-    await db
-      .insert(inspectionParameters)
-      .values({ code, name: "改前", rawName: "raw 前", canonicalName: "can 前" });
+    await db.insert(inspectionParameters).values({ code, name: "改前" });
     try {
       const res = await app.inject({
         method: "PUT",
@@ -360,9 +349,7 @@ describe("PUT /api/inspection/parameters/{code}", () => {
 describe("DELETE /api/inspection/parameters/{code}", () => {
   fnTest(["M06.F03.I04"], "删→204；重删→404", async () => {
     const code = `${TAG}prm-del`;
-    await db
-      .insert(inspectionParameters)
-      .values({ code, name: "待删", rawName: "raw 删", canonicalName: "can 删" });
+    await db.insert(inspectionParameters).values({ code, name: "待删" });
     const res = await app.inject({
       method: "DELETE",
       url: `${P_PRM}/${encodeURIComponent(code)}`,
@@ -387,9 +374,7 @@ describe("GET /api/inspection/links/standard-parameter 列表", () => {
     const std = `${TAG}std-lnk`;
     const prm = `${TAG}prm-lnk`;
     await db.insert(inspectionStandards).values({ code: std, name: "链标" });
-    await db
-      .insert(inspectionParameters)
-      .values({ code: prm, name: "链参", rawName: "raw 链", canonicalName: "can 链" });
+    await db.insert(inspectionParameters).values({ code: prm, name: "链参" });
     await db.insert(inspectionStandardParameters).values({
       inspectionStandardCode: std,
       inspectionParameterCode: prm,
@@ -441,9 +426,7 @@ describe("POST /api/inspection/links/standard-parameter", () => {
     const std = `${TAG}std-link`;
     const prm = `${TAG}prm-link`;
     await db.insert(inspectionStandards).values({ code: std, name: "挂标" });
-    await db
-      .insert(inspectionParameters)
-      .values({ code: prm, name: "挂参", rawName: "raw 挂", canonicalName: "can 挂" });
+    await db.insert(inspectionParameters).values({ code: prm, name: "挂参" });
     try {
       const payload = { inspectionStandardCode: std, inspectionParameterCode: prm };
       const res = await app.inject({
@@ -499,9 +482,7 @@ describe("DELETE /api/inspection/links/standard-parameter", () => {
       const std = `${TAG}std-unlink`;
       const prm = `${TAG}prm-unlink`;
       await db.insert(inspectionStandards).values({ code: std, name: "摘标" });
-      await db
-        .insert(inspectionParameters)
-        .values({ code: prm, name: "摘参", rawName: "raw 摘", canonicalName: "can 摘" });
+      await db.insert(inspectionParameters).values({ code: prm, name: "摘参" });
       const payload = { inspectionStandardCode: std, inspectionParameterCode: prm };
       await app.inject({ method: "POST", url: P_LNK, headers: authz, payload });
       try {

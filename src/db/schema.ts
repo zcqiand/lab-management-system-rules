@@ -476,10 +476,6 @@ export const inspectionParameters = pgTable(
   {
     code: text("code").primaryKey(),
     name: text("name").notNull(),
-    rawName: text("raw_name").notNull(),
-    canonicalName: text("canonical_name").notNull(),
-    methodText: text("method_text"),
-    aliases: jsonb("aliases").default([]).notNull(),
     unit: text("unit"),
     sourceType: text("source_type").default("official").notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
@@ -760,8 +756,8 @@ export const inspectionCalculationMethods = pgTable(
     // V018（2026-11-14 批H）：PK 补 standard 维度——同参跨标准行（IP-0003|17671
     // 被 GB 175 行吞实锤）不再互吞。NOT NULL 由 PK 成员身份要求。
     testingStandardCode: text("testing_standard_code").notNull(),
-    // report_name_code 列已退役（2026-11-24 evaluate 查找式批 V019 迁移删除；
-    // drizzle select 全列声明残留 → live 42703，本声明面同步删除）
+    // V019（2026-11-24 evaluate 查找式批，spec 裁定 5）：report_name_code 列退役
+    // ——死机制（84 行仅 2 行纯归属注记、零行为消费方），drizzle 0012 drop。
     algorithmType: text("algorithm_type").default("manual").notNull(),
     formula: text("formula"),
     conditions: text("conditions"),

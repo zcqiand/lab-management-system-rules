@@ -89,17 +89,13 @@ describe("rebar surface import T1: new dictionary totals", () => {
     expect(new Set(allCodes).size).toBe(allCodes.length);
   });
 
-  it("new rows key-aligned to existing 11-key row shape (IP-0597 anchor, no domain key)", () => {
+  it("new rows key-aligned to existing 7-key row shape (IP-0597 anchor, no domain key)", () => {
     const anchorKeys = Object.keys(params.find((r) => r.code === "IP-0597")!).sort();
     expect(anchorKeys).toEqual(
       [
-        "aliases",
-        "canonical_name",
         "code",
         "created_at",
-        "method_text",
         "name",
-        "raw_name",
         "sort_order",
         "source_type",
         "unit",

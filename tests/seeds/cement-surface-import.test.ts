@@ -6,8 +6,9 @@
 //     2026-11-16：氯离子 model 改空+品种注记；5 行 clause/page 补挂；D5 裁值
 //     42.5 3d 抗折 minValue 补实 4.0）③8 键唯一（批内唯一+与全库零撞）
 //     ④绑定面零触碰+其余在库行抽锚深等零漂移。落库前本文件对旧形状必红。
-// 行形状逐键对齐批 200 行（IP-0590~0595）：code/name/raw_name/canonical_name/
-// method_text/aliases/unit/source_type/sort_order/created_at/updated_at。
+// 行形状逐键对齐批 200 行（IP-0590~0595）：code/name/unit/source_type/
+// sort_order/created_at/updated_at（2026-11-29 人裁删 raw_name/canonical_name/
+// method_text/aliases 四列，行形状 11 键→7 键）。
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -1748,14 +1749,13 @@ const CE5_CODES: Array<[string, string, string]> = [
 ];
 
 describe("cement surface import CE5: 176 chemical analysis 16 new codes", () => {
-  it("each of the 16 new codes present with pinned name/unit/method_text", () => {
+  it("each of the 16 new codes present with pinned name/unit", () => {
     expect(CE5_CODES.length).toBe(16);
     for (const [code, name, unit] of CE5_CODES) {
       const row = params.find((r) => r.code === code);
       expect(row, `${code} missing from dictionary`).toBeDefined();
       expect(row!.name, `${code} name`).toBe(name);
       expect(row!.unit, `${code} unit`).toBe(unit);
-      expect(row!.method_text, `${code} method_text`).toBe("见对应标准条款");
       expect(row!.source_type, `${code} source_type`).toBe("official");
     }
   });
@@ -1836,12 +1836,11 @@ const CE6_LINK_CODES = [
 ];
 
 describe("cement surface import CE6: 1596 fly-ash link surface", () => {
-  it("IP-0637 半水亚硫酸钙含量 present with pinned shape (method_text 按 GB/T 5484)", () => {
+  it("IP-0637 半水亚硫酸钙含量 present with pinned shape", () => {
     const row = params.find((r) => r.code === "IP-0637");
     expect(row, "IP-0637 missing from dictionary").toBeDefined();
     expect(row!.name).toBe("半水亚硫酸钙含量");
     expect(row!.unit).toBe("%");
-    expect(row!.method_text).toBe("按 GB/T 5484");
     expect(row!.sort_order).toBe(637);
     const anchorKeys = Object.keys(params.find((r) => r.code === "IP-0597")!).sort();
     expect(Object.keys(row!).sort()).toEqual(anchorKeys);
@@ -2200,7 +2199,6 @@ describe("cement surface import 批54: GB/T 1346-2024 标准稠度用水量立�
     expect(p638.length).toBe(1);
     expect(p638[0]!.name).toBe("标准稠度用水量");
     expect(p638[0]!.unit).toBe("%");
-    expect(String(p638[0]!.method_text)).toContain("GB/T 1346");
   });
 
   it("1346 挂链 + P1 junction 各一行（junction QUALIFIED）", () => {
