@@ -1511,7 +1511,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
-    expect(countFor("GB 175-2023")).toBe(74); // 58 + MgO 批 IP-0678/0679 各 8 行（品种矩阵镜像）
+    expect(countFor("GB 175-2023")).toBe(76); // 58 + MgO 批 IP-0678/0679 各 8 行（品种矩阵镜像）+ 批R34批11 细度×2（IP-0548/0549 §7.4.4）
     expect(countFor("GB/T 3183-2025")).toBe(20); // 8 + 12
     expect(countFor("GB/T 2015-2017")).toBe(23); // 12 + 11
     expect(countFor("GB 1499.2-2024")).toBe(180); // 79 + 109 − 8 搭车删（钢筋组导面批 2026-11-16）
