@@ -30,10 +30,16 @@ const techReqs = JSON.parse(
 
 const STD = "GB/T 21144-2023";
 const OBJ = "OBJ-SP01-P4";
-const rows = techReqs.filter((r) => r.judgment_standard_code === STD);
+// 批R34批15（2026-11-29）：表5 吸水率×3 解挂入库（⚠️ 清单人批推进）——本文件
+// 形状断言收窄批R6 行（IP-0055），新行形状由 批R34-批15-21144-techreq.test.ts 钉。
+const rows = techReqs.filter(
+  (r) => r.judgment_standard_code === STD && r.inspection_parameter_code === "IP-0055",
+);
 
 describe("GB/T 21144-2023 tech-req 批护栏", () => {
-  it("恰 8 行（净导入面钉死：表4 八级平均值行；单块最小值双维/OCR 阻塞/无码面不导）", () => {
+  it("恰 11 行（批R6 表4 八级平均值行 + 批R34批15 表5 吸水率×3 另批护栏钉）", () => {
+    const all = techReqs.filter((r) => r.judgment_standard_code === STD);
+    expect(all.length).toBe(11);
     expect(rows.length).toBe(8);
   });
 

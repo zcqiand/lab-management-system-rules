@@ -1533,7 +1533,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 21372-2024")).toBe(3); // 批21372: 5.2.1.1 凝结×2 + 5.2.1.2 安定性×1（新标首入库）
     expect(countFor("GB/T 18046-2017")).toBe(16); // 批R4 ×5 + 批R34批13 密度/比表面积×3/活性指数 7d·28d×6/玻璃体 ×11
     expect(countFor("GB/T 13544-2011")).toBe(5); // 批R5: 表4 强度等级平均值行×5（新标首入库）
-    expect(countFor("GB/T 21144-2023")).toBe(8); // 批R6: 表4 强度等级平均值行×8（新标首入库）
+    expect(countFor("GB/T 21144-2023")).toBe(11); // 批R6: 表4 强度等级平均值行×8 + 批R34批15 IP-0059 吸水率×3（表5 A/B/C 三档）
     expect(countFor("GB 50119-2013")).toBe(4); // 批R7: 表7.3.1 含气量限值行×4（新标首入库）
     expect(countFor("GB/T 11945-2019")).toBe(5); // 批R8: 表3 强度等级平均值行×5（新标首入库）
     expect(countFor("GB/T 25779 - 2010")).toBe(3); // 批R9: 表4 强度等级平均值行×3（新标首入库；在册码带空格——语料 GB 25779-2010 异形映射）
