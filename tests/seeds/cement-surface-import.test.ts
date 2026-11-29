@@ -1521,8 +1521,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1596-2017")).toBe(29); // CE7: 18 表1 + 10 表2 + 1 条款 6.4
     expect(countFor("GB/T 20065-2016")).toBe(29); // 20 + 9（钢筋组导面批）
     expect(countFor("GB 1499.1-2024")).toBe(19); // 8 + 11（钢筋组导面批）
-    expect(countFor("GB/T 14684-2022")).toBe(11);
-    expect(countFor("GB/T 14685-2022")).toBe(8); // 1 + 批AG IP-0177 表观密度 ≥2600（§6.7）+ 批R34批12 IP-0179 空隙率×3 + IP-0059 吸水率×3（表8/表9 可判面）
+    expect(countFor("GB/T 14684-2022")).toBe(12); // 11 + 批R34人裁1 IP-0749 片状颗粒含量 §6.7×1
+    expect(countFor("GB/T 14685-2022")).toBe(11); // 1 + 批AG IP-0177 表观密度 ≥2600（§6.7）+ 批R34批12 IP-0179 空隙率×3 + IP-0059 吸水率×3（表8/表9 可判面）+ 批R34人裁1 IP-0750 岩石抗压强度 表6×3
     expect(countFor("GB/T 25181-2019")).toBe(22); // 批R12 10（表6 强度×7+表7 抗渗×3）+ 批R34批14 IP-0005 保水率×12（表5 湿拌×5+表10 干混×7 可判面）
     expect(countFor("JGJ 52")).toBe(1);
     expect(countFor("GB/T 50081-2019")).toBe(1);

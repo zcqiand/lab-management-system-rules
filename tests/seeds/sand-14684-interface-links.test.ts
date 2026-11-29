@@ -44,11 +44,11 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
   );
   const links = readSeed("inspection_param_interface_links.json");
 
-  it("junction 全集恰 13 参数（钉面：本护栏守护对象不多不少）", () => {
-    expect(junction.map((r) => r.inspection_parameter_code).sort()).toHaveLength(13);
+  it("junction 全集恰 14 参数（钉面：本护栏守护对象不多不少；批R34人裁1 +IP-0749 片状颗粒含量）", () => {
+    expect(junction.map((r) => r.inspection_parameter_code).sort()).toHaveLength(14);
   });
 
-  it("junction 13 参数各 ≥1 挂接（append 前必红；junction 面护栏防缺口静默）", () => {
+  it("junction 14 参数各 ≥1 挂接（append 前必红；junction 面护栏防缺口静默）", () => {
     const withLink = new Set(links.map((l) => l.inspection_parameter_code));
     const missing = junction
       .map((r) => r.inspection_parameter_code as string)

@@ -74,6 +74,15 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 31061-2014"],
   ["OBJ-SP01-P10-防水涂料", "JC/T 408-2005"],
   ["OBJ-SP01-P10-防水涂料", "JC/T 864-2023"],
+  // 批R34人裁1（2026-11-29）：⑦ RN-110-4 判定依据挂 GB/T 18173.2-2014（JUDGMENT），
+  // 对象链背书随批（shared report-name-standards-links 护栏要求）
+  ["OBJ-SP01-P10-防水涂料", "GB/T 18173.2-2014"],
+  // 批R34人裁1：⑤ RN-105-3 判定依据改挂 JGJ 63-2006，对象链背书随批
+  ["OBJ-SP01-P5", "JGJ 63-2006"],
+  // 批R34人裁1：⑦ RN-103-5 判定依据挂 GB/T 17431.1-2010，对象链背书随批
+  ["OBJ-SP01-P3-轻集料", "GB/T 17431.1-2010"],
+  // 批R34人裁1：⑦ RN-104-3 判定依据挂 GB/T 21149-2019，对象链背书随批
+  ["OBJ-SP01-P4", "GB/T 21149-2019"],
   ["OBJ-SP01-P13", "GB/T 50081-2019"],
   ["OBJ-SP01-P15", "GB/T 50081-2019"],
   ["OBJ-SP01-P2", "GB 13788-2024"],
@@ -203,7 +212,9 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批6 +2（卷材 × 23457 双版，人裁①③ 零树变更）→ 109→111
     // 批R34 批7 +1（兜底「其他」× JC/T 984-2011，人裁① 零树变更）→ 111→112
     // 批R34 批8 +1（卷材 × GB 18242-2008，人裁① 零树变更；legacy GB18242-2008 链 R14 保留在册不动）→ 112→113
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(113);
+    // 批R34人裁1 +4（⑤ JGJ 63 @ P5、⑦ 17431.1 @ P3-轻集料、21149 @ P4、18173.2 @ 涂料，
+    // 判定依据挂链对象链背书随批）→ 113→117
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(117);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -233,7 +244,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("total link rows pinned 203 (批R19 废止退役 200−8 + 批R27 挂链 +1 + 批R34批8 +1)", () => {
+  it("total link rows pinned 207 (批R19 废止退役 200−8 + 批R27 挂链 +1 + 批R34批8 +1 + 批R34人裁1 背书 +4)", () => {
     // 沿革：194 → 批R3 补链 1 → 195 → 批M 补链 4 → 199 → 批CE8 补链 1 → 200
     // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192
     // → 批R27（2026-11-27 人批）GB 55030-2022 @ P5 JUDGMENT 挂链 +1 → 193。
@@ -244,7 +255,9 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批6 +2（GB/T 23457-2017/2025 JUDGMENT：卷材，人裁①③ 零树变更）→ 201
     // 批R34 批7 +1（JC/T 984-2011 JUDGMENT：兜底「其他」，人裁① 零树变更）→ 202
     // 批R34 批8 +1（GB 18242-2008 JUDGMENT：卷材，人裁① 零树变更）→ 203
-    expect(objectStandards.length, "total object-standards rows").toBe(203);
+    // 批R34人裁1 +4（⑤⑦ 判定依据挂链对象链背书：JGJ 63 @ P5、17431.1 @ P3-轻集料、
+    // 21149 @ P4、18173.2 @ 涂料）→ 207
+    expect(objectStandards.length, "total object-standards rows").toBe(207);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
