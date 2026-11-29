@@ -2,9 +2,13 @@
 // 挂账转正三处：--std 子串混部（2653→26538，批R17 实锤）、dump 文件名斜杠
 // 落 corpus-JG/ 子目录（批R19 实锤）、CLI 迁 .mjs→TS（本模块为真源，CLI 壳消费）。
 
-/** 去全部空白——在册码有 spaced 真形（GB/T 13545 - 2014），等值比较先归一。 */
+/**
+ * 码形归一：去全部空白（spaced 在册码真形）+ 推荐性 /T 形等值（GB/T ≡ GB，
+ * 批R34批9 语料 /T 丢字符实锤——GB/T 18173.2-2014 vs 语料 GB 18173.2-2014；
+ * 同号跨 /T 形是同一标准非混部，不同号/年仍互斥）。
+ */
 export function normalizeStdCode(s: string): string {
-  return s.replace(/\s+/g, "");
+  return s.replace(/\s+/g, "").replace(/^([A-Z]+)\/T/, "$1");
 }
 
 /**

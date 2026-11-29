@@ -56,7 +56,7 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 661 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 9 批R34批8 wp 立码)", () => {
+  it("dictionary total pinned at 663 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 9 批R34批8 wp 立码 + 2 批R34批9 wp 立码)", () => {
     // 2026-11-20 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（GB/T 18242-2025，人批立码）→ 638→646
     // 2026-11-21 批F2：+29（646→675）；批F3 同日翻案撤码 → 675→646（中间量改卡字段键，非检测参数）
@@ -64,6 +64,7 @@ describe("cement surface import T1: new dictionary codes", () => {
     // 2026-11-25 MgO 三参数三卡批：IP-0678/0679 三法立码 + IP-0006 改名带方法名（人批）→ 647→649
     // 2026-11-29 批R34批7：IP-0731~0735 wp 域 5 参（JC/T 984-2011 表1：抗渗三形态+28d 粘结+耐碱性，随批立码）→ 647→652
     // 2026-11-29 批R34批8：IP-0736~0744 wp 域 9 参（GB 18242-2008 表2，随批立码）→ 652→661
+    // 2026-11-29 批R34批9：IP-0745 脆性温度 ℃ / IP-0746 橡胶与金属粘合 wp 域 2 参（GB/T 18173.2-2014 表3，随批立码）→ 661→663
     expect(params.length).toBe(snapshot.parameters.total);
   });
 
@@ -1477,7 +1478,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     }
   });
 
-  it("binding surface zero-touch: total pinned 537; per-std counts pinned", () => {
+  it("binding surface zero-touch: total pinned 536; per-std counts pinned", () => {
     // 2026-11-19 批CE4：挂链 +3（GB/T 176-2025 × IP-0006/0385/0403，挂账 53① 人批）
     // → 511→514（176 档 4→7）
     // 2026-11-19 批CE5：挂链 +16（GB/T 176-2025 × IP-0621~0636，挂账 53③ 人批）
@@ -1491,6 +1492,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-21 批F2：+29（552→581，176 档 23→52）；批F3 同日翻案撤码 → 581→552（176 档 52→23 回 F2 前值）
     // 2026-11-25 MgO 三参数三卡批：+6（IP-0678/0679 镜像 IP-0006 绑定三元组 GB175/JCT600/176 各 +2）
     // → 552→558（GB 175 档 22→24 / 176 档 23→25 / JCT 600 档 +2 无独立钉）
+    // 2026-11-29 批R34批9：挂链 +4（GB/T 18173.2-2014 × IP-0352/0695 复用补绑 + IP-0745/0746 新码）
+    // → 532→536（18173.2 档 3→7）
     expect(bindings.length).toBe(snapshot.standard_parameters.total);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
@@ -1501,7 +1504,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 725 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33)", () => {
+  it("row counts per standard pinned; tech-req total 735 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10)", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;

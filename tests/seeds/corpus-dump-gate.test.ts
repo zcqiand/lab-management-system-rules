@@ -9,9 +9,23 @@ import {
 } from "../../src/lib/standard-gen/corpus-dump-gate";
 
 describe("corpus-dump 等值门（批R20 工具修）", () => {
-  it("normalizeStdCode 去全部空白（spaced 在册码真形）", () => {
-    expect(normalizeStdCode("GB/T 13545 - 2014")).toBe("GB/T13545-2014");
-    expect(normalizeStdCode("JG/T 163-2013")).toBe("JG/T163-2013");
+  it("normalizeStdCode 去全部空白+/T 归一（spaced 真形与 GB/T≡GB 同形等值）", () => {
+    expect(normalizeStdCode("GB/T 13545 - 2014")).toBe("GB13545-2014");
+    expect(normalizeStdCode("JG/T 163-2013")).toBe("JG163-2013");
+  });
+
+  it("normalizeStdCode /T 形等值（语料 /T 丢字符码形事实，批R34批9 GB/T 18173.2-2014 实锤）", () => {
+    expect(normalizeStdCode("GB/T 18173.2-2014")).toBe(
+      normalizeStdCode("GB 18173.2-2014"),
+    );
+    expect(normalizeStdCode("JG/T 163-2013")).toBe(normalizeStdCode("JG 163-2013"));
+    // 同号跨 /T 形不串不同标准：年份/号不同仍互斥
+    expect(normalizeStdCode("GB/T 18173.2-2014")).not.toBe(
+      normalizeStdCode("GB 18173.2-2012"),
+    );
+    expect(normalizeStdCode("GB/T 18173.2-2014")).not.toBe(
+      normalizeStdCode("GB 18242-2008"),
+    );
   });
 
   it("exactGate：全码命中单变体；spaced 真形经 normalize 命中", () => {
