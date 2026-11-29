@@ -56,7 +56,7 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 663 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 9 批R34批8 wp 立码 + 2 批R34批9 wp 立码)", () => {
+  it("dictionary total pinned at 665 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 9 批R34批8 wp 立码 + 2 批R34批9 wp 立码 + 2 批R34批10 wp 立码)", () => {
     // 2026-11-20 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（GB/T 18242-2025，人批立码）→ 638→646
     // 2026-11-21 批F2：+29（646→675）；批F3 同日翻案撤码 → 675→646（中间量改卡字段键，非检测参数）
@@ -65,6 +65,7 @@ describe("cement surface import T1: new dictionary codes", () => {
     // 2026-11-29 批R34批7：IP-0731~0735 wp 域 5 参（JC/T 984-2011 表1：抗渗三形态+28d 粘结+耐碱性，随批立码）→ 647→652
     // 2026-11-29 批R34批8：IP-0736~0744 wp 域 9 参（GB 18242-2008 表2，随批立码）→ 652→661
     // 2026-11-29 批R34批9：IP-0745 脆性温度 ℃ / IP-0746 橡胶与金属粘合 wp 域 2 参（GB/T 18173.2-2014 表3，随批立码）→ 661→663
+    // 2026-11-29 批R34批10：IP-0747 高温流淌性 / IP-0748 低温试验 wp 域 2 参（GB/T 18173.3-2014 表3，随批立码）→ 663→665
     expect(params.length).toBe(snapshot.parameters.total);
   });
 
@@ -1494,6 +1495,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // → 552→558（GB 175 档 22→24 / 176 档 23→25 / JCT 600 档 +2 无独立钉）
     // 2026-11-29 批R34批9：挂链 +4（GB/T 18173.2-2014 × IP-0352/0695 复用补绑 + IP-0745/0746 新码）
     // → 532→536（18173.2 档 3→7）
+    // 2026-11-29 批R34批10：挂链 +4（GB/T 18173.3-2014 × −IP-0016 删 + IP-0034/0041/0352 复用补绑 + IP-0747/0748 新码）
+    // → 536→540（18173.3 档 2→6）
     expect(bindings.length).toBe(snapshot.standard_parameters.total);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
@@ -1504,7 +1507,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 735 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10)", () => {
+  it("row counts per standard pinned; tech-req total 746 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11)", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
