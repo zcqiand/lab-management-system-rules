@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R37 升版批——judgment-link-snapshot 一钉改钉（shared GB 23439-2009→GB/T 23439-2017 升版同批）**：`["OBJ-SP01-P6", "GB 23439-2009"]` → `["OBJ-SP01-P6", "GB/T 23439-2017"]`，种子升版后先红目击（1 failed）→改钉→绿，seeds 全组 975/975。其余钉零动（纯码串替换无行数变化）。
+
 - test(seeds): **批R36 治理批护栏——新护栏一件 + 两件改钉（shared 批R36 治理批种子手术同批，2026-11-30 人批「批准合并批」）**：新护栏 `tests/seeds/批R36-governance-techreq.test.ts` 6 断言（恰 9 行分标计数 18242×3+JGJ63×6/逐行 facet 钉/8 键唯一/source_hash 分标组数/remark 旗标钉——镜像行先行码互证 IP-0044/IP-0019+立码行真源 pg6/junction-params 联测钉 params +2+junction +11+RN-110-1 改挂 no-space 零残留；facet 表由 _work/r36-guard-build.py 种子实值直读生成禁手抄；**stash 红目击 4F|2P→6/6 绿**）。两件改钉：①rebar-surface-import 负差 −853→−862（批R36 净导入 ×9）+ 标题同步；②wp-r14-18242 P10 junction 计数 67→68（批R36 补行 IP-0383@P10 镜像先行 IP-0019）。seeds 全组 975/975 绿；L3 首跑红=j1101[0] strict 判空缺 !——非空断言修复即绿（指纹：联测 filter 结果直索引须 `!`，tsc strict 不认前置 length 断言）。
 
 - test(seeds): **批R35 缺导入修复批护栏七件随批（shared 批R35 五标准 34 行同批）**：新护栏 `tests/seeds/批R35-missing-import-techreq.test.ts` 5 断言（恰 34 行分标计数/逐行 facet 钉/8 键唯一/source_hash 分标组数/remark 旗标钉——IP-0566 单证归一挂账旗标+镜像行先行码互证 IP-0055/IP-0189；facet 表由 _work/r35-guard-build.py 种子实值直读生成禁手抄；**stash 红目击 4F|1P→5/5 绿**）+ 六件改钉：①brick-r13 总数 21→36 + 5101 表3 形状收窄 IP-0055 + 8 键唯一 21→36；②mortar-25181 总数 22→31 + 参数面三码→五码（+IP-0293/IP-0322）+ 形状/source_hash 收窄批R12 两码；③slag-18046 16→17（初凝时间比从 OCR 阻塞面解挂）；④rebar-surface-import 负差 −819→−853 + zero-drift nowUntouched 滤出 +JGJ 63-2006 + rebarStds skip 集 +JGJ 63-2006；⑤cement-surface-import countFor 18046 档 16→17 + 25181 档 22→31；⑥seed-counts.snapshot.json 重产 TR 1232→1266（字节拷贝 nextjs 同路径）。
