@@ -206,7 +206,7 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
           "IP-0577",
         ],
       ],
-      ["RN-107-2", ["IP-0219", "IP-0549", "IP-0565"]],
+      ["RN-107-2", ["IP-0219", "IP-0549"]],
     ];
     for (const [rn, ips] of CASES) {
       for (const ip of ips) {
@@ -219,6 +219,13 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
         expect(scoped.length, `${rn} / ${ip} 作用域真卡行数（append 前必红）`).toBe(1);
       }
     }
+    // 批R44（2026-11-30）：IP-0565 转 flyash-oven-moisture 通用行（report null，
+    // default 同批摘除）——RN-107-1（矿粉）缺专属卡收口 + RN-107-2 两面齐
+    //（②口径：通用具体卡 reportNameCode 空 + interface≠default）。
+    const ip0565 = links.filter((l) => l.inspection_parameter_code === "IP-0565");
+    expect(ip0565, "IP-0565 link 行数").toHaveLength(1);
+    expect(ip0565[0]!.param_interface_code, "IP-0565 挂卡").toBe("flyash-oven-moisture");
+    expect(ip0565[0]!.report_name_code, "IP-0565 通用行").toBeNull();
     // RN-103-3 八行复用绑定：sand-*/particle-gradation 同卡第二份报告
     const REUSE: Array<[string, string]> = [
       ["IP-0171", "sand-fines"],

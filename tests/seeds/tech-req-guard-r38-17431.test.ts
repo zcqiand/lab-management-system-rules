@@ -3,7 +3,7 @@
 // 人裁摘要（reportMeta.人裁）：批R38 2026-11-30 常设令；导面=RN-103-5 缺导入 4 参数中可锚 2 参数（IP-0186 筒压/煮沸/工业废渣粒型三处挂账）；种类轴采信 grade 列承载（Ⅰ型/Ⅱ型 grade 轴先例同形）
 // 人裁摘要（reportMeta.真源锚定）：Weaviate zcbd_std_v1 GB/T 17431.1-2010 全 56 块 dump（corpus-17431.1-dump.txt，2026-11-30 现摄）；5.4.2 prose 行锚=句子照录全语料唯一；表6(5.5 块内) 行锚=「人造轻集料<2.0」全语料唯一
 // 人裁摘要（reportMeta.编码先例）：种类轴=grade 列（批7 grade 轴先例）；无量纲比值=unit 空+ratioParamAllowlist（IP-0559/0560/0682 先例，随批扩 IP-0187/IP-0578）；< 归一=Step2-6 表值归一纪律
-// 人裁摘要（reportMeta.挂账）：①IP-0186 筒压强度=表3/表4 矩阵塌缩（等补灌）②IP-0187 工业废渣行 OCR 丢值（等补灌）③IP-0579 煮沸质量损失=表7 双行同值锚不唯一（等补灌/hooks 逃生舱另议）
+// 人裁摘要（reportMeta.挂账）：①IP-0186 筒压强度=表3/表4 矩阵塌缩（等补灌）——批R44 翻案收口（2026-11-30：r44 dump 实证表3 全 16 OCR 行完整在库，缺导面 21 行已导；表4 高强面仍挂账）②IP-0187 工业废渣行 OCR 丢值（等补灌）③IP-0579 煮沸质量损失=表7 双行同值锚不唯一（等补灌/hooks 逃生舱另议）
 // 纪律注记：append-only 禁覆盖；手补断言写在文件尾 HANDWRITTEN(SLOT) 之后；
 //   表值 '<' 行发射面已归一 ≤（依据文本在种子 remark 尾部）。
 import { readFileSync } from "node:fs";
@@ -44,8 +44,8 @@ function pick(
 }
 
 describe("批R38-RN-103-5-GB/T 17431.1-2010轻集料tech-req判定面 · GB/T 17431.1-2010 技术要求护栏", () => {
-  it("total=4", () => {
-    expect(techReqs).toHaveLength(4);
+  it("total=25（批R38 ×4 + 批R44 IP-0186 筒压强度 表3 矩阵 ×21——缺导面收口，绝对计数随批改 2026-11-30）", () => {
+    expect(techReqs).toHaveLength(25);
   });
 
   it("全 OBJ", () => {

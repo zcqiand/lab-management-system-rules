@@ -176,27 +176,23 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
           );
           expect(all[0]!["report_name_code"], `${paramCode} 作用域`).toBe("RN-107-2");
         } else if (paramCode === "IP-0565") {
-          // 2026-11-30 缺专属卡修复批：RN-107-2 挂 flyash-oven-moisture 真卡
-          //（烘干法含水率 formula 卡）——RN-107-1（矿粉）面无卡，default 兜底
-          // 保留（双 link，IP-0549 批F2 先例形状）。
-          expect(all.length, `${paramCode} link 行数（双 link）`).toBe(2);
+          // 批R44（2026-11-30）：RN-107-1 缺专属卡收口——pi_links PK 双键
+          //（param,interface）塌缩约束下不能再加第二条 flyash-oven-moisture
+          // 行，改为 RN-107-2 作用域行转通用行（report null）+ default 摘除：
+          // 单条通用具体卡两面齐（RN-107-1/RN-107-2 均 ②口径命中）。
+          expect(all.length, `${paramCode} link 行数（单条通用行）`).toBe(1);
           expect(
-            all.filter(
-              (l) =>
-                l.param_interface_code === "default" &&
-                !l.report_name_code &&
-                !l.inspection_standard_code,
-            ).length,
-            `${paramCode} default 兜底保留（RN-107-1 面）`,
-          ).toBe(1);
+            all[0]!["param_interface_code"],
+            `${paramCode} 挂 flyash-oven-moisture`,
+          ).toBe("flyash-oven-moisture");
           expect(
-            all.some(
-              (l) =>
-                l.param_interface_code === "flyash-oven-moisture" &&
-                l.report_name_code === "RN-107-2",
-            ),
-            `${paramCode} 挂 flyash-oven-moisture @ RN-107-2`,
-          ).toBe(true);
+            all[0]!["report_name_code"],
+            `${paramCode} 通用行（report null）`,
+          ).toBeNull();
+          expect(
+            all[0]!["inspection_standard_code"],
+            `${paramCode} 无标准作用域`,
+          ).toBeNull();
         } else {
           expect(all.length, `${paramCode} link 行数`).toBe(1);
           expect(all[0]!["param_interface_code"], `${paramCode} 挂卡`).toBe(realloc);

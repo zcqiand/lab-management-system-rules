@@ -9,6 +9,9 @@
 // 定性不导面（挂账另批，账 64）：比表面积/活性指数 per-grade 表行错位、密度/初凝
 // 时间比/玻璃体/不溶物码不在 P7 链、氯离子 OCR 值反转不可靠、calc 候选面
 // 附录A 式A.1-A.4 + 附录B 式B.1 + 6.6 烧失量校正式(1)(2)。
+// 批R44 勘误（2026-11-30）：上列「氯离子 OCR 值反转不可靠」被 r44 语料 dump
+// 翻案——表1 氯离子行干净可证（批R42「七标全零块」系探针 bucket 键/值错位
+// bug 假象），IP-0582 ≤0.06 已随批导入（S105/S95/S75 同值 grade 塌缩）。
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -29,8 +32,8 @@ const OBJ = "OBJ-SP01-P7";
 const rows = techReqs.filter((r) => r.judgment_standard_code === STD);
 
 describe("GB/T 18046-2017 tech-req 批护栏", () => {
-  it("恰 17 行（净导入面钉死：表1 全级别单值行×5；批R34批13 +11——密度/比表面积×3/活性指数 7d·28d×6/玻璃体含量；批R35 IP-0566 初凝时间比 ≤200 +1（OCR 裸值缺符邻接行符号模式+语义方向单证归一旗标 remark，氯离子/不溶物仍阻塞面不导，形状另批护栏钉）", () => {
-    expect(rows.length).toBe(17);
+  it("恰 18 行（净导入面钉死：表1 全级别单值行×5；批R34批13 +11——密度/比表面积×3/活性指数 7d·28d×6/玻璃体含量；批R35 IP-0566 初凝时间比 ≤200 +1（OCR 裸值缺符邻接行符号模式+语义方向单证归一旗标 remark）；批R44 IP-0582 氯离子 ≤0.06 +1（S105/S95/S75 同值 grade 塌缩；批R42「氯离子阻塞面」系探针 bucket 键/值错位假象勘误——语料一直在库；不溶物仍阻塞面不导）", () => {
+    expect(rows.length).toBe(18);
   });
 
   it("IP-0222 流动度比 ≥95 %（numeric，表1 pg4，全级别单行哨兵空）", () => {
@@ -123,8 +126,13 @@ describe("GB/T 18046-2017 tech-req 批护栏", () => {
     expect(allKeys.size).toBe(techReqs.length);
   });
 
-  it("五行同源（同 source_hash——同一表1 语料块全串锚）", () => {
-    const hashes = new Set(rows.map((x) => x.source_hash));
-    expect(hashes.size).toBe(1);
+  it("source_hash 按语料代际两组：批R4-R35 十七行同源（同一表1 语料块全串锚）+ 批R44 IP-0582 行 r44 dump 独立溯源（同一表1 块、不同 dump 代际 sha16 不同）", () => {
+    const legacy = rows.filter((x) => x.inspection_parameter_code !== "IP-0582");
+    const legacyHashes = new Set(legacy.map((x) => x.source_hash));
+    expect(legacyHashes.size).toBe(1);
+    const r44 = rows.find((x) => x.inspection_parameter_code === "IP-0582");
+    expect(r44, "IP-0582 row missing").toBeDefined();
+    expect(r44!.source_hash).not.toEqual(legacy[0]!.source_hash);
+    expect(String(r44!.source_hash).length).toBe(16);
   });
 });

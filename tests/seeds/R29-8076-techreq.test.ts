@@ -47,8 +47,8 @@ function pick(
 }
 
 describe("R29 · GB 8076-2008 技术要求护栏", () => {
-  it("total=8", () => {
-    expect(techReqs).toHaveLength(8);
+  it("total=13（8 + 批R44 表1 经时变化量 5 行：IP-0751×3 + IP-0752×2）", () => {
+    expect(techReqs).toHaveLength(13);
   });
 
   it("全 OBJ", () => {
@@ -163,3 +163,61 @@ describe("R29 · GB 8076-2008 技术要求护栏", () => {
 });
 
 // HANDWRITTEN(SLOT)：手补断言区——生成器不管理本标记之后的内容，重生成须人先删旧文件搬运
+
+// ===== 批R44（2026-11-30）表1 经时变化量 5 行手补 =====
+// 背景：R29 表1 整面挂账（「OCR 散重超可证边界，零错值风险优先」）被批R44 翻案——
+// r44 语料 dump 实证表1 矩阵干净（13 品种列齐、行值可证），本批仅导经时变化量
+// 缺导面 5 行（RN-106-1 UI 缺导入 2 的收口面），表1 其余品种×行仍挂账不扩面。
+// 手写 candidates 先例面：表1 语料双块（pg=7 正块 + pg=2 误挂副本，文本逐字节
+// 同）致抽取管线「行串全语料唯一」审计不可达——声明式清单走不了，走手写
+// candidates + 机械门 dry-run/--write（旧批次手写抽取端同源路径），锚证据入
+// evidence/remark，source_hash=表1 pg=7 正块 sha16。
+describe("R29 手补 · 批R44 表1 经时变化量", () => {
+  it("IP-0751 坍落度经时变化量 3 品种行（HPWR-S ≤80 / HPWR-R ≤60 / PA ≤80）", () => {
+    const rows = techReqs.filter((r) => r["inspection_parameter_code"] === "IP-0751");
+    expect(rows).toHaveLength(3);
+    const byGrade = Object.fromEntries(rows.map((r) => [r["grade"], r]));
+    expect(byGrade["HPWR-S"]!["expression"]).toBe("≤80");
+    expect(byGrade["HPWR-S"]!["unit"]).toBe("mm");
+    expect(byGrade["HPWR-R"]!["expression"]).toBe("≤60");
+    expect(byGrade["PA"]!["expression"]).toBe("≤80");
+    expect(byGrade["PA"]!["comparison"]).toBe("≤");
+    for (const r of rows) {
+      expect(r["clause"]).toBe("表1");
+      expect(r["judgment_mode"]).toBe("automatic");
+      expect(r["verification_status"]).toBe("verified");
+    }
+  });
+
+  it("IP-0752 含气量经时变化量 2 品种行（AEWR/AE range -1.5~+1.5，注5 语义入 remark）", () => {
+    const rows = techReqs.filter((r) => r["inspection_parameter_code"] === "IP-0752");
+    expect(rows).toHaveLength(2);
+    const byGrade = Object.fromEntries(rows.map((r) => [r["grade"], r]));
+    for (const g of ["AEWR", "AE"]) {
+      const r = byGrade[g]!;
+      expect(r["comparison"]).toBe("range");
+      expect(r["min_value"]).toBe(-1.5);
+      expect(r["max_value"]).toBe(1.5);
+      expect(r["expression"]).toBe("-1.5~1.5");
+      expect(r["unit"]).toBe("%");
+      expect(r["clause"]).toBe("表1");
+      // 注5 语义归一依据在 remark：「−」号表示含气量增加「＋」号表示减少
+      expect(String(r["remark"])).toContain("号表示含气量增加");
+    }
+  });
+
+  it("批R44 五行全 OBJ-SP01-P6 / source_page=7 / source_hash=表1 pg=7 正块", () => {
+    const rows = techReqs.filter(
+      (r) =>
+        (r["inspection_parameter_code"] === "IP-0751" ||
+          r["inspection_parameter_code"] === "IP-0752") &&
+        r["clause"] === "表1",
+    );
+    expect(rows).toHaveLength(5);
+    for (const r of rows) {
+      expect(r["inspection_object_code"]).toBe(OBJ);
+      expect(r["source_page"]).toBe(7);
+      expect(r["source_hash"]).toBe("55427f66c7d80090");
+    }
+  });
+});
