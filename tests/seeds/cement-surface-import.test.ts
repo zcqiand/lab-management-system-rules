@@ -1508,7 +1508,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 792 (758 + 批R35 缺导入修复批 5101×5+11968×10+JGJ63×9+18046×1+25181×9=34) (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11 + 批R34批14 25181保水率×12)", () => {
+  it("row counts per standard pinned; tech-req total 806 (792 + 批R45 防水域缺导入 GB 50208×13+GB/T 326×1=14) (758 + 批R35 缺导入修复批 5101×5+11968×10+JGJ63×9+18046×1+25181×9=34) (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11 + 批R34批14 25181保水率×12)", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;

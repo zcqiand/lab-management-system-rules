@@ -62,7 +62,9 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P10-防水卷材", "GB18242-2008"],
   ["OBJ-SP01-P10-防水卷材", "GB18243-2008"],
   ["OBJ-SP01-P10-防水涂料", "GB 18445-2012"], // 批R34 防水族批3（表1 涂料面 13 行，人裁① C 类绑涂料）
+  ["OBJ-SP01-P10-防水涂料", "GB 50208-2011"], // 批R45 防水域缺导入批（表A.2.1 浸水168h 两行挂链维护自动补）
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB 18445-2012"], // 批R34 防水族批3（表2 防水剂面 10 行，人裁① A 类「其他」兜底）
+  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB 50208-2011"], // 批R45 防水域缺导入批（表A.3.2/A.4.3 四行挂链维护自动补）
   ["OBJ-SP01-P10-防水涂料", "GB/T 19250-2013"], // 批R34 防水族批4（表1-3 涂料面 58 行，人裁① 零树变更）
   ["OBJ-SP01-P10-防水涂料", "GB/T 23445-2009"], // 批R34 防水族批5（表1 涂料面 43 行，人裁① 零树变更）
   ["OBJ-SP01-P10-防水卷材", "GB/T 23457-2017"], // 批R34 防水族批6（表2 面双版入库，人裁①③ 零树变更）
@@ -164,6 +166,7 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP05-P7", "GB/T 50081-2019"],
   ["OBJ-SP05-P8", "GB/T 50081-2019"],
   ["OBJ-SP05-P9", "GB/T 50081-2019"],
+  ["OBJ-SP07-P2", "GB 50208-2011"], // 批R45 防水域缺导入批（表A.4.3 渗透系数 3 行挂链维护自动补）
   ["OBJ-SP07-P11", "GB 1499.2-2024"],
   ["OBJ-SP07-P14", "GB/T 50081-2019"],
   ["OBJ-SP07-P8", "GB/T 50081-2019"],
@@ -207,7 +210,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     ).toEqual([]);
   });
 
-  it("JUDGMENT link set equals the post-clean snapshot anchor (117 pairs)", () => {
+  it("JUDGMENT link set equals the post-clean snapshot anchor (120 pairs)", () => {
     // 批R34 批2 +1（OBJ-SP01-P10-防水卷材 × GB 18173.1-2012 JUDGMENT）→ 104→105
     // 批R34 批4 +1（涂料 × 19250，人裁① 零树变更）→ 107→108
     // 批R34 批5 +1（涂料 × 23445，人裁① 零树变更）→ 108→109
@@ -216,7 +219,9 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批8 +1（卷材 × GB 18242-2008，人裁① 零树变更；legacy GB18242-2008 链 R14 保留在册不动）→ 112→113
     // 批R34人裁1 +4（⑤ JGJ 63 @ P5、⑦ 17431.1 @ P3-轻集料、21149 @ P4、18173.2 @ 涂料，
     // 判定依据挂链对象链背书随批）→ 113→117
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(118);
+    // 批R45 +3（50208 @ 涂料/密封材料/SP07-P2 土工，GB 50208 表A.2.1/A.3.2/A.4.3 导面
+    // 挂链维护自动补）→ 117→120
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(121);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -246,7 +251,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("total link rows pinned 208 (批R19 废止退役 200−8 + 批R27 挂链 +1 + 批R34批8 +1 + 批R34人裁1 背书 +4 + 批R39 改绑批 JC/T 746 @ P4 +1)", () => {
+  it("total link rows pinned 211 (批R19 废止退役 200−8 + 批R27 挂链 +1 + 批R34批8 +1 + 批R34人裁1 背书 +4 + 批R39 改绑批 JC/T 746 @ P4 +1 + 批R45 防水域 GB 50208 @ 涂料/密封材料/SP07-P2 +3)", () => {
     // 沿革：194 → 批R3 补链 1 → 195 → 批M 补链 4 → 199 → 批CE8 补链 1 → 200
     // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192
     // → 批R27（2026-11-27 人批）GB 55030-2022 @ P5 JUDGMENT 挂链 +1 → 193。
@@ -259,7 +264,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批8 +1（GB 18242-2008 JUDGMENT：卷材，人裁① 零树变更）→ 203
     // 批R34人裁1 +4（⑤⑦ 判定依据挂链对象链背书：JGJ 63 @ P5、17431.1 @ P3-轻集料、
     // 21149 @ P4、18173.2 @ 涂料）→ 207
-    expect(objectStandards.length, "total object-standards rows").toBe(208);
+    // 批R45 +3（GB 50208-2011 @ 涂料/密封材料/SP07-P2，导面挂链维护自动补）→ 211
+    expect(objectStandards.length, "total object-standards rows").toBe(211);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
