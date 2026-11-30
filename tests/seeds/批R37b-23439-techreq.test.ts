@@ -55,7 +55,8 @@ function pick(
 
 describe("批R37b-RN-106-2-GB/T 23439-2017膨胀剂tech-req判定面 · GB/T 23439-2017 技术要求护栏", () => {
   it("total=11", () => {
-    expect(techReqs).toHaveLength(11);
+    // 批R37c 终凝行补导 +1 → 11→12（std 域全量过滤；批R37c-23439-final-techreq 覆盖 12 行逐值）
+    expect(techReqs).toHaveLength(12);
   });
 
   it("全 OBJ", () => {

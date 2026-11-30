@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R37c 护栏——新护栏一件 + 两钉改（shared 23439 终凝行补导同批）**：新护栏 `tests/seeds/批R37c-23439-final-techreq.test.ts`（techreq:guard 从 accepted 产物生成，12 行全量逐值含 IP-0551 ≤600 min）。改钉两件：①旧护栏 批R37b-23439 total 11→12（std 域全量过滤，批R37c +1）；②rebar-surface-import 负差 −873→−874 + 标题记名。seeds 全组 1005/1005 绿。产线指纹增补：①增量批 extract 预检——existingRowsOk 声明过「现网零行」关，但 newCodes 声明须随新码在册摘除（新码已在册时声明 newCodes=预检红「新码不在册」语义反转）；②prose 定位器收 bt=clause 块型（clause_id 精确匹配）——OCR 孤行块错挂 clause_id（1.18）可锚，「终凝/min」全语料唯一文本锚兜底；③gate L1 prettier 只查 src/tests——scripts/*.ts 的 prettier 警告是门外既有漂移（迁移批遗留，非本批面）。
+
 - test(seeds): **批R37b 护栏——新护栏一件 + rebar-surface-import 改钉（shared 批R37b 判定面 11 行同批）**：新护栏 `tests/seeds/批R37b-23439-techreq.test.ts` 15 断言（techreq:guard 从 dry-run accepted 产物生成——恰 11 行分标 facet 钉/8 键唯一/新码 junction-bind 联测；**stash 红目击 12F|3P → --write 后 15/15 绿**）。改钉四件：①负差 −862→**−873**（23439 TR×11，快照 413 面）；②zero-drift isAgRow 滤出 GB/T 23439-2017（整标滤出后零触碰面 382 不变）；③rebarStds skip 集 +GB/T 23439-2017（新标不参与「其余标准零触碰」对快照逐 std 对平）；④字典总数钉（cement-surface-import 字典面为快照推导自动绿，零动）。seeds 全组 990/990 绿。产线指纹（nextjs tech-req 产线 rules 首航）：既有码 junction 须 extract 前落种子（junction 在册预检 EXIT=2 五红）——两段手术顺序 A（既有码 junction）→extract→B（新码 params+junction+bind）；DB 探针 print 遇 m² 等 GBK 外字面须 `sys.stdout.reconfigure(encoding="utf-8")`（PYTHONIOENCODING 对 anaconda python 不生效实锤）。shared 门与 nextjs 门残余红（templates-parity 105 模板 extras / nextjs L1 prettier）归属并行在途 PDF 模板预览批（nextjs untracked 105_* 四件+导出脚本+plan/spec 2026-11-30 在案），本批零触碰。
 
 - test(seeds): **批R37 升版批——judgment-link-snapshot 一钉改钉（shared GB 23439-2009→GB/T 23439-2017 升版同批）**：`["OBJ-SP01-P6", "GB 23439-2009"]` → `["OBJ-SP01-P6", "GB/T 23439-2017"]`，种子升版后先红目击（1 failed）→改钉→绿，seeds 全组 975/975。其余钉零动（纯码串替换无行数变化）。
