@@ -27,12 +27,13 @@ const PAIR_TOTAL = 251;
 //（2026-11-30 环刀法最大干密度绑卡批——引用面 RN-109-1/3 双双有作用域卡，
 // default 同批摘除无失卡面，IP-0568 先例），删 IP-0056/IP-0189/IP-0195 后 76
 //（2026-11-30 批R41 新卡批——三参数各挂真卡 flexural-strength/dry-density/
-// frost-resistance 通用行摘 default，IP-0564/IP-0226 先例；IP-0003 保留
-// default=胶砂强度缺专属卡挂账另批），删 IP-0010/IP-0011/IP-0034/IP-0045 后 72
-//（2026-11-30 批R42b 四直录卡批——tensile-force/tensile-elongation/
-// tensile-strength/solid-content 通用行摘 default，批R41 同款））
+// frost-resistance 通用行摘 default，IP-0564/IP-0226 先例），删 IP-0010/IP-0011/
+// IP-0034/IP-0045 后 72（2026-11-30 批R42b 四直录卡批——tensile-force/
+// tensile-elongation/tensile-strength/solid-content 通用行摘 default，批R41 同款），
+// 删 IP-0003 后 71（2026-11-30 批R43 人裁 A 案——cement-mortar-strength-ratio
+// 直录卡「28d 抗压强度比 (%)」通用行摘 default，JGJ 63-2006 强度比试验；
+// IP-0564/IP-0226/IP-0003 三保留先例至此全部清账）
 const BATCH_R24_PARAMS = [
-  "IP-0003",
   "IP-0005",
   "IP-0009",
   "IP-0012",
@@ -240,8 +241,8 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
     }
   });
 
-  it("批R24 的 72 参数各恰一条全局 default link（无任何作用域）", () => {
-    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(72);
+  it("批R24 的 71 参数各恰一条全局 default link（无任何作用域）", () => {
+    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(71);
     for (const pc of BATCH_R24_PARAMS) {
       const generic = links.filter(
         (l) =>
