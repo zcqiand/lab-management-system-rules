@@ -25,7 +25,10 @@ const PAIR_TOTAL = 251;
 // 批R24 缺口调研的参数清单（批回归锚；硬编码显式钉，后续批次加 link 不动此列；
 // 原始 81，删 IP-0564 拆双码后 80（2026-11-29 批R34人裁1），删 IP-0226 后 79
 //（2026-11-30 环刀法最大干密度绑卡批——引用面 RN-109-1/3 双双有作用域卡，
-// default 同批摘除无失卡面，IP-0568 先例））
+// default 同批摘除无失卡面，IP-0568 先例），删 IP-0056/IP-0189/IP-0195 后 76
+//（2026-11-30 批R41 新卡批——三参数各挂真卡 flexural-strength/dry-density/
+// frost-resistance 通用行摘 default，IP-0564/IP-0226 先例；IP-0003 保留
+// default=胶砂强度缺专属卡挂账另批））
 const BATCH_R24_PARAMS = [
   "IP-0003",
   "IP-0005",
@@ -55,18 +58,15 @@ const BATCH_R24_PARAMS = [
   "IP-0045",
   "IP-0053",
   "IP-0054",
-  "IP-0056",
   "IP-0090",
   "IP-0108",
   "IP-0181",
   "IP-0186",
   "IP-0187",
-  "IP-0189",
   "IP-0191",
   "IP-0192",
   "IP-0193",
   "IP-0194",
-  "IP-0195",
   "IP-0199",
   "IP-0200",
   "IP-0205",
@@ -242,8 +242,8 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
     }
   });
 
-  it("批R24 的 79 参数各恰一条全局 default link（无任何作用域）", () => {
-    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(79);
+  it("批R24 的 76 参数各恰一条全局 default link（无任何作用域）", () => {
+    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(76);
     for (const pc of BATCH_R24_PARAMS) {
       const generic = links.filter(
         (l) =>
