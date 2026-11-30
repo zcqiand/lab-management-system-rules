@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-- fix(tests): **RN-103/107 缺专属卡修复批护栏改钉**（shared 扩 PK+新卡批同批）：coverage 新增五报告绑卡钉（RN-103-1 缺 2/RN-103-2 缺 8/RN-103-3 缺 9（八行复用 REUSE 表）/RN-103-4 缺 8/RN-107-2 缺 3，各恰 1 行作用域真卡）；sand-14684 R31b 八参数行数形状改钉（六参数 5 行=sand@103-1+@103-3+gravel@103-2/4+default、贝壳 3、轻物质 2）+ IP-0442 双行分支（default+亚甲蓝卡@RN-103-1）；sand-494 用例3 行数映射（GRAVEL_CARDS 6 参数→5）+用例3 本域行恰一改判 + 用例4 IP-0577 五行；R31-494 面扩 IP-0059（12+1 行，formula/回归锚/remark 批记分支）；calc-method-formula 用例2b 118→120 + 用例3 r31 豁免面 +IP-0059。
+- test(seeds): **批R35 缺导入修复批护栏七件随批（shared 批R35 五标准 34 行同批）**：新护栏 `tests/seeds/批R35-missing-import-techreq.test.ts` 5 断言（恰 34 行分标计数/逐行 facet 钉/8 键唯一/source_hash 分标组数/remark 旗标钉——IP-0566 单证归一挂账旗标+镜像行先行码互证 IP-0055/IP-0189；facet 表由 _work/r35-guard-build.py 种子实值直读生成禁手抄；**stash 红目击 4F|1P→5/5 绿**）+ 六件改钉：①brick-r13 总数 21→36 + 5101 表3 形状收窄 IP-0055 + 8 键唯一 21→36；②mortar-25181 总数 22→31 + 参数面三码→五码（+IP-0293/IP-0322）+ 形状/source_hash 收窄批R12 两码；③slag-18046 16→17（初凝时间比从 OCR 阻塞面解挂）；④rebar-surface-import 负差 −819→−853 + zero-drift nowUntouched 滤出 +JGJ 63-2006 + rebarStds skip 集 +JGJ 63-2006；⑤cement-surface-import countFor 18046 档 16→17 + 25181 档 22→31；⑥seed-counts.snapshot.json 重产 TR 1232→1266（字节拷贝 nextjs 同路径）。
+
+- fix(tests): **RN-103/107 缺专属卡修复批护栏改钉**（shared 批R35 前批）：coverage 新增五报告绑卡钉（RN-103-1 缺 2/RN-103-2 缺 8/RN-103-3 缺 9（八行复用 REUSE 表）/RN-103-4 缺 8/RN-107-2 缺 3，各恰 1 行作用域真卡）；sand-14684 R31b 八参数行数形状改钉（六参数 5 行=sand@103-1+@103-3+gravel@103-2/4+default、贝壳 3、轻物质 2）+ IP-0442 双行分支（default+亚甲蓝卡@RN-103-1）；sand-494 用例3 行数映射（GRAVEL_CARDS 6 参数→5）+用例3 本域行恰一改判 + 用例4 IP-0577 五行；R31-494 面扩 IP-0059（12+1 行，formula/回归锚/remark 批记分支）；calc-method-formula 用例2b 118→120 + 用例3 r31 豁免面 +IP-0059。
 
 - test(seeds): **RN-109 含水率绑卡批——coverage 新钉 + sand-14684 IP-0156 形状改钉（2026-11-30，shared 种子手术同批）**：shared +3 行 IP-0156→土工域作用域卡（详见 shared CHANGELOG RN-109 含水率绑卡批段）。改钉两件：①coverage 新增 it()——IP-0156 三份报告挂卡断言（soil-compaction@RN-109-1 / degree-sand@RN-109-2 / degree-ring@RN-109-3）+ 全局 default 恰一条保留断言（**TDD stash 红灯目击：种子 stash 下 1 failed → pop 转绿**）；②sand-14684「12 单值参数」IP-0156 专用分支——link 行数 1→4（default 1 + RN-109 作用域 3），断言无 RN-103-1 作用域（砂面不变）+ 全局 default 恰一条。seeds 全组 963/963 绿。
 

@@ -1508,7 +1508,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 758 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11 + 批R34批14 25181保水率×12)", () => {
+  it("row counts per standard pinned; tech-req total 792 (758 + 批R35 缺导入修复批 5101×5+11968×10+JGJ63×9+18046×1+25181×9=34) (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11 + 批R34批14 25181保水率×12)", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
@@ -1523,7 +1523,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB 1499.1-2024")).toBe(19); // 8 + 11（钢筋组导面批）
     expect(countFor("GB/T 14684-2022")).toBe(12); // 11 + 批R34人裁1 IP-0749 片状颗粒含量 §6.7×1
     expect(countFor("GB/T 14685-2022")).toBe(11); // 1 + 批AG IP-0177 表观密度 ≥2600（§6.7）+ 批R34批12 IP-0179 空隙率×3 + IP-0059 吸水率×3（表8/表9 可判面）+ 批R34人裁1 IP-0750 岩石抗压强度 表6×3
-    expect(countFor("GB/T 25181-2019")).toBe(22); // 批R12 10（表6 强度×7+表7 抗渗×3）+ 批R34批14 IP-0005 保水率×12（表5 湿拌×5+表10 干混×7 可判面）
+    expect(countFor("GB/T 25181-2019")).toBe(31); // 批R12 10（表6 强度×7+表7 抗渗×3）+ 批R34批14 IP-0005 保水率×12（表5 湿拌×5+表10 干混×7 可判面）+ 批R35 IP-0293×7/IP-0322×2 镜像面
     expect(countFor("JGJ 52")).toBe(1);
     expect(countFor("GB/T 50081-2019")).toBe(1);
     expect(countFor("GB/T 50082-2009")).toBe(1);
@@ -1532,7 +1532,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("TB 10424-2018")).toBe(15);
     expect(countFor("TB∕T 3275-2018")).toBe(20); // 全角 U+2215 码形对齐字典与挂链
     expect(countFor("GB/T 21372-2024")).toBe(3); // 批21372: 5.2.1.1 凝结×2 + 5.2.1.2 安定性×1（新标首入库）
-    expect(countFor("GB/T 18046-2017")).toBe(16); // 批R4 ×5 + 批R34批13 密度/比表面积×3/活性指数 7d·28d×6/玻璃体 ×11
+    expect(countFor("GB/T 18046-2017")).toBe(17); // 批R4 ×5 + 批R34批13 密度/比表面积×3/活性指数 7d·28d×6/玻璃体 ×11 + 批R35 IP-0566 初凝时间比 ×1
     expect(countFor("GB/T 13544-2011")).toBe(5); // 批R5: 表4 强度等级平均值行×5（新标首入库）
     expect(countFor("GB/T 21144-2023")).toBe(11); // 批R6: 表4 强度等级平均值行×8 + 批R34批15 IP-0059 吸水率×3（表5 A/B/C 三档）
     expect(countFor("GB 50119-2013")).toBe(4); // 批R7: 表7.3.1 含气量限值行×4（新标首入库）

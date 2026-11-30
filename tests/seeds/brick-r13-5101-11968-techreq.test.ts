@@ -1,5 +1,8 @@
 // 批R13（2026-11-21）双标同批 tech-req 首入库护栏：GB/T 5101-2017（烧结普通砖）
 // + GB/T 11968-2020（蒸压加气混凝土砌块），brick 域（R5 13544 先例同域）。
+// 批R35（2026-11-30）缺导入修复批镜像面 +15 行（5101 IP-0293×5 + 11968 IP-0293×5 +
+// IP-0586×5，同义镜像先行码先例 IP-0055≡IP-0293/IP-0189≡IP-0586）——形状由
+// 批R35-missing-import-techreq.test.ts 钉，本文件总数钉 21→31、形状断言收窄批R13 行。
 // 净导入面 21 行：
 //   5101 表3 强度等级×5（IP-0055 grade=MU30~MU10 平均值列 ≥30/25/20/15/10 MPa；
 //     fk 标准值列 22/18/14/10/6.5 单码双维挂账 13544 R5 先例同族）；
@@ -62,14 +65,16 @@ const by11968 = (param: string, grade: string) =>
   rows11968.find((r) => r.inspection_parameter_code === param && r.grade === grade);
 
 describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）", () => {
-  it("恰 21 行：5101×5 + 11968×16（净导入面钉死）", () => {
-    expect(rows5101.length).toBe(5);
-    expect(rows11968.length).toBe(16);
+  it("恰 31 行：5101×10 + 11968×26（批R13 净导入面 21 + 批R35 镜像面 15：5101 IP-0293×5 + 11968 IP-0293×5/IP-0586×5——本文件形状断言收窄批R13 行）", () => {
+    expect(rows5101.length).toBe(10);
+    expect(rows11968.length).toBe(26);
   });
 
-  it("5101 表3：grade=MU30~MU10 + min_value=[30,25,20,15,10]（IP-0055 平均值列；fk 列挂账）", () => {
+  it("5101 表3：grade=MU30~MU10 + min_value=[30,25,20,15,10]（IP-0055 平均值列；fk 列挂账；批R35 IP-0293 镜像行收窄在外另钉）", () => {
+    const ip0055 = rows5101.filter((x) => x.inspection_parameter_code === "IP-0055");
+    expect(ip0055.length).toBe(5);
     expect(
-      [...rows5101]
+      [...ip0055]
         .map((x) => x.grade)
         .sort()
         .reverse(),
@@ -81,7 +86,7 @@ describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）
       ["MU15", 15],
       ["MU10", 10],
     ] as const) {
-      const r = rows5101.find((x) => x.grade === grade);
+      const r = ip0055.find((x) => x.grade === grade);
       expect(r, `${grade} row missing`).toBeDefined();
       expect(r!.inspection_parameter_code).toBe("IP-0055");
       expect(r!.inspection_object_code).toBe(OBJ);
@@ -213,8 +218,8 @@ describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）
         r.sieve,
       ].join("|");
     const batchKeys = [...rows5101, ...rows11968].map(key);
-    expect(batchKeys.length).toBe(21);
-    expect(new Set(batchKeys).size).toBe(21);
+    expect(batchKeys.length).toBe(36); // 批R13 21 + 批R35 镜像 15
+    expect(new Set(batchKeys).size).toBe(36);
     const allKeys = new Set(techReqs.map(key));
     expect(allKeys.size).toBe(techReqs.length);
   });
