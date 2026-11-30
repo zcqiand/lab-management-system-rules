@@ -114,6 +114,7 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P4", "GB/T 15762-2020"],
   ["OBJ-SP01-P4", "GB/T 21144-2023"],
   ["OBJ-SP01-P4", "GB/T 24492-2009"],
+  ["OBJ-SP01-P4", "JC/T 746-2007"], // 批R39 改绑批（混凝土瓦正标入库，人裁拍板）
   ["OBJ-SP01-P4", "GB/T 25779 - 2010"],
   ["OBJ-SP01-P4", "GB/T 26538-2011"],
   ["OBJ-SP01-P4", "GB/T 5101-2017"],
@@ -206,7 +207,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     ).toEqual([]);
   });
 
-  it("JUDGMENT link set equals the post-clean snapshot anchor (103 pairs)", () => {
+  it("JUDGMENT link set equals the post-clean snapshot anchor (117 pairs)", () => {
     // 批R34 批2 +1（OBJ-SP01-P10-防水卷材 × GB 18173.1-2012 JUDGMENT）→ 104→105
     // 批R34 批4 +1（涂料 × 19250，人裁① 零树变更）→ 107→108
     // 批R34 批5 +1（涂料 × 23445，人裁① 零树变更）→ 108→109
@@ -215,7 +216,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批8 +1（卷材 × GB 18242-2008，人裁① 零树变更；legacy GB18242-2008 链 R14 保留在册不动）→ 112→113
     // 批R34人裁1 +4（⑤ JGJ 63 @ P5、⑦ 17431.1 @ P3-轻集料、21149 @ P4、18173.2 @ 涂料，
     // 判定依据挂链对象链背书随批）→ 113→117
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(117);
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(118);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -245,7 +246,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("total link rows pinned 207 (批R19 废止退役 200−8 + 批R27 挂链 +1 + 批R34批8 +1 + 批R34人裁1 背书 +4)", () => {
+  it("total link rows pinned 208 (批R19 废止退役 200−8 + 批R27 挂链 +1 + 批R34批8 +1 + 批R34人裁1 背书 +4 + 批R39 改绑批 JC/T 746 @ P4 +1)", () => {
     // 沿革：194 → 批R3 补链 1 → 195 → 批M 补链 4 → 199 → 批CE8 补链 1 → 200
     // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192
     // → 批R27（2026-11-27 人批）GB 55030-2022 @ P5 JUDGMENT 挂链 +1 → 193。
@@ -258,7 +259,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     // 批R34 批8 +1（GB 18242-2008 JUDGMENT：卷材，人裁① 零树变更）→ 203
     // 批R34人裁1 +4（⑤⑦ 判定依据挂链对象链背书：JGJ 63 @ P5、17431.1 @ P3-轻集料、
     // 21149 @ P4、18173.2 @ 涂料）→ 207
-    expect(objectStandards.length, "total object-standards rows").toBe(207);
+    expect(objectStandards.length, "total object-standards rows").toBe(208);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {

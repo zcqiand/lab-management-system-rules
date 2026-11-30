@@ -184,7 +184,9 @@ describe("批R31b：JG/T 494-2016 检测依据面 10 参数卡面补卡（人批
           `${c.param} 缺 ${c.code}@RN-103-1 link（got ${JSON.stringify(ls.map((l) => [l.param_interface_code, l.report_name_code]))}）`,
         );
       const wantTotal = GRAVEL_CARDS[c.param]
-        ? 5 // 2026-11-30 缺专属卡修复批：+RN-103-3 复用 +石子面 gravel-*@RN-103-2/4
+        ? c.param === "IP-0175"
+          ? 5 // 石子面两行（0175 坚固性不在轻集料引用面，批R39 不铺）
+          : 6 // 修复批：+RN-103-3 复用 +石子面两行；批R39 +RN-103-5 轻集料镜像复用
         : c.param === "IP-0185"
           ? 3 // 贝壳：+RN-103-3 复用（无石子面）
           : c.param === "IP-0183"

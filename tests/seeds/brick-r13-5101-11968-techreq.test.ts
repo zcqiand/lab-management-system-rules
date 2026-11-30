@@ -67,7 +67,7 @@ const by11968 = (param: string, grade: string) =>
 describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）", () => {
   it("恰 31 行：5101×10 + 11968×26（批R13 净导入面 21 + 批R35 镜像面 15：5101 IP-0293×5 + 11968 IP-0293×5/IP-0586×5——本文件形状断言收窄批R13 行）", () => {
     expect(rows5101.length).toBe(10);
-    expect(rows11968.length).toBe(26);
+    expect(rows11968.length).toBe(27); // 批R39 跨标委托 +1（IP-0587 表5 ≤20%）
   });
 
   it("5101 表3：grade=MU30~MU10 + min_value=[30,25,20,15,10]（IP-0055 平均值列；fk 列挂账；批R35 IP-0293 镜像行收窄在外另钉）", () => {
@@ -218,17 +218,17 @@ describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）
         r.sieve,
       ].join("|");
     const batchKeys = [...rows5101, ...rows11968].map(key);
-    expect(batchKeys.length).toBe(36); // 批R13 21 + 批R35 镜像 15
-    expect(new Set(batchKeys).size).toBe(36);
+    expect(batchKeys.length).toBe(37); // 批R13 21 + 批R35 镜像 15 + 批R39 IP-0587 +1
+    expect(new Set(batchKeys).size).toBe(37);
     const allKeys = new Set(techReqs.map(key));
     expect(allKeys.size).toBe(techReqs.length);
   });
 
-  it("source_hash 恰五组（5101 表3 / 11968 表4 pg6 / 表4(续) pg7 / 表6 / 6.4）", () => {
+  it("source_hash 恰六组（5101 表3 / 11968 表4 pg6 / 表4(续) pg7 / 表6 / 6.4 / 批R39 表5 pg7）", () => {
     const h5101 = new Set(rows5101.map((x) => x.source_hash));
     expect(h5101.size).toBe(1);
     const all = new Set([...rows5101, ...rows11968].map((x) => x.source_hash));
-    expect(all.size).toBe(5);
+    expect(all.size).toBe(6);
     // 表4 pg6：A1.5~A3.5 + B03~B06 同块；表4(续) pg7：A5.0 + B07 同块
     const pg6 = by11968("IP-0055", "A1.5")!.source_hash;
     expect(by11968("IP-0189", "B06")!.source_hash).toBe(pg6);

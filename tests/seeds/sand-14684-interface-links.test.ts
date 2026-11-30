@@ -93,13 +93,19 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
         );
         const gravel = GRAVEL_CARDS[p];
         if (gravel) {
-          // 六参数石子面：gravel-*@RN-103-2/4 + sand 两行 + default = 5 行
+          // 六参数石子面：gravel-*@RN-103-2/4 + sand 两行 + default = 5 行；
+          // 批R39：0171/0172/0177/0178/0179 五参数 +RN-103-5 轻集料镜像复用
+          //（0175 坚固性不在轻集料引用面，不铺）
           const gscoped = all.filter((l) => l.param_interface_code === gravel);
+          const wantG =
+            p === "IP-0175"
+              ? ["RN-103-2", "RN-103-4"]
+              : ["RN-103-2", "RN-103-4", "RN-103-5"];
           expect(
             gscoped.map((l) => l.report_name_code).sort(),
             `${p} 石子专用卡作用域`,
-          ).toEqual(["RN-103-2", "RN-103-4"]);
-          expect(all.length, `${p} link 行数`).toBe(5);
+          ).toEqual(wantG);
+          expect(all.length, `${p} link 行数`).toBe(p === "IP-0175" ? 5 : 6);
         } else if (p === "IP-0185") {
           expect(all.length, `${p} link 行数（贝壳无石子面）`).toBe(3);
         } else {
@@ -135,8 +141,9 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
       } else if (p === "IP-0059") {
         // 2026-11-30 缺专属卡修复批：吸水率卡 aggregate-water-absorption 四份
         // 砂石报告共用（RN-103-1/2/3/4）——公式同形（饱和面干/烘干），default
-        // 兜底保留供其余引用面（砌块 2542/4111 等）。
-        expect(all.length, `${p} link 行数`).toBe(5);
+        // 兜底保留供其余引用面。批R39 配置人裁批：+RN-103-5 轻集料 +
+        // RN-104-1..5 砖瓦墙板砌块五面（同卡复用，缺专属卡界面配置管线）。
+        expect(all.length, `${p} link 行数`).toBe(11);
         expect(
           all.filter((l) => l.param_interface_code === "default" && !l.report_name_code)
             .length,
@@ -146,11 +153,17 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
           .filter((l) => l.param_interface_code === "aggregate-water-absorption")
           .map((l) => l.report_name_code)
           .sort();
-        expect(scoped, `${p} 吸水率卡作用域四面`).toEqual([
+        expect(scoped, `${p} 吸水率卡作用域十面`).toEqual([
           "RN-103-1",
           "RN-103-2",
           "RN-103-3",
           "RN-103-4",
+          "RN-103-5",
+          "RN-104-1",
+          "RN-104-2",
+          "RN-104-3",
+          "RN-104-4",
+          "RN-104-5",
         ]);
       } else {
         expect(all.length, `${p} link 行数`).toBe(1);
