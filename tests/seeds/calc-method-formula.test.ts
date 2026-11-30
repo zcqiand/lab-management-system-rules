@@ -196,7 +196,11 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // 人批四裁挂判值标+全量一批，钉值/回归锚在 R33-b1-calc-backfill 护栏；
       // IP-0153/IP-0608 差值类不带旗标——人批豁免见 calc-method-non-negative）
       // → 102→118 / 13→19
-      expect(rows.length, `${name} 全文件行数`).toBe(118);
+      // 2026-11-30 缺专属卡修复批（人批扩 PK 连新卡批）：calc +2——IP-0059
+      // 吸水率 JG/T 494-2016 P3 细骨料 formula 行（obj-asc 选行面，钉值/回归锚
+      // 归 R31-494 护栏扩展）+ IP-0549 粉煤灰细度 GB/T 1596-2017 P7 formula 行
+      //（formula 面归 R33 std 豁免分管）→ 118→120（P2 域计数不变）
+      expect(rows.length, `${name} 全文件行数`).toBe(120);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(19);
     }
   });
@@ -227,6 +231,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     // 双面分护栏分管）；其余全域行 formula 非空仍必属本文件定稿参数。
     // 批R33 豁免（2026-11-28 人批四裁）：calc 回补批桶A 16 行 formula 面
     // 归 R33-b1-calc-backfill 护栏钉值（同 R31 先例，双面分护栏分管）。
+    // 2026-11-30 缺专属卡修复批：IP-0059@494 吸水率 formula 行并入 r31 豁免面
+    //（钉值/回归锚随批在 R31-494 护栏扩展 EXPECTED）；IP-0549@1596 行落 r33
+    // std 豁免面（GB/T 1596-2017 已在列），formula 钉值在批内 coverage 钉。
     const r33 = (r: ReturnType<typeof normalize>[number]) =>
       ["GB 1499.2-2024", "GB/T 51003-2014", "GB/T 1596-2017", "GB/T 18242-2025"].includes(
         r.standard,
@@ -236,6 +243,7 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       r.parameter !== undefined &&
       [
         "IP-0004",
+        "IP-0059",
         "IP-0171",
         "IP-0172",
         "IP-0175",

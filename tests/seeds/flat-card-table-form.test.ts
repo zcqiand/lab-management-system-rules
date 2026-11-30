@@ -96,8 +96,8 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
     // default=新卡被遮蔽（用户上屏验收发现）。其余 15 参数维持 default。
     // 2026-11-30 缺专属卡补绑批（完成度列口径 v3 落地面）：五参数挂现行 v2
     // 表格卡并同批摘 default（引用面仅 RN-101/RN-109-1，摘除无失卡面）；
-    // IP-0549 走 IP-0004 双 link 形状（RN-101 水泥面挂 cement-fineness，
-    // RN-107-2 粉煤灰面保留 default 兜底）。
+    // IP-0549 随缺专属卡修复批再翻面（RN-107-2 挂 flyash-sieve-fineness 真卡，
+    // default 摘除），断言见 IP-0549 专用分支。
     const F2_REALLOCATED: Record<string, string> = {
       "IP-0004": "cement-chem-chloride",
       "IP-0007": "cement-chem-alkali",
@@ -115,6 +115,10 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
       "IP-0551": "cement-setting-time",
       "IP-0552": "cement-soundness",
       "IP-0227": "soil-compaction",
+      // 2026-11-30 缺专属卡修复批：粉煤灰面三参数（路由值仅作分支入口，
+      // 断言见各专用分支）
+      "IP-0219": "flyash-water-demand-ratio",
+      "IP-0565": "flyash-oven-moisture",
     };
     const links = readSeed("inspection_param_interface_links.json") as Array<
       Record<string, unknown>
@@ -143,9 +147,10 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
             `${paramCode} 挂 sea-sand-chloride @ RN-103-1`,
           ).toBe(true);
         } else if (paramCode === "IP-0549") {
-          // 2026-11-30 补绑批：IP-0549 双 link——RN-101 水泥面挂
-          // cement-fineness 作用域行 + 粉煤灰 RN-107-2 面保留 default 兜底。
-          expect(all.length, `${paramCode} link 行数（双卡并存）`).toBe(2);
+          // 2026-11-30 缺专属卡修复批：RN-107-2 挂 flyash-sieve-fineness 真卡
+          //（45μm 筛析 formula 卡；收敛批旧码 flyash-fineness 已删不复活）——
+          // RN-101/RN-107-2 两面真卡齐，default 兜底随批摘除（批F2 无失卡面先例）。
+          expect(all.length, `${paramCode} link 行数（双面真卡）`).toBe(2);
           expect(
             all.some(
               (l) =>
@@ -155,8 +160,42 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
             `${paramCode} 挂 cement-fineness @ RN-101`,
           ).toBe(true);
           expect(
-            all.some((l) => l.param_interface_code === "default"),
-            `${paramCode} 保留 default（粉煤灰面兜底）`,
+            all.some(
+              (l) =>
+                l.param_interface_code === "flyash-sieve-fineness" &&
+                l.report_name_code === "RN-107-2",
+            ),
+            `${paramCode} 挂 flyash-sieve-fineness @ RN-107-2`,
+          ).toBe(true);
+        } else if (paramCode === "IP-0219") {
+          // 2026-11-30 缺专属卡修复批：IP-0219 仅 RN-107-2 引用且已挂
+          // flyash-water-demand-ratio 真卡（需水之比 formula 卡）——default 摘除。
+          expect(all.length, `${paramCode} link 行数（真卡齐面）`).toBe(1);
+          expect(all[0]!["param_interface_code"], `${paramCode} 挂卡`).toBe(
+            "flyash-water-demand-ratio",
+          );
+          expect(all[0]!["report_name_code"], `${paramCode} 作用域`).toBe("RN-107-2");
+        } else if (paramCode === "IP-0565") {
+          // 2026-11-30 缺专属卡修复批：RN-107-2 挂 flyash-oven-moisture 真卡
+          //（烘干法含水率 formula 卡）——RN-107-1（矿粉）面无卡，default 兜底
+          // 保留（双 link，IP-0549 批F2 先例形状）。
+          expect(all.length, `${paramCode} link 行数（双 link）`).toBe(2);
+          expect(
+            all.filter(
+              (l) =>
+                l.param_interface_code === "default" &&
+                !l.report_name_code &&
+                !l.inspection_standard_code,
+            ).length,
+            `${paramCode} default 兜底保留（RN-107-1 面）`,
+          ).toBe(1);
+          expect(
+            all.some(
+              (l) =>
+                l.param_interface_code === "flyash-oven-moisture" &&
+                l.report_name_code === "RN-107-2",
+            ),
+            `${paramCode} 挂 flyash-oven-moisture @ RN-107-2`,
           ).toBe(true);
         } else {
           expect(all.length, `${paramCode} link 行数`).toBe(1);

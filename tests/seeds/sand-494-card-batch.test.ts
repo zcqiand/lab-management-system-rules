@@ -96,6 +96,19 @@ const CARDS: Array<{
 const byCode = (code: string) =>
   interfaces.find((r) => r.code === code) as Row | undefined;
 
+// RN-103-3（普通混凝土用砂，JGJ 52）复用七卡的面（0182/0183/0680 不在其引用面）
+// 由 report-name-interface-coverage REUSE 表钉；本护栏只钉行数映射。
+
+// 石子面（RN-103-2/4 碎（卵）石）挂 gravel-* 域新卡——缺专属卡修复批
+const GRAVEL_CARDS: Record<string, string> = {
+  "IP-0171": "gravel-clay",
+  "IP-0172": "gravel-clay-lump",
+  "IP-0175": "gravel-soundness",
+  "IP-0177": "gravel-apparent-density",
+  "IP-0178": "gravel-bulk-density",
+  "IP-0179": "gravel-void-ratio",
+};
+
 describe("批R31b：JG/T 494-2016 检测依据面 10 参数卡面补卡（人批两答：10 张全补 + IP-0179 本卡直采）", () => {
   it("用例1：10 卡在册且 v1——单 table（rows=1，showLabel=false）+ req 列 + computed total 列", () => {
     const bad: string[] = [];
@@ -164,11 +177,21 @@ describe("批R31b：JG/T 494-2016 检测依据面 10 参数卡面补卡（人批
     for (const c of CARDS) {
       const ls = links.filter((l) => l.inspection_parameter_code === c.param);
       const rn = ls.filter((l) => l.param_interface_code === c.code);
-      if (rn.length !== 1 || rn[0]!["report_name_code"] !== "RN-103-1")
+      // RN-103-1 本域行恰一（复用面另有 RN-103-3 行，见 wantTotal 分支）
+      const rnLocal = rn.filter((l) => l.report_name_code === "RN-103-1");
+      if (rnLocal.length !== 1)
         bad.push(
           `${c.param} 缺 ${c.code}@RN-103-1 link（got ${JSON.stringify(ls.map((l) => [l.param_interface_code, l.report_name_code]))}）`,
         );
-      const wantTotal = c.param === "IP-0182" || c.param === "IP-0680" ? 1 : 2;
+      const wantTotal = GRAVEL_CARDS[c.param]
+        ? 5 // 2026-11-30 缺专属卡修复批：+RN-103-3 复用 +石子面 gravel-*@RN-103-2/4
+        : c.param === "IP-0185"
+          ? 3 // 贝壳：+RN-103-3 复用（无石子面）
+          : c.param === "IP-0183"
+            ? 2 // 轻物质：仅 RN-103-1 专属 + default（无复用/石子面）
+            : c.param === "IP-0182" || c.param === "IP-0680"
+              ? 1
+              : 2;
       if (ls.length !== wantTotal)
         bad.push(`${c.param} link 行数=${ls.length}（应恰 ${wantTotal}）`);
     }
@@ -178,15 +201,39 @@ describe("批R31b：JG/T 494-2016 检测依据面 10 参数卡面补卡（人批
     expect(bad, "10 参数 link 面").toEqual([]);
   });
 
-  it("用例4：IP-0577 双 link 不回归（particle-gradation@RN-103-1 + default 保留，不在本批面）", () => {
+  it("用例4：IP-0577 五 link（particle-gradation@RN-103-1 + @RN-103-3 复用 + gravel-particle-gradation@RN-103-2/4 + default 保留）", () => {
     const ls = links.filter((l) => l.inspection_parameter_code === "IP-0577");
-    expect(ls.length).toBe(2);
+    // 2026-11-30 缺专属卡修复批（扩 PK）：+RN-103-3 复用行 + 石子专用级配卡
+    // 两行（RN-103-2/4，挂账③收口）；default 兜底保留。
+    expect(ls.length).toBe(5);
     expect(
       ls.some(
         (l) =>
           l.param_interface_code === "particle-gradation" &&
           l.report_name_code === "RN-103-1",
       ),
+    ).toBe(true);
+    expect(
+      ls.some(
+        (l) =>
+          l.param_interface_code === "particle-gradation" &&
+          l.report_name_code === "RN-103-3",
+      ),
+      "RN-103-3 复用 particle-gradation",
+    ).toBe(true);
+    for (const rn of ["RN-103-2", "RN-103-4"]) {
+      expect(
+        ls.some(
+          (l) =>
+            l.param_interface_code === "gravel-particle-gradation" &&
+            l.report_name_code === rn,
+        ),
+        `${rn} 石子专用级配卡`,
+      ).toBe(true);
+    }
+    expect(
+      ls.some((l) => l.param_interface_code === "default" && !l.report_name_code),
+      "default 兜底保留",
     ).toBe(true);
   });
 

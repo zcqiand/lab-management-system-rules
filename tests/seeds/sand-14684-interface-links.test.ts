@@ -56,11 +56,13 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
     expect(missing, "无挂接参数（须补 link）").toEqual([]);
   });
 
-  it("12 单值参数挂卡面：3 参数仍全局 default 恰一条 + IP-0156 default 兜底/RN-109 作用域三行（含水率绑卡批）；8 参数批R31b 翻面=sand-*@RN-103-1 专属 + default 兜底恰两条（resolver scoped-priority 三层，专属恒优先）", () => {
+  it("12 单值参数挂卡面：3 参数仍全局 default 恰一条 + IP-0156 default 兜底/RN-109 作用域三行 + IP-0059 default 兜底/吸水率卡 RN-103 四行（缺专属卡修复批）；8 参数批R31b 翻面=sand-*@RN-103-1 专属 + @RN-103-3 复用 + 石子面 gravel-*（修复批）+ default 兜底（resolver scoped-priority 三层，专属恒优先）", () => {
     // 批R31b（2026-11-27 人批两答）裁④翻案：这 8 参数升级 sand-* F3 formula 卡
-    // （RN-103-1 作用域），default 兜底保留（其他报告面 RN-103-2/3/4/5/108-1
-    // 的兜底缺口回归防护）；IP-0182 硫酸盐硫化物/IP-0680 云母 原零 link 同批闭合
+    // （RN-103-1 作用域），default 兜底保留（其他报告面的兜底缺口回归防护）；
+    // IP-0182 硫酸盐硫化物/IP-0680 云母 原零 link 同批闭合
     // （junction 面外参数，见 sand-494-card-batch 护栏）。
+    // 2026-11-30 缺专属卡修复批：RN-103-3（普通混凝土用砂）复用同卡；碎（卵）石
+    // RN-103-2/4 挂 gravel-* 域新卡（六参数；轻物质/贝壳无石子面）。
     const R31B_CARDS: Record<string, string> = {
       "IP-0171": "sand-fines",
       "IP-0172": "sand-clay-lump",
@@ -71,13 +73,38 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
       "IP-0183": "sand-light-matter",
       "IP-0185": "sand-shell",
     };
+    const GRAVEL_CARDS: Record<string, string> = {
+      "IP-0171": "gravel-clay",
+      "IP-0172": "gravel-clay-lump",
+      "IP-0175": "gravel-soundness",
+      "IP-0177": "gravel-apparent-density",
+      "IP-0178": "gravel-bulk-density",
+      "IP-0179": "gravel-void-ratio",
+    };
     for (const p of SINGLE_VALUE) {
       const all = links.filter((l) => l.inspection_parameter_code === p);
       const card = R31B_CARDS[p];
       if (card) {
-        expect(all.length, `${p} link 行数`).toBe(2);
-        const scoped = all.find((l) => l.param_interface_code === card);
-        expect(scoped?.report_name_code, `${p} 专属卡作用域`).toBe("RN-103-1");
+        // RN-103-3 复用面七参数（0183 轻物质不在其引用面，仅本域行）
+        const wantScope = p === "IP-0183" ? ["RN-103-1"] : ["RN-103-1", "RN-103-3"];
+        const scoped = all.filter((l) => l.param_interface_code === card);
+        expect(scoped.map((l) => l.report_name_code).sort(), `${p} 专属卡作用域`).toEqual(
+          wantScope,
+        );
+        const gravel = GRAVEL_CARDS[p];
+        if (gravel) {
+          // 六参数石子面：gravel-*@RN-103-2/4 + sand 两行 + default = 5 行
+          const gscoped = all.filter((l) => l.param_interface_code === gravel);
+          expect(
+            gscoped.map((l) => l.report_name_code).sort(),
+            `${p} 石子专用卡作用域`,
+          ).toEqual(["RN-103-2", "RN-103-4"]);
+          expect(all.length, `${p} link 行数`).toBe(5);
+        } else if (p === "IP-0185") {
+          expect(all.length, `${p} link 行数（贝壳无石子面）`).toBe(3);
+        } else {
+          expect(all.length, `${p} link 行数（轻物质无复用/石子面）`).toBe(2);
+        }
         expect(
           all.some(
             (l) =>
@@ -105,6 +132,26 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
           ),
           `${p} 作用域仅 RN-109 面`,
         ).toBe(true);
+      } else if (p === "IP-0059") {
+        // 2026-11-30 缺专属卡修复批：吸水率卡 aggregate-water-absorption 四份
+        // 砂石报告共用（RN-103-1/2/3/4）——公式同形（饱和面干/烘干），default
+        // 兜底保留供其余引用面（砌块 2542/4111 等）。
+        expect(all.length, `${p} link 行数`).toBe(5);
+        expect(
+          all.filter((l) => l.param_interface_code === "default" && !l.report_name_code)
+            .length,
+          `${p} 全局 default 恰一条`,
+        ).toBe(1);
+        const scoped = all
+          .filter((l) => l.param_interface_code === "aggregate-water-absorption")
+          .map((l) => l.report_name_code)
+          .sort();
+        expect(scoped, `${p} 吸水率卡作用域四面`).toEqual([
+          "RN-103-1",
+          "RN-103-2",
+          "RN-103-3",
+          "RN-103-4",
+        ]);
       } else {
         expect(all.length, `${p} link 行数`).toBe(1);
         expect(all[0]!.param_interface_code, `${p} 挂卡`).toBe("default");
@@ -147,13 +194,35 @@ describe("建设用砂报告参数面 + JGJ 52 junction 挂卡（批R22b）", ()
     expect(missing, "报告参数引用无挂接").toEqual([]);
   });
 
-  it("批R22b 四参数 → 全局 default（恰好一条，无任何作用域）", () => {
+  it("批R22b 四参数挂卡面（缺专属卡修复批：IP-0442 +亚甲蓝卡@RN-103-1 作用域行，default 兜底保留；其余三参数仍全局 default 恰一条）", () => {
     for (const p of ["IP-0173", "IP-0174", "IP-0442", "IP-0561"]) {
       const all = links.filter((l) => l.inspection_parameter_code === p);
-      expect(all.length, `${p} link 行数`).toBe(1);
-      expect(all[0]!.param_interface_code, `${p} 挂卡`).toBe("default");
-      expect(all[0]!.report_name_code, `${p} 应无报告作用域`).toBeNull();
-      expect(all[0]!.inspection_standard_code, `${p} 应无标准作用域`).toBeNull();
+      if (p === "IP-0442") {
+        // 2026-11-30 缺专属卡修复批：sand-methylene-blue@RN-103-1 作用域行
+        expect(all.length, `${p} link 行数（default+专属）`).toBe(2);
+        expect(
+          all.some(
+            (l) =>
+              l.param_interface_code === "sand-methylene-blue" &&
+              l.report_name_code === "RN-103-1",
+          ),
+          `${p} 挂 sand-methylene-blue @ RN-103-1`,
+        ).toBe(true);
+        expect(
+          all.some(
+            (l) =>
+              l.param_interface_code === "default" &&
+              !l.report_name_code &&
+              !l.inspection_standard_code,
+          ),
+          `${p} default 兜底保留`,
+        ).toBe(true);
+      } else {
+        expect(all.length, `${p} link 行数`).toBe(1);
+        expect(all[0]!.param_interface_code, `${p} 挂卡`).toBe("default");
+        expect(all[0]!.report_name_code, `${p} 应无报告作用域`).toBeNull();
+        expect(all[0]!.inspection_standard_code, `${p} 应无标准作用域`).toBeNull();
+      }
     }
   });
 

@@ -158,6 +158,15 @@ const EXPECTED: Record<
     remarkProbe: "式(7)",
     cases: [{ ctx: { micaMass: 0.3, sampleMass: 15.0 }, expected: 2.0 }],
   },
+  // 14684 7.15 饱和面干法式形：W=(m1−m2)/m2×100（精确至 0.1%）——2026-11-30
+  // 缺专属卡修复批补行（obj-asc 选行面：P3 行须先于 P4 砌块 null 式行，砂石
+  // 四报告共用吸水率卡）
+  "IP-0059": {
+    formula: "(saturatedMass - dryMass) / dryMass * 100",
+    roundingRule: "精确至 0.1%",
+    remarkProbe: "饱和面干法",
+    cases: [{ ctx: { saturatedMass: 520.0, dryMass: 500.0 }, expected: 4.0 }],
+  },
 };
 
 const EXPECTED_PARAMS = Object.keys(EXPECTED).sort();
@@ -170,8 +179,8 @@ const r31Rows = () =>
       r.algorithm_type === "formula",
   );
 
-describe("批R31 引用展开：JG/T 494-2016 calc 12 行钉值面", () => {
-  it("用例1：12 行在册（obj/std/algorithm_type/conditions 旗标），IP-0004 双行并存", () => {
+describe("批R31 引用展开：JG/T 494-2016 calc 12+1 行钉值面（2026-11-30 缺专属卡修复批 +IP-0059）", () => {
+  it("用例1：13 行在册（obj/std/algorithm_type/conditions 旗标），IP-0004 双行并存", () => {
     const rows = r31Rows();
     expect(rows.map((r) => r.inspection_parameter_code).sort()).toEqual(EXPECTED_PARAMS);
     const bad: string[] = [];
@@ -235,11 +244,17 @@ describe("批R31 引用展开：JG/T 494-2016 calc 12 行钉值面", () => {
     expect(bad, "回归锚逐位等价").toEqual([]);
   });
 
-  it("用例4：remark 溯源面——引用展开真源（14684-2011 注日期冻结）+ 批R31 批记", () => {
+  it("用例4：remark 溯源面——引用展开真源（14684-2011 注日期冻结）+ 批R31 批记；IP-0059 走缺专属卡修复批批记", () => {
     const bad: string[] = [];
     for (const [param, exp] of Object.entries(EXPECTED)) {
       const row = r31Rows().find((r) => r.inspection_parameter_code === param);
       const remark = String(row?.remark ?? "");
+      if (param === "IP-0059") {
+        // 2026-11-30 缺专属卡修复批补行（非 R31 引用展开面）——批记与式形锚独立
+        if (!remark.includes("缺专属卡修复批")) bad.push(`${param} remark 缺修复批批记`);
+        if (!remark.includes("14684")) bad.push(`${param} remark 缺 14684 式形锚`);
+        continue;
+      }
       if (!remark.includes("14684-2011")) bad.push(`${param} remark 缺 14684-2011 真源`);
       if (!remark.includes(exp.remarkProbe))
         bad.push(`${param} remark 缺锚 ${exp.remarkProbe}`);

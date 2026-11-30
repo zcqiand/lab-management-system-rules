@@ -160,6 +160,88 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
     expect(generic.length, "IP-0156 全局 default 行数（其余引用面兜底）").toBe(1);
   });
 
+  it("RN-103/107 缺专属卡修复批五报告绑卡钉（2026-11-30 人批扩 PK：pi_links 作用域唯一四列化）", () => {
+    // 用户五报缺专属卡（RN-107-2/RN-103-2/RN-103-3/RN-103-4/RN-103-1）。
+    // RN-103-3（普通混凝土用砂）复用批R31b sand-* 卡（扩 PK 后同卡跨报告各挂
+    // 一行）；RN-103-2/4（碎（卵）石）挂 gravel-* 新卡；吸水率卡四份砂石报告
+    // 共用（公式同形）；RN-107-2（粉煤灰）挂掺合料域新卡。default 全保留。
+    const CASES: Array<[string, string[]]> = [
+      ["RN-103-1", ["IP-0059", "IP-0442"]],
+      [
+        "RN-103-2",
+        [
+          "IP-0059",
+          "IP-0171",
+          "IP-0172",
+          "IP-0175",
+          "IP-0177",
+          "IP-0178",
+          "IP-0179",
+          "IP-0577",
+        ],
+      ],
+      [
+        "RN-103-3",
+        [
+          "IP-0059",
+          "IP-0171",
+          "IP-0172",
+          "IP-0175",
+          "IP-0177",
+          "IP-0178",
+          "IP-0179",
+          "IP-0185",
+          "IP-0577",
+        ],
+      ],
+      [
+        "RN-103-4",
+        [
+          "IP-0059",
+          "IP-0171",
+          "IP-0172",
+          "IP-0175",
+          "IP-0177",
+          "IP-0178",
+          "IP-0179",
+          "IP-0577",
+        ],
+      ],
+      ["RN-107-2", ["IP-0219", "IP-0549", "IP-0565"]],
+    ];
+    for (const [rn, ips] of CASES) {
+      for (const ip of ips) {
+        const scoped = links.filter(
+          (l) =>
+            l.inspection_parameter_code === ip &&
+            l.report_name_code === rn &&
+            l.param_interface_code !== "default",
+        );
+        expect(scoped.length, `${rn} / ${ip} 作用域真卡行数（append 前必红）`).toBe(1);
+      }
+    }
+    // RN-103-3 八行复用绑定：sand-*/particle-gradation 同卡第二份报告
+    const REUSE: Array<[string, string]> = [
+      ["IP-0171", "sand-fines"],
+      ["IP-0172", "sand-clay-lump"],
+      ["IP-0175", "sand-soundness"],
+      ["IP-0177", "sand-apparent-density"],
+      ["IP-0178", "sand-bulk-density"],
+      ["IP-0179", "sand-void-ratio"],
+      ["IP-0185", "sand-shell"],
+      ["IP-0577", "particle-gradation"],
+    ];
+    for (const [ip, card] of REUSE) {
+      const row = links.find(
+        (l) =>
+          l.inspection_parameter_code === ip &&
+          l.param_interface_code === card &&
+          l.report_name_code === "RN-103-3",
+      );
+      expect(row, `RN-103-3 复用 ${card}（${ip}）`).toBeDefined();
+    }
+  });
+
   it("批R24 的 79 参数各恰一条全局 default link（无任何作用域）", () => {
     expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(79);
     for (const pc of BATCH_R24_PARAMS) {

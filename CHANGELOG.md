@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix(tests): **RN-103/107 缺专属卡修复批护栏改钉**（shared 扩 PK+新卡批同批）：coverage 新增五报告绑卡钉（RN-103-1 缺 2/RN-103-2 缺 8/RN-103-3 缺 9（八行复用 REUSE 表）/RN-103-4 缺 8/RN-107-2 缺 3，各恰 1 行作用域真卡）；sand-14684 R31b 八参数行数形状改钉（六参数 5 行=sand@103-1+@103-3+gravel@103-2/4+default、贝壳 3、轻物质 2）+ IP-0442 双行分支（default+亚甲蓝卡@RN-103-1）；sand-494 用例3 行数映射（GRAVEL_CARDS 6 参数→5）+用例3 本域行恰一改判 + 用例4 IP-0577 五行；R31-494 面扩 IP-0059（12+1 行，formula/回归锚/remark 批记分支）；calc-method-formula 用例2b 118→120 + 用例3 r31 豁免面 +IP-0059。
+
 - test(seeds): **RN-109 含水率绑卡批——coverage 新钉 + sand-14684 IP-0156 形状改钉（2026-11-30，shared 种子手术同批）**：shared +3 行 IP-0156→土工域作用域卡（详见 shared CHANGELOG RN-109 含水率绑卡批段）。改钉两件：①coverage 新增 it()——IP-0156 三份报告挂卡断言（soil-compaction@RN-109-1 / degree-sand@RN-109-2 / degree-ring@RN-109-3）+ 全局 default 恰一条保留断言（**TDD stash 红灯目击：种子 stash 下 1 failed → pop 转绿**）；②sand-14684「12 单值参数」IP-0156 专用分支——link 行数 1→4（default 1 + RN-109 作用域 3），断言无 RN-103-1 作用域（砂面不变）+ 全局 default 恰一条。seeds 全组 963/963 绿。
 
 - test(seeds): **RN-109-3 最大干密度绑卡批——coverage BATCH_R24_PARAMS 80→79 改钉（2026-11-30，shared 种子手术同批）**：shared 绑定 IP-0226→soil-compaction-degree-ring @ RN-109-3 + 同批摘 IP-0226 default 通用行（详见 shared CHANGELOG RN-109-3 最大干密度绑卡批段）——护栏用例「批R24 的 80 参数各恰一条全局 default link」红（IP-0226 全局 default 行数 0≠1），按批R34人裁1 删 IP-0564 先例将 IP-0226 移出清单（80→79，头注释记两笔摘除史：IP-0564 拆双码 / IP-0226 引用面全被作用域卡覆盖后 default 摘除）。PAIR_TOTAL 251 不动（report_name_parameters 零动）；seeds 全组 962/962 绿。
