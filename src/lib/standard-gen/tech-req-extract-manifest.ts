@@ -16,6 +16,8 @@ export interface RowSpec {
   unit?: string;
   valueType?: string;
   target?: string;
+  /** 描述性判定行（批R40）：manual=人工观测项；缺省 automatic */
+  judgmentMode?: string;
   clause: string;
   /** 引用 blockAnchors[].label */
   block: string;
@@ -230,6 +232,12 @@ export function validateManifest(input: unknown): ExtractManifest {
     for (const k of ["grade", "spec", "sieve", "unit", "valueType", "target"] as const) {
       const v = optStr(r, k);
       if (v !== undefined) row[k] = v;
+    }
+    const judgmentMode = optStr(r, "judgmentMode");
+    if (judgmentMode !== undefined) {
+      if (judgmentMode !== "manual" && judgmentMode !== "automatic")
+        fail(`${ctx} judgmentMode 白名单外: "${judgmentMode}"（manual|automatic）`);
+      row.judgmentMode = judgmentMode;
     }
     for (const k of ["min", "max"] as const) {
       const v = r[k];

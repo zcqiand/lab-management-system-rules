@@ -218,6 +218,30 @@ describe("runExtract 行发射", () => {
     expect(cs[0]!.row.value_type).toBe("string");
   });
 
+  it("①c judgmentMode 透传（批R40 描述性行：manual 行先例形状=eq+target_value+value_type string；缺省 automatic 不回归）", () => {
+    const m = JSON.parse(JSON.stringify(baseManifest)) as Record<string, unknown>;
+    (m as { rows: Record<string, unknown>[] }).rows = [
+      {
+        param: "IP-9001",
+        comparison: "eq",
+        target: "规定次数急冷急热循环后不出现炸裂、剥落及裂纹延长现象",
+        valueType: "string",
+        judgmentMode: "manual",
+        clause: "表7",
+        block: "p1",
+        anchorContains: "抗压强度按表1",
+      },
+    ];
+    const { candidates: cs } = run(m);
+    expect(cs[0]!.row.judgment_mode).toBe("manual");
+    expect(cs[0]!.row.target_value).toContain("不出现炸裂");
+    // 缺省回归：不带 judgmentMode 仍 automatic
+    const m2 = JSON.parse(JSON.stringify(m)) as { rows: Record<string, unknown>[] };
+    delete m2.rows[0]!.judgmentMode;
+    const { candidates: cs2 } = run(m2);
+    expect(cs2[0]!.row.judgment_mode).toBe("automatic");
+  });
+
   it("②区间行组 2×2 全发射、cmp=range、min≤max、grade/sieve 逐格", () => {
     const ranges = candidates.filter((c) => c.row.comparison === "range");
     expect(ranges).toHaveLength(4);

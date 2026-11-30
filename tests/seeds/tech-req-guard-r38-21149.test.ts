@@ -44,8 +44,8 @@ function pick(
 }
 
 describe("批R38-RN-104-3-GB/T 21149-2019烧结瓦tech-req判定面·抗弯曲性能 · GB/T 21149-2019 技术要求护栏", () => {
-  it("total=3", () => {
-    expect(techReqs).toHaveLength(3);
+  it("total=6（批R38 抗弯曲×3 + 批R40 描述性行×3：IP-0192 耐急冷急热 + IP-0195 抗冻慢冻/快冻）", () => {
+    expect(techReqs).toHaveLength(6);
   });
 
   it("全 OBJ", () => {

@@ -67,7 +67,7 @@ const by11968 = (param: string, grade: string) =>
 describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）", () => {
   it("恰 31 行：5101×10 + 11968×26（批R13 净导入面 21 + 批R35 镜像面 15：5101 IP-0293×5 + 11968 IP-0293×5/IP-0586×5——本文件形状断言收窄批R13 行）", () => {
     expect(rows5101.length).toBe(10);
-    expect(rows11968.length).toBe(27); // 批R39 跨标委托 +1（IP-0587 表5 ≤20%）
+    expect(rows11968.length).toBe(28); // 批R39 跨标委托 +1（IP-0587 表5 ≤20%）+ 批R40 描述性行 +1（IP-0195 表5 ≤5%）
   });
 
   it("5101 表3：grade=MU30~MU10 + min_value=[30,25,20,15,10]（IP-0055 平均值列；fk 列挂账；批R35 IP-0293 镜像行收窄在外另钉）", () => {
@@ -218,8 +218,8 @@ describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）
         r.sieve,
       ].join("|");
     const batchKeys = [...rows5101, ...rows11968].map(key);
-    expect(batchKeys.length).toBe(37); // 批R13 21 + 批R35 镜像 15 + 批R39 IP-0587 +1
-    expect(new Set(batchKeys).size).toBe(37);
+    expect(batchKeys.length).toBe(38); // 批R13 21 + 批R35 镜像 15 + 批R39 IP-0587 +1 + 批R40 IP-0195 +1
+    expect(new Set(batchKeys).size).toBe(38);
     const allKeys = new Set(techReqs.map(key));
     expect(allKeys.size).toBe(techReqs.length);
   });

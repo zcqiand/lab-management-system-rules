@@ -65,6 +65,8 @@ export interface EmitSpec {
   max?: number;
   unit?: string;
   valueType?: string;
+  /** 描述性判定行（批R40）：manual=人工观测项，不进自动判定链（manual 行先例 32 行形状） */
+  judgmentMode?: string;
   target?: string;
   grade?: string;
   sieve?: string;
@@ -164,7 +166,7 @@ function emitRow(m: ExtractManifest, spec: EmitSpec, src: CorpusBlock): TechReqC
       expression,
       unit: spec.unit ?? "",
       comparison,
-      judgment_mode: "automatic",
+      judgment_mode: spec.judgmentMode ?? "automatic",
       verification_status: "draft",
       clause: spec.clause,
       source_page: src.page,
