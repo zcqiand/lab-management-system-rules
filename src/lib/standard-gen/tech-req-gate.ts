@@ -206,7 +206,9 @@ export function runTechReqGate(
     const key = limitKey(row);
     const ratioExempt =
       (opts?.ratioParamAllowlist ?? []).includes(row.inspection_parameter_code) &&
-      /^[≥≤]\d+\.\d+$/.test(row.expression);
+      // 整数形状随批R38 放行（粒型系数 ≤2——extract 引擎去尾零；与 enrichNumericLimits
+      // 整数形状同宽，enrich 仍命中机读限值，runtime 判定链不断）
+      /^[≥≤]\d+(?:\.\d+)?$/.test(row.expression);
 
     // a 溯源：clause 非空 + source_page 数 + source_hash 非空
     if (

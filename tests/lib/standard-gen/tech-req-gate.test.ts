@@ -192,6 +192,18 @@ describe("runTechReqGate · sanity", () => {
     expect(firstAccepted(result).min_value).toBe(1.25);
   });
 
+  it("比值整数限值 unit 空、白名单内 → 过门且 max_value 机读（批R38：粒型系数 ≤2，引擎去尾零形状）", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ expression: "≤2", comparison: "≤", unit: "" }))],
+      [],
+      { ratioParamAllowlist: ["IP-0086"], domain: "rebar" },
+    );
+    expect(result.rejected).toHaveLength(0);
+    expect(result.accepted).toHaveLength(1);
+    // enrich 整数形状命中 → runtime 判定链限值就位
+    expect(firstAccepted(result).max_value).toBe(2);
+  });
+
   it("变体 expression（「≥ 400」带空格）整数限值 enrich 不命中 → SANITY_INVALID（暗门封堵）", () => {
     const result = runTechReqGate([cand(genRow({ expression: "≥ 400" }))], [], {
       domain: "rebar",
