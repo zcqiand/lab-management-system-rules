@@ -32,7 +32,9 @@ const PAIR_TOTAL = 251;
 // tensile-elongation/tensile-strength/solid-content 通用行摘 default，批R41 同款），
 // 删 IP-0003 后 71（2026-11-30 批R43 人裁 A 案——cement-mortar-strength-ratio
 // 直录卡「28d 抗压强度比 (%)」通用行摘 default，JGJ 63-2006 强度比试验；
-// IP-0564/IP-0226/IP-0003 三保留先例至此全部清账）
+// IP-0564/IP-0226/IP-0003 三保留先例至此全部清账），删 IP-0223 后 70
+//（2026-12-01 批R47 建筑砂浆缺专属卡批——mortar-consistency 纯 input 直录卡
+// 通用行摘 default；同批 IP-0177 挂 mortar-apparent-density 但不在本列）
 const BATCH_R24_PARAMS = [
   "IP-0005",
   "IP-0009",
@@ -77,7 +79,6 @@ const BATCH_R24_PARAMS = [
   "IP-0215",
   "IP-0220",
   "IP-0222",
-  "IP-0223",
   "IP-0293",
   "IP-0322",
   "IP-0327",
@@ -248,8 +249,8 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
     }
   });
 
-  it("批R24 的 71 参数各恰一条全局 default link（无任何作用域）", () => {
-    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(71);
+  it("批R24 的 70 参数各恰一条全局 default link（无任何作用域）", () => {
+    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(70);
     for (const pc of BATCH_R24_PARAMS) {
       const generic = links.filter(
         (l) =>

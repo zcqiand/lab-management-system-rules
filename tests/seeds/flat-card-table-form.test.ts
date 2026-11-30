@@ -231,4 +231,39 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
     expect(cols[0]!.label).toBe("技术要求");
     expect(cols[1]!.label).toBe("检测结果");
   });
+
+  // 批R47（2026-12-01）建筑砂浆缺专属卡批：IP-0223 稠度/mortar-consistency、
+  // IP-0177 表观密度/mortar-apparent-density 两张纯 input 直录卡（恰 1 input
+  // 列无 req 列——砂浆面无 tr 限值行，JGJ/T 70-2009 方法标无限值，cement-soundness
+  // 先例；表观密度不复用 sand/gravel 容量瓶法卡，字段语义错域）+ 通用行挂真卡摘
+  // default（r39/r41/r42b/r43 先例）。批R46 v3 全库对账唯一残面 RN-108-1 ×2 收口。
+  it("批R47：砂浆两直录卡 v1 纯 input 形 + 单条通用行摘 default", () => {
+    for (const code of ["mortar-consistency", "mortar-apparent-density"]) {
+      const i = byCode(code);
+      expect(i.version, `${code} 版本`).toBe(1);
+      const table = i.config.fields[0] as Record<string, unknown>;
+      expect(table.type, `${code} 表格形`).toBe("table");
+      expect(table.rows, `${code} 单行`).toBe(1);
+      const cols = table.columns as Col[];
+      expect(cols.length, `${code} 恰 1 列`).toBe(1);
+      expect(cols[0]!.mode, `${code} 纯 input 无 req 列`).toBe("input");
+    }
+    const links = readSeed("inspection_param_interface_links.json") as Array<
+      Record<string, unknown>
+    >;
+    const CASES: Array<[string, string]> = [
+      ["IP-0223", "mortar-consistency"],
+      ["IP-0177", "mortar-apparent-density"],
+    ];
+    for (const [paramCode, card] of CASES) {
+      const all = links.filter((l) => l.inspection_parameter_code === paramCode);
+      const generic = all.filter((l) => !l.report_name_code);
+      expect(generic.length, `${paramCode} 通用行数（恰 1，default 已摘）`).toBe(1);
+      expect(generic[0]!["param_interface_code"], `${paramCode} 挂卡`).toBe(card);
+      expect(
+        all.filter((l) => l.param_interface_code === "default").length,
+        `${paramCode} default 残留`,
+      ).toBe(0);
+    }
+  });
 });

@@ -119,7 +119,7 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
               !l.inspection_standard_code,
           ),
           `${p} default 兜底保留`,
-        ).toBe(true);
+        ).toBe(p !== "IP-0177"); // 批R47（2026-12-01）：IP-0177 挂 mortar-apparent-density 通用行（RN-108-1 砂浆面收口），全部引用面有真卡——default 摘除（r39/r41/r42b/r43 先例）；其余七参数兜底面不变
       } else if (p === "IP-0156") {
         // 2026-11-30 RN-109 含水率绑卡批：+RN-109-1/2/3 土工域作用域行
         //（soil-compaction/degree-sand/degree-ring）——砂面不变：无 RN-103-1
