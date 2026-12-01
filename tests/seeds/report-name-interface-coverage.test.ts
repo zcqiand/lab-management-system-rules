@@ -20,7 +20,7 @@ const readSeed = (name: string) =>
 
 // 钉面：报告名称×参数引用对全集 260（去重后；含已解析面——护栏守护的是全表面，
 // 不是只有缺口）。引用面扩容时随批改此数——改数即显式扩守护对象，禁止静默漂移。
-const PAIR_TOTAL = 251;
+const PAIR_TOTAL = 249;
 
 // 批R24 缺口调研的参数清单（批回归锚；硬编码显式钉，后续批次加 link 不动此列；
 // 原始 81，删 IP-0564 拆双码后 80（2026-11-29 批R34人裁1），删 IP-0226 后 79
@@ -34,11 +34,13 @@ const PAIR_TOTAL = 251;
 // 直录卡「28d 抗压强度比 (%)」通用行摘 default，JGJ 63-2006 强度比试验；
 // IP-0564/IP-0226/IP-0003 三保留先例至此全部清账），删 IP-0223 后 70
 //（2026-12-01 批R47 建筑砂浆缺专属卡批——mortar-consistency 纯 input 直录卡
-// 通用行摘 default；同批 IP-0177 挂 mortar-apparent-density 但不在本列）
+// 通用行摘 default；同批 IP-0177 挂 mortar-apparent-density 但不在本列），
+// 删 IP-0012 后 69（2026-12-01 批R49 重复条目退役——IP-0012 低温柔度与
+// IP-0022 低温柔性同语义重复（23445 remark 在册裁定在册码=IP-0022），
+// rnp/junction/default link/字典本体四行全摘，RN-110-4 缺导入转绿）
 const BATCH_R24_PARAMS = [
   "IP-0005",
   "IP-0009",
-  "IP-0012",
   "IP-0013",
   "IP-0014",
   "IP-0015",
@@ -249,8 +251,8 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
     }
   });
 
-  it("批R24 的 70 参数各恰一条全局 default link（无任何作用域）", () => {
-    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(70);
+  it("批R24 的 69 参数各恰一条全局 default link（无任何作用域）", () => {
+    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(69);
     for (const pc of BATCH_R24_PARAMS) {
       const generic = links.filter(
         (l) =>

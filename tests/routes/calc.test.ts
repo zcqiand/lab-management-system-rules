@@ -284,7 +284,7 @@ beforeAll(async () => {
     {
       id: REC_2,
       sampleId: SMP_1,
-      parameterCode: "IP-0012", // lab_test 全库零 calc 行（param-only 兜底也找不到）
+      parameterCode: "IP-0387", // lab_test 全库零 calc 行（param-only 兜底也找不到；原夹具 IP-0012 批R49 重复条目退役换码）
       standardCode: STD,
       ext: {},
       requirement: "-",

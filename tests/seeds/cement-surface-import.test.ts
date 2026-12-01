@@ -57,7 +57,7 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 665 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 9 批R34批8 wp 立码 + 2 批R34批9 wp 立码 + 2 批R34批10 wp 立码)", () => {
+  it("dictionary total pinned at 664 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 9 批R34批8 wp 立码 + 2 批R34批9 wp 立码 + 2 批R34批10 wp 立码 − 1 批R49 摘 IP-0012 重复条目退役)", () => {
     // 2026-11-20 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（GB/T 18242-2025，人批立码）→ 638→646
     // 2026-11-21 批F2：+29（646→675）；批F3 同日翻案撤码 → 675→646（中间量改卡字段键，非检测参数）
@@ -67,6 +67,7 @@ describe("cement surface import T1: new dictionary codes", () => {
     // 2026-11-29 批R34批8：IP-0736~0744 wp 域 9 参（GB 18242-2008 表2，随批立码）→ 652→661
     // 2026-11-29 批R34批9：IP-0745 脆性温度 ℃ / IP-0746 橡胶与金属粘合 wp 域 2 参（GB/T 18173.2-2014 表3，随批立码）→ 661→663
     // 2026-11-29 批R34批10：IP-0747 高温流淌性 / IP-0748 低温试验 wp 域 2 参（GB/T 18173.3-2014 表3，随批立码）→ 663→665
+    // 2026-12-01 批R49：IP-0012 低温柔度与 IP-0022 低温柔性同语义重复（remark 在册裁定），全摘退役 → 665→664
     expect(params.length).toBe(snapshot.parameters.total);
   });
 
