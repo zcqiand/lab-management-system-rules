@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+- fix(seeds): **批R53 IP-0584 清显批护栏随批（2026-12-01 用户裁「摘行清显」）**：coverage 三钉改——PAIR_TOTAL 249→**248**（rnp 摘 RN-104-1×IP-0584）/ BATCH_R24_PARAMS 摘 IP-0584 **69→68**+注释链（default link 同批摘；字典本体保留=sample_receipts 引用）/ it 标题 69→68。TDD 红目击 2F（PAIR_TOTAL+IP-0584 default 行数）→ 5/5 绿，seeds 全组 1088/1088；双库重浇 + seed:check clean + DB 探针（IP-0584 三表零残留+totals 248/94）→ v3 探针缺导入 **6→5**（RN-104-1 缺导入 5→4，IP-0584 出列）→ 门 exit 0。真源=shared 批R53 段；**15762 四参数缺面 dump 复核实锤**（220 块表块逐一过目，板材物理性能限值表整表未摄入库——等用户补灌）。
 - feat(standard-gen): **批R52-B 公式限值行导面批（2026-12-01 用户裁 B「判定链扩公式限值能力」）**：批R52 真分叉工程收口——机械门拒 3 公式档（SANITY_INVALID「≥undefined」）的根因=manifest 无公式表达式载体字段，emitRow ≥ 分支 `expression=comparison+String(spec.min)` 对 min 缺省产 "≥undefined"。本批扩产码（TDD 全程红目击→75/75 绿）：
   ①**manifest 三处同步**（批R40 指纹在册：接口+白名单拷贝+校验缺一即静默丢失）——`tech-req-extract-manifest.ts` RowSpec 加 `formula?`（公式表达式主体，不含 comparison 前缀）+ validateManifest 校验三连：formula 与 min/max 互斥（公式档无量值）/ formula 行须显式 `valueType="formula"`（禁静默 numeric——门 numeric 限值不变量按 value_type 分流）/ comparison 只配 ≥|≤。
   ②**pipeline 两处**——`tech-req-extract-pipeline.ts` EmitSpec 加 `formula?`（RowSpec→EmitSpec 走 `{...row}` 展开自动透传，rangeRows 组合格无此字段）+ emitRow 公式分支前置：`expression=comparison+spec.formula`、min/max 保持 null。
