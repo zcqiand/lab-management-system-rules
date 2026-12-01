@@ -70,7 +70,11 @@ function passesSampleFilter(row: TechReqRow, sample: CalcSample | undefined): bo
  * 样品过滤查询后内存过滤（裁定 3），TechReqLike Number() 映射原样。
  * 2026-11-25 人裁批：选行键改**判定依据** judgmentStandardCode（tech_req 的
  * judgment_standard_code）——不再硬绑试验方法标准；方法标准（GB/T 176 等）名下
- * 通常无限值行（限值挂产品标准 GB 175 等）。judgmentStandardCode 空 = 不查（undefined）。 */
+ * 通常无限值行（限值挂产品标准 GB 175 等）。judgmentStandardCode 空 = 不查（undefined）。
+ * 跨对象补查（2026-12-01 氧化镁事故收口）：method.obj 名下该判定依据**零行**时按
+ * param+判定依据跨对象补查（同参数可挂多对象——IP-0006 方法行只挂 P1、GB/T 23439
+ * 判定行只挂 P6，obj 硬绑 ⇒ 零行 ⇒ verdict 恒空）。只在 DB 零行时触发——
+ * 有行但被样品过滤排除仍 undefined（三氧化硫品种门控收口不回退）。 */
 export async function lookupTechReq(
   method: MethodRow,
   parameterCode: string,
@@ -78,6 +82,11 @@ export async function lookupTechReq(
   sample?: CalcSample,
 ): Promise<TechReqLike | undefined> {
   if (!judgmentStandardCode) return undefined;
+  const order = [
+    sql`case when ${inspectionTechnicalRequirements.verificationStatus} = 'verified' then 0 else 1 end`,
+    asc(inspectionTechnicalRequirements.sortOrder),
+    asc(inspectionTechnicalRequirements.inspectionObjectCode),
+  ];
   const rows = await db
     .select()
     .from(inspectionTechnicalRequirements)
@@ -91,11 +100,24 @@ export async function lookupTechReq(
         eq(inspectionTechnicalRequirements.judgmentStandardCode, judgmentStandardCode),
       ),
     )
-    .orderBy(
-      sql`case when ${inspectionTechnicalRequirements.verificationStatus} = 'verified' then 0 else 1 end`,
-      asc(inspectionTechnicalRequirements.sortOrder),
-    );
-  const tr = rows.filter((r) => passesSampleFilter(r, sample))[0];
+    .orderBy(...order);
+  const pool =
+    rows.length > 0
+      ? rows
+      : await db
+          .select()
+          .from(inspectionTechnicalRequirements)
+          .where(
+            and(
+              eq(inspectionTechnicalRequirements.inspectionParameterCode, parameterCode),
+              eq(
+                inspectionTechnicalRequirements.judgmentStandardCode,
+                judgmentStandardCode,
+              ),
+            ),
+          )
+          .orderBy(...order);
+  const tr = pool.filter((r) => passesSampleFilter(r, sample))[0];
   return tr
     ? {
         comparison: tr.comparison,

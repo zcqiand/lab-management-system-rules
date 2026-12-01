@@ -17,6 +17,7 @@ const OBJ_2 = "OBJ-PG-T-LOOKUP-B"; // 升序在后
 const PARAM = "IP-0387"; // 种子真行（junction SP07-P17 在，FK 必真）且种子/他测试零方法行——独占 (param,std) 维度防 vitest 并行互撞（原夹具 IP-0012 批R49 重复条目退役换码；IP-0009 与 routes/calc.test.ts 夹具同维度已被终审 Important-1 实锤 6/8 假红）
 const PARAM_B = "IP-0002"; // 空集面第二参数（种子真行）
 const STD = "GB 13788-2024";
+const STD_CROSS = "JC/T 600-2010"; // 真标准码（FK）；IP-0387 种子零判定行——补查面独占
 const BRAND_X = "BRAND-X";
 const BRAND_Y = "BRAND-Y";
 
@@ -137,6 +138,22 @@ beforeAll(async () => {
       brand: BRAND_Y,
       sortOrder: 1,
     },
+    {
+      // 跨对象补查面（2026-12-01 氧化镁实测事故）：IP-0006 方法行只挂 OBJ-SP01-P1，
+      // GB/T 23439-2017 判定行只挂 OBJ-SP01-P6——method.obj 名下零行须按
+      // param+判定依据跨对象补查，否则 verdict 恒空（结果照算、评定「——」）
+      inspectionObjectCode: OBJ_2,
+      inspectionParameterCode: PARAM,
+      judgmentStandardCode: STD_CROSS,
+      comparison: "≤",
+      maxValue: "5",
+      unit: "%",
+      valueType: "numeric",
+      judgmentMode: "automatic",
+      verificationStatus: "verified",
+      model: "M-CROSS",
+      sortOrder: 2,
+    },
   ]);
 });
 
@@ -206,5 +223,20 @@ describe("lookupTechReq（spec 裁定 3）", () => {
     const method = await selectCalcMethod(PARAM, STD);
     const req = await lookupTechReq(method!, PARAM_B, STD, { brand: BRAND_X });
     expect(req?.minValue).toBe(1);
+  });
+
+  it("method.obj 名下判定依据零行 → 跨对象补查命中他 obj 的判定行（2026-12-01 氧化镁事故收口）", async () => {
+    // 方法行在 OBJ_1（obj 升序首个），STD_CROSS 判定行只挂 OBJ_2——
+    // 旧实现 obj 硬绑 method.inspectionObjectCode ⇒ 零行 ⇒ verdict '' 恒空
+    const method = await selectCalcMethod(PARAM, STD);
+    const req = await lookupTechReq(method!, PARAM, STD_CROSS);
+    expect(req?.maxValue).toBe(5);
+    expect(req?.comparison).toBe("≤");
+  });
+
+  it("跨对象补查同样过样品过滤：他 obj 行非空维度不匹配 ⇒ 仍 undefined", async () => {
+    const method = await selectCalcMethod(PARAM, STD);
+    const req = await lookupTechReq(method!, PARAM, STD_CROSS, { model: "NO-SUCH" });
+    expect(req).toBeUndefined();
   });
 });
