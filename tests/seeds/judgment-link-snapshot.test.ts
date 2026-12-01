@@ -116,7 +116,7 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P4", "GB/T 15762-2020"],
   ["OBJ-SP01-P4", "GB/T 21144-2023"],
   ["OBJ-SP01-P4", "GB/T 24492-2009"],
-  ["OBJ-SP01-P4", "JC/T 746-2007"], // 批R39 改绑批（混凝土瓦正标入库，人裁拍板）
+  ["OBJ-SP01-P4", "JC/T 746-2023"], // 批R39 改绑入库 + 批R51 2026-12-01 作废处置人裁=升级 2007→2023（语料 172 块全标在库）
   ["OBJ-SP01-P4", "GB/T 25779 - 2010"],
   ["OBJ-SP01-P4", "GB/T 26538-2011"],
   ["OBJ-SP01-P4", "GB/T 5101-2017"],
