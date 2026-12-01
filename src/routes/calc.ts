@@ -47,12 +47,31 @@ const NEGATIVE_RESULT_ERROR = {
   message: "计算结果为负，物理量不可为负，请核对录入",
 } as const;
 
-/** ext（jsonb）→ 单组 context：只收 typeof number 且 finite 的键值。 */
+/** ext（jsonb）→ 单组 context：平袋只收 typeof number 且 finite 的键值；
+ * table 袋（批R56 totalTable 复现链修复：公式卡表字段存 ext.totalTable=
+ * {V44:[11]} 嵌套袋）袋内展开兜底——平袋直键优先（同则=nextjs formula-sources
+ * readCell：direct 命中不再看袋内），袋内值取行首元素（数组）/有限数值，
+ * 撞键不覆盖平键。 */
 function extToContext(ext: unknown): Record<string, number> {
   const ctx: Record<string, number> = {};
-  if (ext && typeof ext === "object") {
-    for (const [k, v] of Object.entries(ext as Record<string, unknown>)) {
-      if (typeof v === "number" && Number.isFinite(v)) ctx[k] = v;
+  if (!ext || typeof ext !== "object") return ctx;
+  const put = (k: string, v: unknown) => {
+    if (k in ctx) return;
+    if (typeof v === "number" && Number.isFinite(v)) ctx[k] = v;
+    else if (Array.isArray(v) && typeof v[0] === "number" && Number.isFinite(v[0])) {
+      ctx[k] = v[0];
+    }
+  };
+  const bag = ext as Record<string, unknown>;
+  for (const [k, v] of Object.entries(bag)) {
+    if (v && typeof v === "object" && !Array.isArray(v)) continue; // 袋后处理
+    put(k, v);
+  }
+  for (const v of Object.values(bag)) {
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      for (const [ik, iv] of Object.entries(v as Record<string, unknown>)) {
+        put(ik, iv);
+      }
     }
   }
   return ctx;

@@ -47,7 +47,9 @@ const REC_3 = "r2-calc-rec-3";
 const REC_4 = "r2-calc-rec-4";
 const REC_5 = "r2-calc-rec-5";
 const REC_6 = "r2-calc-rec-6";
-const REC_IDS = [REC_1, REC_2, REC_3, REC_4, REC_5, REC_6];
+const REC_7 = "r2-calc-rec-7";
+const REC_8 = "r2-calc-rec-8";
+const REC_IDS = [REC_1, REC_2, REC_3, REC_4, REC_5, REC_6, REC_7, REC_8];
 // 守卫夹具参数（2026-11-24 负值守卫批）：IP-0002/IP-0003 在 lab_test 种子有真行
 // （FK 必真），与 OBJ_A/OBJ_B + GB 13788-2024 组合不撞现行 PK。
 const NEG_PARAM = "IP-0002"; // method 行带 resultNonNegative 旗标
@@ -331,6 +333,30 @@ beforeAll(async () => {
       parameterCode: PARAM,
       standardCode: null,
       ext: { R1: 33, R2: 34, R3: 35 },
+      requirement: "-",
+      result: "-",
+      tenantId: "tenant-A",
+    },
+    {
+      // table 袋夹具（批R56 totalTable 复现链修复）：公式卡表字段存袋不存平键
+      // （nextjs ext.totalTable={V44:[11]} 真形状）→ 复现链须展开袋内行首元素
+      id: REC_7,
+      sampleId: SMP_1,
+      parameterCode: PARAM,
+      standardCode: STD,
+      ext: { totalTable: { R1: [33], R2: [34], R3: [35] } },
+      requirement: "-",
+      result: "-",
+      tenantId: "tenant-A",
+    },
+    {
+      // 平袋直键优先夹具（批R56 同则=nextjs readCell：direct 命中不再看袋内，
+      // 袋内撞键不覆盖平键）→ R1=33 非 99
+      id: REC_8,
+      sampleId: SMP_1,
+      parameterCode: PARAM,
+      standardCode: STD,
+      ext: { R1: 33, totalTable: { R1: [99], R2: [34], R3: [35] } },
       requirement: "-",
       result: "-",
       tenantId: "tenant-A",
@@ -779,6 +805,39 @@ describe("GET /api/calc/records/:recordId", () => {
       expect(body.verdict).toBe("不合格"); // 判据=接样单 judgment_basis[0]=JSTD_R → ≥34.5
     },
   );
+
+  fnTest(
+    ["M06.F10.I02"],
+    "table 袋记录复现（批R56 totalTable 修复）：ext 只有 totalTable 嵌套袋 → 袋内行首元素进 contexts 复现判定",
+    async () => {
+      // 旧行为（T_MgO 实锤挂账）：extToContext 只收平袋数值键 → totalTable
+      // 袋被整袋丢弃 → CONTEXT_KEY_MISSING / mean null / verdict ""
+      const res = await app.inject({
+        method: "GET",
+        url: `${BASE}/records/${REC_7}`,
+        headers: authz,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.strengths).toEqual([34]); // 袋内 R1:[33] R2:[34] R3:[35] → avg 34
+      expect(body.mean).toBe(34);
+      expect(body.errors).toEqual([]);
+      expect(body.verdict).toBe("合格"); // techReq OBJ_A+IP-0005+STD ≥30
+    },
+  );
+
+  it("table 袋撞键平袋直键优先（批R56 同则=nextjs readCell direct 命中不再看袋内）", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `${BASE}/records/${REC_8}`,
+      headers: authz,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    // R1 平键 33 胜袋内 [99] → (33+34+35)/3=34
+    expect(body.mean).toBe(34);
+    expect(body.verdict).toBe("合格");
+  });
 
   it("manual 直录记录复现（2026-11-25 人裁 A 批翻转旧 404 断言）：formula=null 行 → ext 数值单值复现 + 判定", async () => {
     // 旧行为：method 行 formula 空 → 404——直录参数 verdict 零产出路径。
