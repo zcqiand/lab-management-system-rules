@@ -63,6 +63,9 @@ export interface EmitSpec {
   comparison: string;
   min?: number;
   max?: number;
+  /** 公式表达式主体（批R52-B，不含 comparison 前缀）——公式档发射
+   * expression=comparison+formula、min/max null；与 RowSpec.formula 同名透传 */
+  formula?: string;
   unit?: string;
   valueType?: string;
   /** 描述性判定行（批R40）：manual=人工观测项，不进自动判定链（manual 行先例 32 行形状） */
@@ -137,7 +140,12 @@ function emitRow(m: ExtractManifest, spec: EmitSpec, src: CorpusBlock): TechReqC
   let expression: string;
   let minValue: number | null = null;
   let maxValue: number | null = null;
-  if (spec.comparison === "range") {
+  if (spec.formula !== undefined) {
+    // 公式档（批R52-B）：expression=comparison+公式原文，min/max 保持 null——
+    // value_type=formula 在机械门豁免 numeric 限值不变量；runtime autoVerdict
+    // 对 min/max null 行落 ""（人工判定面，不崩溃）
+    expression = `${comparison}${spec.formula}`;
+  } else if (spec.comparison === "range") {
     minValue = spec.min ?? null;
     maxValue = spec.max ?? null;
     expression = `${String(spec.min)}~${String(spec.max)}`;

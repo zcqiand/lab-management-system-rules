@@ -56,6 +56,28 @@ describe("validateManifest 合法面", () => {
     });
     expect(m.rangeRows[0]!.combos).toHaveLength(1);
   });
+
+  it("①c 合法公式行（formula+valueType=formula，min/max 缺省）通过且回读 formula（批R52-B）", () => {
+    const m = validateManifest({
+      ...baseManifest,
+      rows: [
+        {
+          param: "IP-9001",
+          comparison: "≥",
+          formula: "6b₁+200",
+          valueType: "formula",
+          unit: "N",
+          clause: "表1",
+          block: "t1",
+          anchorContains: "x",
+        },
+      ],
+    });
+    expect(m.rows[0]!.formula).toBe("6b₁+200");
+    expect(m.rows[0]!.valueType).toBe("formula");
+    expect(m.rows[0]!.min).toBeUndefined();
+    expect(m.rows[0]!.max).toBeUndefined();
+  });
 });
 
 describe("validateManifest 非法面", () => {
@@ -174,5 +196,84 @@ describe("validateManifest 非法面", () => {
   it("⑦非对象输入 → throw", () => {
     expect(() => validateManifest(null)).toThrow(/manifest: /);
     expect(() => validateManifest("nope")).toThrow(/manifest: /);
+  });
+
+  it("⑧公式行与 min 同给 → throw（公式档无量值，批R52-B）", () => {
+    expect(() =>
+      validateManifest({
+        ...baseManifest,
+        rows: [
+          {
+            param: "IP-9001",
+            comparison: "≥",
+            formula: "6b₁+200",
+            valueType: "formula",
+            min: 200,
+            unit: "N",
+            clause: "表1",
+            block: "t1",
+            anchorContains: "x",
+          },
+        ],
+      }),
+    ).toThrow(/manifest: .*formula/);
+    expect(() =>
+      validateManifest({
+        ...baseManifest,
+        rows: [
+          {
+            param: "IP-9001",
+            comparison: "≤",
+            formula: "4b₁",
+            valueType: "formula",
+            max: 5,
+            unit: "N",
+            clause: "表1",
+            block: "t1",
+            anchorContains: "x",
+          },
+        ],
+      }),
+    ).toThrow(/manifest: .*formula/);
+  });
+
+  it("⑧b 公式行缺 valueType=formula 声明（缺省或 numeric）→ throw（公式档显式声明，禁静默 numeric——否则门 numeric 不变量拒收或误放）", () => {
+    for (const valueType of [undefined, "numeric"]) {
+      const row: Record<string, unknown> = {
+        param: "IP-9001",
+        comparison: "≥",
+        formula: "6b₁+200",
+        unit: "N",
+        clause: "表1",
+        block: "t1",
+        anchorContains: "x",
+      };
+      if (valueType !== undefined) row.valueType = valueType;
+      expect(() => validateManifest({ ...baseManifest, rows: [row] })).toThrow(
+        /manifest: .*formula/,
+      );
+    }
+  });
+
+  it("⑧c 公式行 comparison eq/range → throw（公式档只配 ≥/≤）", () => {
+    for (const comparison of ["eq", "range"]) {
+      expect(() =>
+        validateManifest({
+          ...baseManifest,
+          rows: [
+            {
+              param: "IP-9001",
+              comparison,
+              formula: "6b₁+200",
+              valueType: "formula",
+              unit: "N",
+              clause: "表1",
+              block: "t1",
+              anchorContains: "x",
+            },
+          ],
+        }),
+      ).toThrow(/manifest: .*formula/);
+    }
   });
 });

@@ -218,6 +218,52 @@ describe("runExtract 行发射", () => {
     expect(cs[0]!.row.value_type).toBe("string");
   });
 
+  it("①d 公式行发射：expression=comparison+formula 原文、min/max null、value_type formula（批R52-B：JC/T 746 承载力公式档形状）", () => {
+    const m = JSON.parse(JSON.stringify(baseManifest)) as Record<string, unknown>;
+    (m as { rows: Record<string, unknown>[] }).rows = [
+      {
+        param: "IP-9001",
+        comparison: "≥",
+        formula: "6b₁+200",
+        valueType: "formula",
+        unit: "N",
+        clause: "表1",
+        block: "p1",
+        anchorContains: "云母",
+      },
+    ];
+    (m as { rangeRows: unknown[] }).rangeRows = [];
+    const { candidates: cs } = run(m);
+    expect(cs).toHaveLength(1);
+    const row = cs[0]!.row;
+    expect(row.expression).toBe("≥6b₁+200");
+    expect(row.value_type).toBe("formula");
+    expect(row.min_value).toBeNull();
+    expect(row.max_value).toBeNull();
+    expect(row.target_value).toBe("");
+    expect(row.unit).toBe("N");
+    expect(row.comparison).toBe("≥");
+  });
+
+  it("①e 旧形状不回归：≥+min 数值行仍走 min 路径（公式分支不得吃掉常量档）", () => {
+    const m = JSON.parse(JSON.stringify(baseManifest)) as Record<string, unknown>;
+    (m as { rows: Record<string, unknown>[] }).rows = [
+      {
+        param: "IP-9001",
+        comparison: "≥",
+        min: 2500,
+        unit: "kN",
+        clause: "7.2",
+        block: "p1",
+        anchorContains: "抗压强度按表1",
+      },
+    ];
+    const { candidates: cs } = run(m);
+    expect(cs[0]!.row.expression).toBe("≥2500");
+    expect(cs[0]!.row.min_value).toBe(2500);
+    expect(cs[0]!.row.value_type).toBe("numeric");
+  });
+
   it("①c judgmentMode 透传（批R40 描述性行：manual 行先例形状=eq+target_value+value_type string；缺省 automatic 不回归）", () => {
     const m = JSON.parse(JSON.stringify(baseManifest)) as Record<string, unknown>;
     (m as { rows: Record<string, unknown>[] }).rows = [

@@ -13,6 +13,11 @@ export interface RowSpec {
   comparison: string;
   min?: number;
   max?: number;
+  /** 公式表达式主体（批R52-B，不含 comparison 前缀，如 "6b₁+200"）：
+   * 公式档无量值——给 formula 时 min/max 须缺省、valueType 须显式 "formula"、
+   * comparison 只配 ≥/≤；发射面 expression=comparison+formula，门侧
+   * numeric 限值不变量按 value_type=formula 豁免 */
+  formula?: string;
   unit?: string;
   valueType?: string;
   target?: string;
@@ -244,6 +249,19 @@ export function validateManifest(input: unknown): ExtractManifest {
       if (v === undefined) continue;
       if (typeof v !== "number") fail(`${ctx} ${k} 须为数字`);
       row[k] = v;
+    }
+    const formula = optStr(r, "formula");
+    if (formula !== undefined) {
+      // 批R52-B 三处同步之校验处：公式档形状约束（互斥/显式声明/比较符白名单）
+      if (row.min !== undefined || row.max !== undefined)
+        fail(`${ctx} formula 与 min/max 互斥（公式档无量值，限值语义在表达式内）`);
+      if (row.valueType !== "formula")
+        fail(
+          `${ctx} formula 行须显式 valueType="formula"（禁静默 numeric——机械门 numeric 限值不变量按 value_type 分流）`,
+        );
+      if (comparison !== "≥" && comparison !== "≤")
+        fail(`${ctx} formula 只配 ≥/≤（comparison="${comparison}"）`);
+      row.formula = formula;
     }
     const normalize = optStr(r, "normalize");
     if (normalize !== undefined) row.normalize = normalize;

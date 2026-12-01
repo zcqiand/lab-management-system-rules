@@ -214,6 +214,46 @@ describe("runTechReqGate · sanity", () => {
   });
 });
 
+describe("runTechReqGate · 公式限值行（批R52-B：JC/T 746 承载力公式档）", () => {
+  // characterization：value_type=formula 行（expression 非数值形状、min/max null）
+  // 现行门即放行——post-enrich 不变量只压 numeric（tech-req-gate.ts VALUE_TYPES
+  // 含 formula、不变量条件 enriched.value_type === "numeric"）。本组钉死该豁免
+  // 语义不回归，防「公式行静默被拒/被当 numeric 缺限值」两个方向的漂移。
+  it("formula 行（≥6b₁+200，unit N）→ 过门且 min/max 保持 null", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ value_type: "formula", expression: "≥6b₁+200", unit: "N" }))],
+      [],
+      { domain: "ce" },
+    );
+    expect(result.rejected).toHaveLength(0);
+    expect(result.accepted).toHaveLength(1);
+    expect(firstAccepted(result).value_type).toBe("formula");
+    expect(firstAccepted(result).min_value).toBeNull();
+    expect(firstAccepted(result).max_value).toBeNull();
+    expect(firstAccepted(result).expression).toBe("≥6b₁+200");
+  });
+
+  it("同 expression 但 value_type 缺省 numeric → 仍 SANITY_INVALID（不变量只豁免显式公式声明）", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ expression: "≥6b₁+200", unit: "N" }))],
+      [],
+      { domain: "ce" },
+    );
+    expect(result.accepted).toHaveLength(0);
+    expect(firstRejection(result).reason).toBe("SANITY_INVALID");
+    expect(firstRejection(result).detail).toContain("≥6b₁+200");
+  });
+
+  it("formula 行缺 unit → 仍 SANITY_INVALID（unit 纪律不因公式行豁免）", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ value_type: "formula", expression: "≥4b₁", unit: "" }))],
+      [],
+      { domain: "ce" },
+    );
+    expect(firstRejection(result).reason).toBe("SANITY_INVALID");
+  });
+});
+
 describe("runTechReqGate · 置信", () => {
   it("LOW → CONFIDENCE_LOW 拒收", () => {
     const result = runTechReqGate([cand(genRow(), "LOW")], [], { domain: "rebar" });
