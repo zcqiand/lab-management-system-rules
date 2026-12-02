@@ -8,8 +8,12 @@
 // 批M（2026-11-27）产线整体迁移：本件双仓并存（复制非搬——nextjs 保留测试面
 // tests/helpers/shared-seeds 仍消费它），路径自锚，两仓同深度零改动。
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const scriptsDir = dirname(import.meta.url.replace(/^file:\/\/\//, ""));
+// fileURLToPath 是正解：手写 replace(/^file:\/\/\//) 在 POSIX（CI Linux）上把
+// file:///home/... 的三个斜杠全剥掉，scriptsDir 变相对路径，resolve 后拼出
+// cwd+绝对路径的双倍路径（2026-12-02 CI 实锤）；Windows 恰好不炸所以本地全绿。
+const scriptsDir = dirname(fileURLToPath(import.meta.url));
 /** 仓根 */
 export const REPO_ROOT = resolve(scriptsDir, "..");
 /** shared 仓根（suite workspace 兄弟仓，种子唯一源所在） */
