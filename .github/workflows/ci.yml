@@ -23,6 +23,12 @@ jobs:
           node-version: "22"
           cache: npm
 
+      # shared 仓作为 sibling 被 checkout（standard-gen 种子直读 ../lab-management-system-shared/
+      # seeds/...，批M 自 nextjs 迁入后 CI 必需；nextjs ci.yml 同款约定，multi-repo-family §2
+      # 强制 sibling 引用，不以包依赖 import）
+      - name: Checkout shared sibling
+        run: git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared
+
       - name: Install dependencies
         run: npm ci
 
