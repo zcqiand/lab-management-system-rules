@@ -48,6 +48,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # seed-db.mjs 落在 shared sibling 里跑，require('pg') 按 shared 的 package.json
+      # 解析——浅克隆无 node_modules，补装 shared 运行时依赖（pg/postgres/typespec 四件，
+      # --omit=dev 免 openapi-generator 等重件；本地能跑是因 shared 仓有全量 node_modules）
+      - name: Install shared sibling runtime deps
+        run: npm ci --omit=dev
+        working-directory: ../lab-management-system-shared
+
       - name: Schema bootstrap — shared drizzle 全链（0000 全量 + 0001..NNN 增量按序）
         # 全链彩排过（26 表零失败，_work/ci-schema-rehearsal.mjs）；0000 re-baseline
         # 停在 2026-11-10，其后 0015/0016 增量必须随链应用（lab-go 只挑 0000+0001 的
