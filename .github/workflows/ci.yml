@@ -106,6 +106,7 @@ jobs:
             --env LAB_JWT_SECRET=smoke-secret-0123456789abcdef-32bytes! \
             --env LAB_JWT_ISSUER=lab-management-system \
             --env LAB_JWT_TTL_SECONDS=3600 \
+            --env LAB_JWT_REFRESH_TTL_SECONDS=604800 \
             rules-smoke
           ok=""
           for i in $(seq 1 60); do
