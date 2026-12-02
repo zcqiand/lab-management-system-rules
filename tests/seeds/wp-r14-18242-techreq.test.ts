@@ -130,10 +130,10 @@ describe("批R14 tech-req 批护栏（GB/T 18242-2025 全面导 + GB18242-2008 �
 
   it("表2/表3：拉力 IP-0010 model×grade ≥500/800 N/50mm + 延伸率 IP-0044 ≥30/40/25/40 %", () => {
     for (const [model, grade, min] of [
-      ["SBS", "Ⅰ型", 500],
-      ["SBS", "Ⅱ型", 800],
-      ["APP", "Ⅰ型", 500],
-      ["APP", "Ⅱ型", 800],
+      ["弹性体改性沥青防水卷材 SBS", "Ⅰ型", 500],
+      ["弹性体改性沥青防水卷材 SBS", "Ⅱ型", 800],
+      ["塑性体改性沥青防水卷材 APP", "Ⅰ型", 500],
+      ["塑性体改性沥青防水卷材 APP", "Ⅱ型", 800],
     ] as const) {
       const r = by("IP-0010", { model, grade });
       expect(r, `拉力 ${model}${grade} missing`).toBeDefined();
@@ -143,10 +143,10 @@ describe("批R14 tech-req 批护栏（GB/T 18242-2025 全面导 + GB18242-2008 �
       expect(r!.judgment_mode).toBe("automatic");
     }
     for (const [model, grade, min] of [
-      ["SBS", "Ⅰ型", 30],
-      ["SBS", "Ⅱ型", 40],
-      ["APP", "Ⅰ型", 25],
-      ["APP", "Ⅱ型", 40],
+      ["弹性体改性沥青防水卷材 SBS", "Ⅰ型", 30],
+      ["弹性体改性沥青防水卷材 SBS", "Ⅱ型", 40],
+      ["塑性体改性沥青防水卷材 APP", "Ⅰ型", 25],
+      ["塑性体改性沥青防水卷材 APP", "Ⅱ型", 40],
     ] as const) {
       const r = by("IP-0044", { model, grade });
       expect(r, `延伸率 ${model}${grade} missing`).toBeDefined();
@@ -154,7 +154,7 @@ describe("批R14 tech-req 批护栏（GB/T 18242-2025 全面导 + GB18242-2008 �
       expect(r!.unit).toBe("%");
     }
     // APP 低柔 7℃→-7℃ OCR 负温号损形归一（MED 人看闸 remark 记依据）
-    const flex = by("IP-0022", { model: "APP", grade: "Ⅰ型" });
+    const flex = by("IP-0022", { model: "塑性体改性沥青防水卷材 APP", grade: "Ⅰ型" });
     expect(flex).toBeDefined();
     expect(String(flex!.remark)).toContain("-7");
   });
@@ -247,10 +247,10 @@ describe("批R14 tech-req 批护栏（GB/T 18242-2025 全面导 + GB18242-2008 �
     expect(by("IP-0014", { spec: "3mm" })!.target_value).toBe("0.2 MPa、120 min 不透水");
     expect(by("IP-0014", { spec: "4mm" })!.target_value).toBe("0.3 MPa、120 min 不透水");
     for (const [model, grade, temp] of [
-      ["SBS", "Ⅰ型", "90℃"],
-      ["SBS", "Ⅱ型", "105℃"],
-      ["APP", "Ⅰ型", "110℃"],
-      ["APP", "Ⅱ型", "130℃"],
+      ["弹性体改性沥青防水卷材 SBS", "Ⅰ型", "90℃"],
+      ["弹性体改性沥青防水卷材 SBS", "Ⅱ型", "105℃"],
+      ["塑性体改性沥青防水卷材 APP", "Ⅰ型", "110℃"],
+      ["塑性体改性沥青防水卷材 APP", "Ⅱ型", "130℃"],
     ] as const) {
       const r = by("IP-0021", { model, grade });
       expect(r, `耐热 ${model}${grade}`).toBeDefined();
@@ -341,7 +341,7 @@ describe("批R14 tech-req 批护栏（GB/T 18242-2025 全面导 + GB18242-2008 �
     expect(s25!.status).toBe("active");
   });
 
-  it("8 键唯一：批内无撞 + 与全库零撞 + source_hash 恰七组（T1/T2/T2B/T3/T3B/T4/C64）", () => {
+  it("9 键唯一：批内无撞 + 与全库零撞 + source_hash 恰七组（T1/T2/T2B/T3/T3B/T4/C64）", () => {
     const key = (r: Record<string, unknown>) =>
       [
         r.inspection_object_code,
@@ -352,6 +352,7 @@ describe("批R14 tech-req 批护栏（GB/T 18242-2025 全面导 + GB18242-2008 �
         r.spec,
         r.grade,
         r.sieve,
+        r.conditions,
       ].join("|");
     const batchKeys = rows.map(key);
     expect(batchKeys.length).toBe(38);

@@ -80,7 +80,7 @@ describe("GB/T 21372-2024 tech-req 批护栏", () => {
     expect(r!.source_page).toBe(6);
   });
 
-  it("8 键唯一：批内 (obj,param,std) 无撞 + 与全库零撞", () => {
+  it("9 键唯一：批内 (obj,param,std) 无撞 + 与全库零撞", () => {
     const key = (r: Record<string, unknown>) =>
       [
         r.inspection_object_code,
@@ -91,6 +91,7 @@ describe("GB/T 21372-2024 tech-req 批护栏", () => {
         r.spec,
         r.grade,
         r.sieve,
+        r.conditions,
       ].join("|");
     const batchKeys = rows.map(key);
     expect(new Set(batchKeys).size).toBe(batchKeys.length);

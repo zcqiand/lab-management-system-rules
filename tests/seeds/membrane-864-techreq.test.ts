@@ -54,10 +54,14 @@ describe("JC/T 864-2023 tech-req 批护栏", () => {
       ["IP-0017", 300, 500],
     ] as const) {
       const t = rows.find(
-        (x) => x.inspection_parameter_code === param && x.model === "T",
+        (x) =>
+          x.inspection_parameter_code === param &&
+          x.model === "聚合物乳液建筑防水涂料 T 型",
       );
       const g = rows.find(
-        (x) => x.inspection_parameter_code === param && x.model === "G",
+        (x) =>
+          x.inspection_parameter_code === param &&
+          x.model === "聚合物乳液建筑防水涂料 G 型",
       );
       expect(t, `${param} T row missing`).toBeDefined();
       expect(g, `${param} G row missing`).toBeDefined();
@@ -90,7 +94,7 @@ describe("JC/T 864-2023 tech-req 批护栏", () => {
     }
   });
 
-  it("8 键唯一：批内 (obj,param,std,model) 无撞 + 与全库零撞", () => {
+  it("9 键唯一：批内 (obj,param,std,model) 无撞 + 与全库零撞", () => {
     const key = (r: Record<string, unknown>) =>
       [
         r.inspection_object_code,
@@ -101,6 +105,7 @@ describe("JC/T 864-2023 tech-req 批护栏", () => {
         r.spec,
         r.grade,
         r.sieve,
+        r.conditions,
       ].join("|");
     const batchKeys = rows.map(key);
     expect(new Set(batchKeys).size).toBe(batchKeys.length);

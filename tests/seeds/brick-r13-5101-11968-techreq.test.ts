@@ -205,7 +205,7 @@ describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）
     ).toBe(true);
   });
 
-  it("8 键唯一：批内无撞 + 与全库零撞", () => {
+  it("9 键唯一：批内无撞 + 与全库零撞", () => {
     const key = (r: Record<string, unknown>) =>
       [
         r.inspection_object_code,
@@ -216,6 +216,7 @@ describe("批R13 双标 tech-req 批护栏（GB/T 5101-2017 + GB/T 11968-2020）
         r.spec,
         r.grade,
         r.sieve,
+        r.conditions,
       ].join("|");
     const batchKeys = [...rows5101, ...rows11968].map(key);
     expect(batchKeys.length).toBe(38); // 批R13 21 + 批R35 镜像 15 + 批R39 IP-0587 +1 + 批R40 IP-0195 +1

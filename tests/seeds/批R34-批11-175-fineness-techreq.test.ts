@@ -6,6 +6,10 @@
 // 人裁摘要（reportMeta.不导面）：IP-0007 碱含量=协商项无固定限值（excluded 在案）；8.7/8.8 为试验方法条款无限值面
 // 纪律注记：append-only 禁覆盖；手补断言写在文件尾 HANDWRITTEN(SLOT) 之后；
 //   表值 '<' 行发射面已归一 ≤（依据文本在种子 remark 尾部）。
+// 2026-12-02 水泥域维度重排批改钉：品种→model、代号→brand（用户裁定「品种放型号、
+// 代号放牌号、品种放等级删除、细度按型号配置」）——细度行原 grade=品种 合并形拆除，
+// 改 model 轴逐行：IP-0548 双行（硅酸盐+普通，比表面积覆盖普通=同日用户裁定）、
+// IP-0549 五行（普通/矿渣/粉煤灰/火山灰质/复合各一行）。pick 改按 model 锚。
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { OBJECT_STANDARDS_LINK_SEED_PATH, TECH_REQ_SEED_PATH } from "@scripts/seed-paths";
@@ -28,7 +32,7 @@ const objStandards = seedRows(OBJECT_STANDARDS_LINK_SEED_PATH).filter(
 
 function pick(
   param: string,
-  grade: string,
+  model: string,
   spec: string,
   sieve: string,
   clause: string,
@@ -36,7 +40,7 @@ function pick(
   return techReqs.find(
     (r) =>
       r["inspection_parameter_code"] === param &&
-      r["grade"] === grade &&
+      r["model"] === model &&
       r["spec"] === spec &&
       r["sieve"] === sieve &&
       r["clause"] === clause,
@@ -51,11 +55,21 @@ describe("批R34批11-175-细度面 · GB 175-2023 技术要求护栏", () => {
   it("全 OBJ（增量批：批行子面）", () => {
     const batchPicks = [
       pick("IP-0548", "硅酸盐水泥", "", "", "7.4.4"),
-      pick("IP-0549", "普通/矿渣/粉煤灰/火山灰质/复合硅酸盐水泥", "", "", "7.4.4"),
+      pick("IP-0548", "普通硅酸盐水泥", "", "", "7.4.4"),
+      ...[
+        "普通硅酸盐水泥",
+        "矿渣硅酸盐水泥",
+        "粉煤灰硅酸盐水泥",
+        "火山灰质硅酸盐水泥",
+        "复合硅酸盐水泥",
+      ].map((m) => pick("IP-0549", m, "", "", "7.4.4")),
     ].filter((r) => r !== undefined);
     for (const r of batchPicks) {
       expect(r["inspection_object_code"]).toBe(OBJ);
+      expect(r["grade"]).toBe("");
+      expect(r["brand"]).toBe("");
     }
+    expect(batchPicks).toHaveLength(7); // 2 + 5
   });
 
   it("standards 在册（JUDGMENT）", () => {
@@ -66,33 +80,37 @@ describe("批R34批11-175-细度面 · GB 175-2023 技术要求护栏", () => {
     ).toBe(true);
   });
 
-  it("IP-0548 硅酸盐水泥 @ 7.4.4", () => {
-    const r = pick("IP-0548", "硅酸盐水泥", "", "", "7.4.4");
-    expect(r).toBeDefined();
-    expect(r!["comparison"]).toBe("range");
-    expect(r!["min_value"]).toBe(300);
-    expect(r!["max_value"]).toBe(400);
-    expect(r!["expression"]).toBe("300~400");
-    expect(r!["unit"]).toBe("m²/kg");
-    expect(r!["value_type"]).toBe("numeric");
-    expect(r!["target_value"]).toBe("");
+  it("IP-0548 比表面积档双行（硅酸盐+普通）@ 7.4.4", () => {
+    for (const m of ["硅酸盐水泥", "普通硅酸盐水泥"]) {
+      const r = pick("IP-0548", m, "", "", "7.4.4");
+      expect(r, m).toBeDefined();
+      expect(r!["comparison"]).toBe("range");
+      expect(r!["min_value"]).toBe(300);
+      expect(r!["max_value"]).toBe(400);
+      expect(r!["expression"]).toBe("300~400");
+      expect(r!["unit"]).toBe("m²/kg");
+      expect(r!["value_type"]).toBe("numeric");
+      expect(r!["target_value"]).toBe("");
+    }
   });
 
-  it("IP-0549 普通/矿渣/粉煤灰/火山灰质/复合硅酸盐水泥 @ 7.4.4", () => {
-    const r = pick(
-      "IP-0549",
-      "普通/矿渣/粉煤灰/火山灰质/复合硅酸盐水泥",
-      "",
-      "",
-      "7.4.4",
-    );
-    expect(r).toBeDefined();
-    expect(r!["comparison"]).toBe("≥");
-    expect(r!["min_value"]).toBe(5);
-    expect(r!["expression"]).toBe("≥5");
-    expect(r!["unit"]).toBe("%");
-    expect(r!["value_type"]).toBe("numeric");
-    expect(r!["target_value"]).toBe("");
+  it("IP-0549 45μm 筛余档五行（每品种一行，不再多型号混一行）@ 7.4.4", () => {
+    for (const m of [
+      "普通硅酸盐水泥",
+      "矿渣硅酸盐水泥",
+      "粉煤灰硅酸盐水泥",
+      "火山灰质硅酸盐水泥",
+      "复合硅酸盐水泥",
+    ]) {
+      const r = pick("IP-0549", m, "", "", "7.4.4");
+      expect(r, m).toBeDefined();
+      expect(r!["comparison"]).toBe("≥");
+      expect(r!["min_value"]).toBe(5);
+      expect(r!["expression"]).toBe("≥5");
+      expect(r!["unit"]).toBe("%");
+      expect(r!["value_type"]).toBe("numeric");
+      expect(r!["target_value"]).toBe("");
+    }
   });
 });
 

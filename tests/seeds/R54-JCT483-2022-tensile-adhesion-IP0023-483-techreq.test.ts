@@ -4,6 +4,9 @@
 // 人裁摘要（reportMeta.axis）：应用类别（Q 渠道衬砌接缝用/G 管道接缝用）→ grade 维度；条件（标准条件/28d浸水后）×子项（最大拉伸强度/断裂伸长率）→ spec 维度；G 类 28d浸水后两格为『—』无指标不产行（表原文缺符非语料缺）
 // 人裁摘要（reportMeta.ruling）：2026-12-01 人裁：Q+G 全 6 行导面（AskUserQuestion 用户选定）
 // 人裁摘要（reportMeta.std_row）：JC/T 483-2022 不在 inspection_standards（tech-req 零悬挂引用纪律）——standards 种子行随批手写，sort_order=124（防水族 100-156 段内），name=聚硫建筑密封胶
+// 2026-12-02 JC/T 483 参数粒度拆分批（用户裁）：IP-0023 拉伸粘结性双子指标错挂拆码——
+// 最大拉伸强度新立 IP-0757（unit MPa）、断裂伸长率复用通用码 IP-0017（避免同语义双码）；
+// 试验条件（标准条件/28d浸水后）迁 conditions 轴、spec 归空。pick 实参随批改：参数码+条件值。
 // 纪律注记：append-only 禁覆盖；手补断言写在文件尾 HANDWRITTEN(SLOT) 之后；
 //   表值 '<' 行发射面已归一 ≤（依据文本在种子 remark 尾部）。
 import { readFileSync } from "node:fs";
@@ -26,6 +29,83 @@ const objStandards = seedRows(OBJECT_STANDARDS_LINK_SEED_PATH).filter(
   (r) => r["inspection_object_code"] === OBJ,
 );
 
+// 2026-12-02 卷材涂料规格轴批：试验条件值迁 conditions 轴、类别/型号值迁 model 轴
+//（pick 实参不变，按值分派查轴；spec 轴回归纯规格语义）
+const AXIS_CONDITIONS = new Set([
+  "20 min时",
+  "28d浸水后 断裂伸长率",
+  "28d浸水后 最大拉伸强度",
+  "上人屋面、停车场等外露通行部位",
+  "人工气候老化(1000h)",
+  "低温(-20℃)",
+  "初凝",
+  "加水搅拌后",
+  "加热处理(80℃,168h)",
+  "地下工程底板/仰拱部位",
+  "垂直",
+  "带涂层·混凝土",
+  "常温(23℃)",
+  "掺防水剂·混凝土",
+  "搅拌后20 min",
+  "无处理",
+  "无处理·热熔",
+  "无处理·焊接",
+  "无处理·胶粘",
+  "无处理·胶粘带",
+  "无处理·自粘",
+  "标准条件 断裂伸长率",
+  "标准条件 最大拉伸强度",
+  "桥梁、桥面等动态变形部位",
+  "氙弧灯处理",
+  "水平",
+  "泥沙污染表面",
+  "浸水保持率(23℃×168h)",
+  "浸水处理",
+  "浸水处理(168h)",
+  "浸水处理·热熔",
+  "浸水处理·焊接",
+  "浸水处理·胶粘",
+  "浸水处理·胶粘带",
+  "浸水处理·自粘",
+  "混凝土·去除涂层",
+  "混凝土·带涂层",
+  "潮湿基层",
+  "热处理",
+  "热处理(80℃,168h)",
+  "热处理·热熔",
+  "热处理·焊接",
+  "热处理·胶粘",
+  "热处理·胶粘带",
+  "热处理·自粘",
+  "热空气老化后",
+  "片材与片材·标准试验条件",
+  "砂浆·去除涂层",
+  "砂浆·带涂层",
+  "碱处理(0.1%NaOH+饱和Ca(OH)₂溶液,168h)",
+  "碱处理(168h)",
+  "紫外线处理",
+  "自粘层",
+  "自粘层·片材与水泥砂浆板·标准试验条件",
+  "自粘层·片材与水泥砂浆板·热空气老化后(80℃×168h)",
+  "自粘层·片材与片材·标准试验条件",
+  "自粘层·片材与片材·热空气老化后(80℃×168h)",
+  "自粘层·片材与铝板·标准试验条件",
+  "自粘层·片材与铝板·热空气老化后(80℃×168h)",
+  "酸处理(2%H₂SO₄溶液,168h)",
+  "高温(60℃)",
+  "标准条件",
+  "28d浸水后",
+]);
+
+const AXIS_MODEL = new Set([
+  "反应型",
+  "水乳型",
+  "聚合物水泥",
+  "针刺法钠基膨润土防水毯",
+  "覆膜法钠基膨润土防水毯",
+  "胶粘法钠基膨润土防水毯",
+]);
+
 function pick(
   param: string,
   grade: string,
@@ -33,11 +113,20 @@ function pick(
   sieve: string,
   clause: string,
 ): Record<string, unknown> | undefined {
+  const axis = AXIS_MODEL.has(spec)
+    ? "model"
+    : AXIS_CONDITIONS.has(spec)
+      ? "conditions"
+      : "spec";
   return techReqs.find(
     (r) =>
       r["inspection_parameter_code"] === param &&
       r["grade"] === grade &&
-      r["spec"] === spec &&
+      (axis === "model"
+        ? r["model"] === spec && r["spec"] === ""
+        : axis === "conditions"
+          ? r["conditions"] === spec && r["spec"] === ""
+          : r["spec"] === spec) &&
       r["sieve"] === sieve &&
       r["clause"] === clause,
   );
@@ -62,8 +151,8 @@ describe("R54-JCT483-2022-tensile-adhesion-IP0023 · JC/T 483-2022 技术要求�
     ).toBe(true);
   });
 
-  it("IP-0023 渠道衬砌接缝用（Q）/标准条件 最大拉伸强度 @ 表3", () => {
-    const r = pick("IP-0023", "渠道衬砌接缝用（Q）", "标准条件 最大拉伸强度", "", "表3");
+  it("IP-0757 渠道衬砌接缝用（Q）/标准条件（最大拉伸强度）@ 表3", () => {
+    const r = pick("IP-0757", "渠道衬砌接缝用（Q）", "标准条件", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≥");
     expect(r!["min_value"]).toBe(0.3);
@@ -73,8 +162,8 @@ describe("R54-JCT483-2022-tensile-adhesion-IP0023 · JC/T 483-2022 技术要求�
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0023 管道接缝用（G）/标准条件 最大拉伸强度 @ 表3", () => {
-    const r = pick("IP-0023", "管道接缝用（G）", "标准条件 最大拉伸强度", "", "表3");
+  it("IP-0757 管道接缝用（G）/标准条件（最大拉伸强度）@ 表3", () => {
+    const r = pick("IP-0757", "管道接缝用（G）", "标准条件", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≥");
     expect(r!["min_value"]).toBe(0.8);
@@ -84,8 +173,8 @@ describe("R54-JCT483-2022-tensile-adhesion-IP0023 · JC/T 483-2022 技术要求�
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0023 渠道衬砌接缝用（Q）/标准条件 断裂伸长率 @ 表3", () => {
-    const r = pick("IP-0023", "渠道衬砌接缝用（Q）", "标准条件 断裂伸长率", "", "表3");
+  it("IP-0017 渠道衬砌接缝用（Q）/标准条件（断裂伸长率）@ 表3", () => {
+    const r = pick("IP-0017", "渠道衬砌接缝用（Q）", "标准条件", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≥");
     expect(r!["min_value"]).toBe(300);
@@ -95,8 +184,8 @@ describe("R54-JCT483-2022-tensile-adhesion-IP0023 · JC/T 483-2022 技术要求�
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0023 管道接缝用（G）/标准条件 断裂伸长率 @ 表3", () => {
-    const r = pick("IP-0023", "管道接缝用（G）", "标准条件 断裂伸长率", "", "表3");
+  it("IP-0017 管道接缝用（G）/标准条件（断裂伸长率）@ 表3", () => {
+    const r = pick("IP-0017", "管道接缝用（G）", "标准条件", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≥");
     expect(r!["min_value"]).toBe(100);
@@ -106,8 +195,8 @@ describe("R54-JCT483-2022-tensile-adhesion-IP0023 · JC/T 483-2022 技术要求�
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0023 渠道衬砌接缝用（Q）/28d浸水后 最大拉伸强度 @ 表3", () => {
-    const r = pick("IP-0023", "渠道衬砌接缝用（Q）", "28d浸水后 最大拉伸强度", "", "表3");
+  it("IP-0757 渠道衬砌接缝用（Q）/28d浸水后（最大拉伸强度）@ 表3", () => {
+    const r = pick("IP-0757", "渠道衬砌接缝用（Q）", "28d浸水后", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≥");
     expect(r!["min_value"]).toBe(0.2);
@@ -117,8 +206,8 @@ describe("R54-JCT483-2022-tensile-adhesion-IP0023 · JC/T 483-2022 技术要求�
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0023 渠道衬砌接缝用（Q）/28d浸水后 断裂伸长率 @ 表3", () => {
-    const r = pick("IP-0023", "渠道衬砌接缝用（Q）", "28d浸水后 断裂伸长率", "", "表3");
+  it("IP-0017 渠道衬砌接缝用（Q）/28d浸水后（断裂伸长率）@ 表3", () => {
+    const r = pick("IP-0017", "渠道衬砌接缝用（Q）", "28d浸水后", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≥");
     expect(r!["min_value"]).toBe(200);

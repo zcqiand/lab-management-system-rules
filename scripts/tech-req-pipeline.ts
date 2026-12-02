@@ -8,14 +8,20 @@
 // → stderr + exit(1)（fail-fast，无 env 兜底）。
 // REQ-2026-039 T3：--write 落库后按三键补缺 JUDGMENT 挂链（挂链写失败同样
 // 非零退出报阻，判定行落库不回滚）；dry-run 只打印将补链清单零写入。
+// 2026-12-02 四码表接入：本批新落 TR 行 brand/model/grade/spec 非空值缺码表行
+// 即随批注册（名称=TR 值逐字，友好名「品种全名+代号」由 extract 端负责）；
+// dry-run 报告打印注册计划零写入，--write 有新增才回写四码表种子。
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
   OBJECT_STANDARDS_LINK_SEED_PATH,
+  SPECIMEN_DICT_SEED_PATHS,
   STANDARDS_SEED_PATH,
   TECH_REQ_SEED_PATH,
 } from "./seed-paths";
+import { planCatalogAutoRegistrations } from "../src/lib/standard-gen/catalog-auto-register";
+import type { CatalogDictRow } from "../src/lib/standard-gen/catalog-auto-register";
 import {
   runTechReqPipeline,
   type StandardsSeedRow,
@@ -83,6 +89,14 @@ const objectStandardLinks = readJson<ObjectStandardLinkRow[]>(
   OBJECT_STANDARDS_LINK_SEED_PATH,
   "挂链种子",
 );
+// 四码表随批自动注册（2026-12-02 用户指令）：读腿=brand/model/grade/spec 四表
+//（SPECIMEN_DICT_SEED_PATHS）——本批新落 TR 行四维非空值缺码表行即随批注册。
+const dictRows = {
+  models: readJson<CatalogDictRow[]>(SPECIMEN_DICT_SEED_PATHS.models, "型号码表种子"),
+  grades: readJson<CatalogDictRow[]>(SPECIMEN_DICT_SEED_PATHS.grades, "等级码表种子"),
+  specs: readJson<CatalogDictRow[]>(SPECIMEN_DICT_SEED_PATHS.specs, "规格码表种子"),
+  brands: readJson<CatalogDictRow[]>(SPECIMEN_DICT_SEED_PATHS.brands, "牌号码表种子"),
+};
 // 账 21 前置护栏（批 R2）：补链 pair 引用的标准码必须在标准字典在册——
 // 码不在字典即 fail-fast（禁挂新错位链）。
 const knownStandardCodes = new Set(standards.map((s) => s.code));
@@ -124,6 +138,20 @@ const linkPlan = ensureObjectStandardLinks(
   knownStandardCodes,
 );
 
+// 四码表随批自动注册计划（幂等纯函数）：appended = 本批新落行（pipeline
+// append-only 保序，retireSuperseded 不动既有段）→ rows.slice(currentRows.length)。
+// 名称原则=TR 值逐字（友好名「品种全名+代号」由 extract 端负责，导入端不猜）。
+const catalogPlan = planCatalogAutoRegistrations(
+  rows.slice(currentRows.length),
+  dictRows,
+  new Date().toISOString(),
+);
+const catalogTotal =
+  catalogPlan.models.length +
+  catalogPlan.grades.length +
+  catalogPlan.specs.length +
+  catalogPlan.brands.length;
+
 const reportMd = [
   "# tech-req:import 机械门报告",
   "",
@@ -137,6 +165,7 @@ const reportMd = [
   `- rejected: ${report.rejected.length}`,
   `- mode: ${write ? "WRITE（种子已回写）" : "DRY-RUN（种子未改）"}`,
   `- 挂链维护(JUDGMENT): 将补 ${linkPlan.added} 条 / 三键已在 ${linkPlan.skipped} 条`,
+  `- 四码表注册(brand/model/grade/spec): 将注册 ${catalogTotal} 行（名称=TR 值逐字，友好名由 extract 端负责）`,
   "",
   "## 拒收明细",
   "",
@@ -158,6 +187,21 @@ const reportMd = [
       ]
     : ["（无缺链，三键全在）"]),
   "",
+  "## 四码表随批注册计划（缺行才注册，名称=TR 值逐字）",
+  "",
+  ...(catalogPlan.registered.length
+    ? [
+        "| 维度 | 检测对象 | 注册名 | 码 |",
+        "|---|---|---|---|",
+        ...(["models", "grades", "specs", "brands"] as const).flatMap((file) =>
+          catalogPlan[file].map(
+            (r) =>
+              `| ${file} | ${r.inspection_object_code} | ${r.name.replace(/\|/g, "\\|")} | ${r.code} |`,
+          ),
+        ),
+      ]
+    : ["（无缺行，四码表全在）"]),
+  "",
 ].join("\n");
 
 mkdirSync(workDir, { recursive: true });
@@ -176,7 +220,7 @@ writeFileSync(
 
 console.log(reportMd);
 console.log(
-  `mode=${write ? "WRITE" : "DRY-RUN"} acceptedNew=${report.acceptedNew} skippedExisting=${report.skippedExisting} medCount=${report.medCount} retired=${report.retired} rejected=${report.rejected.length} linkAdd=${linkPlan.added} linkSkip=${linkPlan.skipped}`,
+  `mode=${write ? "WRITE" : "DRY-RUN"} acceptedNew=${report.acceptedNew} skippedExisting=${report.skippedExisting} medCount=${report.medCount} retired=${report.retired} rejected=${report.rejected.length} linkAdd=${linkPlan.added} linkSkip=${linkPlan.skipped} catalogAdd=${catalogTotal}`,
 );
 
 if (write) {
@@ -203,6 +247,21 @@ if (write) {
     console.log(`种子已回写: ${techReqSeedPath}`);
     if (linkResult.added > 0) {
       console.log(`挂链种子已回写: ${OBJECT_STANDARDS_LINK_SEED_PATH}`);
+    }
+    // 四码表随批回写（有新增才写；写失败非零退出报阻，fail-fast 禁静默吞）。
+    // 幂等：码确定性 + (对象,同名) 在册闸 → 重跑零新增零回写。
+    for (const file of ["models", "grades", "specs", "brands"] as const) {
+      const added = catalogPlan[file];
+      if (added.length === 0) continue;
+      const next = [...dictRows[file], ...added];
+      writeFileSync(
+        SPECIMEN_DICT_SEED_PATHS[file],
+        `${JSON.stringify(next, null, 2)}\n`,
+        "utf-8",
+      );
+      console.log(
+        `${file} 码表种子已回写(+${added.length}): ${SPECIMEN_DICT_SEED_PATHS[file]}`,
+      );
     }
   } catch (e) {
     fail(

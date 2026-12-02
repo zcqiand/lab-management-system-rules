@@ -3,7 +3,8 @@
 // 人裁摘要（reportMeta.人裁摘要）：批R34-批4（GB/T 19250-2013 聚氨酯防水涂料，防水族续）：四答——①聚氨酯防水涂料→防水涂料对象（零树变更）②表1+表2+表3 可判读面一起（表4 试件形状不导）③三值列带塌缩行判读全导（列归属记 remark）④表3 A类/B类→grade 轴（18173.1 FL/FF 先例）
 // 人裁摘要（reportMeta.真源锚定）：表1/表3=det-框（值-名粘连塌缩）；表2=det-框同行直读（移位解读得「耐冲击=无裂纹」矛盾已排除）；跨行锚=伸长率行+弯折行 || 拼接（-30℃ 无裂纹低温弯折性 4 行同文复现）；18259-2018 术语标已裁定跳过
 // 人裁摘要（reportMeta.参数取码）：在册复用 16（含处理轴 IP-0691/0693/0696 语义同源复用）+新码 12（IP-0706~0717）；处理后断裂伸长率=绝对值面→IP-0017+spec 轴（批R32 先例）
-// 人裁摘要（reportMeta.维度承载）：Ⅰ/Ⅱ/Ⅲ型+A类/B类+单/多组分=grade 轴；处理轴（热/碱/酸/人工气候）+工程条件+元素轴=spec 轴
+// 人裁摘要（reportMeta.维度承载）：Ⅰ/Ⅱ/Ⅲ型+A类/B类+单/多组分=grade 轴；处理轴（热/碱/酸/人工气候）+工程条件=spec→conditions 轴（2026-12-02 卷材涂料规格轴批）
+// 批注（2026-12-02 IP-0715 拆码批，用户裁）：表3 可溶性重金属按元素拆码 IP-0758~0761（铅/镉/铬/汞），元素出 spec 轴，IP-0715 摘码——原「元素轴=spec 轴」承载翻面
 // 人裁摘要（reportMeta.挂账注记）：硬度行/游离TDI 值缺失挂账；「无裂纹及变形」×2 归属三义歧挂账；表4 非限值面不导；表1 注a（流平性）注b（仅外露）入 remark
 // 纪律注记：append-only 禁覆盖；手补断言写在文件尾 HANDWRITTEN(SLOT) 之后；
 //   表值 '<' 行发射面已归一 ≤（依据文本在种子 remark 尾部）。
@@ -27,6 +28,83 @@ const objStandards = seedRows(OBJECT_STANDARDS_LINK_SEED_PATH).filter(
   (r) => r["inspection_object_code"] === OBJ,
 );
 
+// 2026-12-02 卷材涂料规格轴批：试验条件值迁 conditions 轴、类别/型号值迁 model 轴
+//（pick 实参不变，按值分派查轴；spec 轴回归纯规格语义）
+const AXIS_CONDITIONS = new Set([
+  "20 min时",
+  "28d浸水后 断裂伸长率",
+  "28d浸水后 最大拉伸强度",
+  "上人屋面、停车场等外露通行部位",
+  "人工气候老化(1000h)",
+  "低温(-20℃)",
+  "初凝",
+  "加水搅拌后",
+  "加热处理(80℃,168h)",
+  "地下工程底板/仰拱部位",
+  "垂直",
+  "带涂层·混凝土",
+  "常温(23℃)",
+  "掺防水剂·混凝土",
+  "搅拌后20 min",
+  "无处理",
+  "无处理·热熔",
+  "无处理·焊接",
+  "无处理·胶粘",
+  "无处理·胶粘带",
+  "无处理·自粘",
+  "标准条件 断裂伸长率",
+  "标准条件 最大拉伸强度",
+  "桥梁、桥面等动态变形部位",
+  "氙弧灯处理",
+  "水平",
+  "泥沙污染表面",
+  "浸水保持率(23℃×168h)",
+  "浸水处理",
+  "浸水处理(168h)",
+  "浸水处理·热熔",
+  "浸水处理·焊接",
+  "浸水处理·胶粘",
+  "浸水处理·胶粘带",
+  "浸水处理·自粘",
+  "混凝土·去除涂层",
+  "混凝土·带涂层",
+  "潮湿基层",
+  "热处理",
+  "热处理(80℃,168h)",
+  "热处理·热熔",
+  "热处理·焊接",
+  "热处理·胶粘",
+  "热处理·胶粘带",
+  "热处理·自粘",
+  "热空气老化后",
+  "片材与片材·标准试验条件",
+  "砂浆·去除涂层",
+  "砂浆·带涂层",
+  "碱处理(0.1%NaOH+饱和Ca(OH)₂溶液,168h)",
+  "碱处理(168h)",
+  "紫外线处理",
+  "自粘层",
+  "自粘层·片材与水泥砂浆板·标准试验条件",
+  "自粘层·片材与水泥砂浆板·热空气老化后(80℃×168h)",
+  "自粘层·片材与片材·标准试验条件",
+  "自粘层·片材与片材·热空气老化后(80℃×168h)",
+  "自粘层·片材与铝板·标准试验条件",
+  "自粘层·片材与铝板·热空气老化后(80℃×168h)",
+  "酸处理(2%H₂SO₄溶液,168h)",
+  "高温(60℃)",
+  "标准条件",
+  "28d浸水后",
+]);
+
+const AXIS_MODEL = new Set([
+  "反应型",
+  "水乳型",
+  "聚合物水泥",
+  "针刺法钠基膨润土防水毯",
+  "覆膜法钠基膨润土防水毯",
+  "胶粘法钠基膨润土防水毯",
+]);
+
 function pick(
   param: string,
   grade: string,
@@ -34,11 +112,20 @@ function pick(
   sieve: string,
   clause: string,
 ): Record<string, unknown> | undefined {
+  const axis = AXIS_MODEL.has(spec)
+    ? "model"
+    : AXIS_CONDITIONS.has(spec)
+      ? "conditions"
+      : "spec";
   return techReqs.find(
     (r) =>
       r["inspection_parameter_code"] === param &&
       r["grade"] === grade &&
-      r["spec"] === spec &&
+      (axis === "model"
+        ? r["model"] === spec && r["spec"] === ""
+        : axis === "conditions"
+          ? r["conditions"] === spec && r["spec"] === ""
+          : r["spec"] === spec) &&
       r["sieve"] === sieve &&
       r["clause"] === clause,
   );
@@ -105,10 +192,10 @@ describe("批R34-批4 · GB/T 19250-2013 技术要求护栏", () => {
       pick("IP-0713", "B类", "", "", "表3"),
       pick("IP-0714", "A类", "", "", "表3"),
       pick("IP-0714", "B类", "", "", "表3"),
-      pick("IP-0715", "", "铅Pb", "", "表3"),
-      pick("IP-0715", "", "镉Cd", "", "表3"),
-      pick("IP-0715", "", "铬Cr", "", "表3"),
-      pick("IP-0715", "", "汞Hg", "", "表3"),
+      pick("IP-0758", "", "", "", "表3"), // 2026-12-02 IP-0715 拆码批：可溶性铅
+      pick("IP-0759", "", "", "", "表3"), // 可溶性镉
+      pick("IP-0760", "", "", "", "表3"), // 可溶性铬
+      pick("IP-0761", "", "", "", "表3"), // 可溶性汞
     ].filter((r) => r !== undefined);
     for (const r of batchPicks) {
       expect(r["inspection_object_code"]).toBe(OBJ);
@@ -735,8 +822,8 @@ describe("批R34-批4 · GB/T 19250-2013 技术要求护栏", () => {
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0715 铅Pb @ 表3", () => {
-    const r = pick("IP-0715", "", "铅Pb", "", "表3");
+  it("IP-0758 可溶性铅 @ 表3（2026-12-02 IP-0715 拆码批）", () => {
+    const r = pick("IP-0758", "", "", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≤");
     expect(r!["max_value"]).toBe(90);
@@ -746,8 +833,8 @@ describe("批R34-批4 · GB/T 19250-2013 技术要求护栏", () => {
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0715 镉Cd @ 表3", () => {
-    const r = pick("IP-0715", "", "镉Cd", "", "表3");
+  it("IP-0759 可溶性镉 @ 表3（2026-12-02 IP-0715 拆码批）", () => {
+    const r = pick("IP-0759", "", "", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≤");
     expect(r!["max_value"]).toBe(75);
@@ -757,8 +844,8 @@ describe("批R34-批4 · GB/T 19250-2013 技术要求护栏", () => {
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0715 铬Cr @ 表3", () => {
-    const r = pick("IP-0715", "", "铬Cr", "", "表3");
+  it("IP-0760 可溶性铬 @ 表3（2026-12-02 IP-0715 拆码批）", () => {
+    const r = pick("IP-0760", "", "", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≤");
     expect(r!["max_value"]).toBe(60);
@@ -768,8 +855,8 @@ describe("批R34-批4 · GB/T 19250-2013 技术要求护栏", () => {
     expect(r!["target_value"]).toBe("");
   });
 
-  it("IP-0715 汞Hg @ 表3", () => {
-    const r = pick("IP-0715", "", "汞Hg", "", "表3");
+  it("IP-0761 可溶性汞 @ 表3（2026-12-02 IP-0715 拆码批）", () => {
+    const r = pick("IP-0761", "", "", "", "表3");
     expect(r).toBeDefined();
     expect(r!["comparison"]).toBe("≤");
     expect(r!["max_value"]).toBe(60);

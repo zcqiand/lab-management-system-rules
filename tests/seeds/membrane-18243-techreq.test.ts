@@ -50,7 +50,7 @@ describe("GB 18243-2008 tech-req 批护栏", () => {
 
   it("spec 面=[3mm..5mm]（尺寸面键）+ model 面=PY×3（胎基品种键；PYG 禁硬凑）+ min_value 面钉死", () => {
     expect([...rows].map((x) => x.spec).sort()).toEqual(["3mm", "4mm", "5mm"]);
-    expect(rows.every((x) => x.model === "PY")).toBe(true);
+    expect(rows.every((x) => x.model === "塑性体改性沥青防水卷材 PY")).toBe(true);
     expect(
       [...rows].map((x) => x.min_value).sort((a, b) => Number(a) - Number(b)),
     ).toEqual([2100, 2900, 3500]);
@@ -96,7 +96,7 @@ describe("GB 18243-2008 tech-req 批护栏", () => {
     }
   });
 
-  it("8 键唯一：批内 (obj,param,std,spec,model) 无撞 + 与全库零撞", () => {
+  it("9 键唯一：批内 (obj,param,std,spec,model) 无撞 + 与全库零撞", () => {
     const key = (r: Record<string, unknown>) =>
       [
         r.inspection_object_code,
@@ -107,6 +107,7 @@ describe("GB 18243-2008 tech-req 批护栏", () => {
         r.spec,
         r.grade,
         r.sieve,
+        r.conditions,
       ].join("|");
     const batchKeys = rows.map(key);
     expect(new Set(batchKeys).size).toBe(batchKeys.length);

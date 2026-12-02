@@ -262,7 +262,7 @@ describe("批R35 缺导入修复批 tech-req 护栏（净导入 34 行钉死）"
     }
   });
 
-  it("8 键唯一：批内无撞 + 与全库零撞", () => {
+  it("9 键唯一：批内无撞 + 与全库零撞", () => {
     const key = (r: Record<string, unknown>) =>
       [
         r.inspection_object_code,
@@ -273,6 +273,7 @@ describe("批R35 缺导入修复批 tech-req 护栏（净导入 34 行钉死）"
         r.spec,
         r.grade,
         r.sieve,
+        r.conditions,
       ].join("|");
     const batchKeys = rows.map(key);
     expect(new Set(batchKeys).size).toBe(batchKeys.length);

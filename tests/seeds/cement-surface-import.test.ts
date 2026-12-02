@@ -4,7 +4,7 @@
 // T3：终态护栏——①76 新行逐值关键面（真源 _work/surface/cement-terminal-values.md
 //     基准 + Task 2 candidates，fixture 钉死）②175 在库搭车面终态（人看闸裁决
 //     2026-11-16：氯离子 model 改空+品种注记；5 行 clause/page 补挂；D5 裁值
-//     42.5 3d 抗折 minValue 补实 4.0）③8 键唯一（批内唯一+与全库零撞）
+//     42.5 3d 抗折 minValue 补实 4.0）③9 键唯一（批内唯一+与全库零撞）
 //     ④绑定面零触碰+其余在库行抽锚深等零漂移。落库前本文件对旧形状必红。
 // 行形状逐键对齐批 200 行（IP-0590~0595）：code/name/unit/source_type/
 // sort_order/created_at/updated_at（2026-11-29 人裁删 raw_name/canonical_name/
@@ -100,6 +100,7 @@ type NewRowTuple = [
   string, // std
   string, // param
   string, // model
+  string, // brand
   string, // grade
   string, // sieve
   string, // comparison
@@ -116,6 +117,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0385",
+    "硅酸盐水泥",
     "P·I",
     "",
     "",
@@ -132,6 +134,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0385",
+    "硅酸盐水泥",
     "P·II",
     "",
     "",
@@ -148,6 +151,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0218",
+    "硅酸盐水泥",
     "P·I",
     "",
     "",
@@ -164,6 +168,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0218",
+    "硅酸盐水泥",
     "P·II",
     "",
     "",
@@ -180,6 +185,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0218",
+    "普通硅酸盐水泥",
     "P·O",
     "",
     "",
@@ -196,6 +202,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0008",
+    "硅酸盐水泥",
     "P·I",
     "",
     "",
@@ -212,6 +219,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0008",
+    "硅酸盐水泥",
     "P·II",
     "",
     "",
@@ -228,6 +236,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0008",
+    "普通硅酸盐水泥",
     "P·O",
     "",
     "",
@@ -244,6 +253,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0008",
+    "粉煤灰硅酸盐水泥",
     "P·F",
     "",
     "",
@@ -260,6 +270,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0008",
+    "火山灰质硅酸盐水泥",
     "P·P",
     "",
     "",
@@ -276,6 +287,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0008",
+    "复合硅酸盐水泥",
     "P·C",
     "",
     "",
@@ -292,6 +304,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0008",
+    "矿渣硅酸盐水泥",
     "P·S·A",
     "",
     "",
@@ -308,6 +321,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0008",
+    "矿渣硅酸盐水泥",
     "P·S·B",
     "",
     "",
@@ -324,6 +338,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0006",
+    "硅酸盐水泥",
     "P·I",
     "",
     "",
@@ -340,6 +355,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0006",
+    "硅酸盐水泥",
     "P·II",
     "",
     "",
@@ -356,6 +372,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0006",
+    "普通硅酸盐水泥",
     "P·O",
     "",
     "",
@@ -372,6 +389,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0006",
+    "矿渣硅酸盐水泥",
     "P·S·A",
     "",
     "",
@@ -388,6 +406,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0006",
+    "矿渣硅酸盐水泥",
     "P·S·B",
     "",
     "",
@@ -404,6 +423,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0006",
+    "粉煤灰硅酸盐水泥",
     "P·F",
     "",
     "",
@@ -420,6 +440,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0006",
+    "火山灰质硅酸盐水泥",
     "P·P",
     "",
     "",
@@ -436,6 +457,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0006",
+    "复合硅酸盐水泥",
     "P·C",
     "",
     "",
@@ -455,6 +477,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≥",
     45,
     null,
@@ -468,6 +491,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0551",
+    "硅酸盐水泥",
     "P·I",
     "",
     "",
@@ -484,6 +508,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0551",
+    "硅酸盐水泥",
     "P·II",
     "",
     "",
@@ -500,6 +525,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0551",
+    "普通硅酸盐水泥",
     "P·O",
     "",
     "",
@@ -516,6 +542,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0551",
+    "矿渣硅酸盐水泥",
     "P·S·A",
     "",
     "",
@@ -532,6 +559,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0551",
+    "矿渣硅酸盐水泥",
     "P·S·B",
     "",
     "",
@@ -548,6 +576,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0551",
+    "粉煤灰硅酸盐水泥",
     "P·F",
     "",
     "",
@@ -564,6 +593,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0551",
+    "火山灰质硅酸盐水泥",
     "P·P",
     "",
     "",
@@ -580,6 +610,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0551",
+    "复合硅酸盐水泥",
     "P·C",
     "",
     "",
@@ -596,6 +627,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0552",
+    "",
     "",
     "",
     "",
@@ -615,6 +647,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "eq",
     null,
     null,
@@ -628,6 +661,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0220",
+    "硅酸盐水泥",
     "P·I",
     "",
     "",
@@ -644,6 +678,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0220",
+    "硅酸盐水泥",
     "P·II",
     "",
     "",
@@ -663,6 +698,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≤",
     null,
     1,
@@ -676,6 +712,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0556",
+    "",
     "",
     "32.5",
     "",
@@ -693,6 +730,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0555",
     "",
+    "",
     "32.5",
     "",
     "≥",
@@ -708,6 +746,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0558",
+    "",
     "",
     "32.5",
     "",
@@ -725,6 +764,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0557",
     "",
+    "",
     "32.5",
     "",
     "≥",
@@ -740,6 +780,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0556",
+    "",
     "",
     "32.5R",
     "",
@@ -757,6 +798,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0555",
     "",
+    "",
     "32.5R",
     "",
     "≥",
@@ -773,6 +815,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0556",
     "",
+    "",
     "42.5R",
     "",
     "≥",
@@ -788,6 +831,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0555",
+    "",
     "",
     "42.5R",
     "",
@@ -805,6 +849,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0556",
     "",
+    "",
     "52.5",
     "",
     "≥",
@@ -820,6 +865,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0555",
+    "",
     "",
     "52.5",
     "",
@@ -837,6 +883,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0558",
     "",
+    "",
     "52.5",
     "",
     "≥",
@@ -852,6 +899,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0557",
+    "",
     "",
     "52.5",
     "",
@@ -869,6 +917,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0556",
     "",
+    "",
     "52.5R",
     "",
     "≥",
@@ -884,6 +933,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0555",
+    "",
     "",
     "52.5R",
     "",
@@ -901,6 +951,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0556",
     "",
+    "",
     "62.5",
     "",
     "≥",
@@ -917,6 +968,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB 175-2023",
     "IP-0555",
     "",
+    "",
     "62.5",
     "",
     "≥",
@@ -932,6 +984,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0556",
+    "",
     "",
     "62.5R",
     "",
@@ -948,6 +1001,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB 175-2023",
     "IP-0555",
+    "",
     "",
     "62.5R",
     "",
@@ -967,6 +1021,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≤",
     null,
     3.5,
@@ -983,6 +1038,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≤",
     null,
     0.1,
@@ -996,6 +1052,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 3183-2025",
     "IP-0217",
+    "",
     "",
     "",
     "80μm方孔筛",
@@ -1015,6 +1072,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≥",
     60,
     null,
@@ -1028,6 +1086,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 3183-2025",
     "IP-0551",
+    "",
     "",
     "",
     "",
@@ -1047,6 +1106,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "eq",
     null,
     null,
@@ -1060,6 +1120,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 3183-2025",
     "IP-0005",
+    "",
     "",
     "",
     "",
@@ -1077,6 +1138,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB/T 3183-2025",
     "IP-0588",
     "",
+    "",
     "12.5",
     "",
     "≥",
@@ -1092,6 +1154,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 3183-2025",
     "IP-0589",
+    "",
     "",
     "12.5",
     "",
@@ -1109,6 +1172,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "GB/T 3183-2025",
     "IP-0588",
     "",
+    "",
     "22.5",
     "",
     "≥",
@@ -1124,6 +1188,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 3183-2025",
     "IP-0589",
+    "",
     "",
     "22.5",
     "",
@@ -1143,6 +1208,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≤",
     null,
     1,
@@ -1156,6 +1222,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 2015-2017",
     "IP-0008",
+    "",
     "",
     "",
     "",
@@ -1175,6 +1242,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≤",
     null,
     10,
@@ -1188,6 +1256,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 2015-2017",
     "IP-0004",
+    "",
     "",
     "",
     "",
@@ -1207,6 +1276,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≤",
     null,
     0.6,
@@ -1220,6 +1290,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 2015-2017",
     "IP-0549",
+    "",
     "",
     "",
     "",
@@ -1239,6 +1310,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "eq",
     null,
     null,
@@ -1252,6 +1324,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 2015-2017",
     "IP-0550",
+    "",
     "",
     "",
     "",
@@ -1271,6 +1344,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
     "",
     "",
     "",
+    "",
     "≤",
     null,
     600,
@@ -1284,6 +1358,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 2015-2017",
     "IP-0597",
+    "白色硅酸盐水泥",
     "P·W-1",
     "",
     "",
@@ -1300,6 +1375,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 2015-2017",
     "IP-0597",
+    "白色硅酸盐水泥",
     "P·W-2",
     "",
     "",
@@ -1316,6 +1392,7 @@ const EXPECTED_NEW_ROWS: NewRowTuple[] = [
   [
     "GB/T 2015-2017",
     "IP-0062",
+    "",
     "",
     "",
     "",
@@ -1350,6 +1427,7 @@ const key8 = (r: Record<string, unknown>) =>
     r.spec,
     r.grade,
     r.sieve,
+    r.conditions,
   ].join("|");
 
 describe("cement surface import T3: 76 new rows terminal facets", () => {
@@ -1360,6 +1438,7 @@ describe("cement surface import T3: 76 new rows terminal facets", () => {
         std,
         param,
         model,
+        brand,
         grade,
         sieve,
         comp,
@@ -1377,10 +1456,11 @@ describe("cement surface import T3: 76 new rows terminal facets", () => {
           r.judgment_standard_code === std &&
           r.inspection_parameter_code === param &&
           r.model === model &&
+          r.brand === brand &&
           r.grade === grade &&
           r.sieve === sieve,
       );
-      const label = `${std}/${param}/model=${model}/grade=${grade}/sieve=${sieve}`;
+      const label = `${std}/${param}/model=${model}/brand=${brand}/grade=${grade}/sieve=${sieve}`;
       expect(hits.length, `${label} must appear exactly once`).toBe(1);
       const row = hits[0]!;
       expect(row.comparison, `${label} comparison`).toBe(comp);
@@ -1462,12 +1542,13 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 以落库行反查 8 键：76 新行按 fixture 命中的行即新行（obj/brand/spec 维度
     // 由 key8 从落库行取真源，fixture 只锚 std/param/model/grade/sieve 五维）。
     const newRows = EXPECTED_NEW_ROWS.map((t) => {
-      const [std, param, model, grade, sieve] = t;
+      const [std, param, model, brand, grade, sieve] = t;
       return techReqs.find(
         (r) =>
           r.judgment_standard_code === std &&
           r.inspection_parameter_code === param &&
           r.model === model &&
+          r.brand === brand &&
           r.grade === grade &&
           r.sieve === sieve,
       )!;
@@ -1509,19 +1590,19 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 847 (828 + 批R55 JG/T 169-2016 墙板表6 四参数×19) (822 + 批R54 JC/T 483-2022 密封胶表3 IP-0023×6: Q+G 全导) (813 + 批R52 JC/T 746-2023 承载力表3 IP-0090×9: 常量 6+公式档 3 value_type=formula) (811 + 批R50 下垂度 GB 50208 表A.3.2×2) (806 + 批R47 砂浆保塑时间 GB/T 25181 表9×5) (792 + 批R45 防水域缺导入 GB 50208×13+GB/T 326×1=14) (758 + 批R35 缺导入修复批 5101×5+11968×10+JGJ63×9+18046×1+25181×9=34) (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11 + 批R34批14 25181保水率×12)", () => {
+  it("row counts per standard pinned; tech-req total 852 (847 + 2026-12-02 水泥域维度重排批细度 2→7 ×5) (828 + 批R55 JG/T 169-2016 墙板表6 四参数×19) (822 + 批R54 JC/T 483-2022 密封胶表3 IP-0023×6: Q+G 全导) (813 + 批R52 JC/T 746-2023 承载力表3 IP-0090×9: 常量 6+公式档 3 value_type=formula) (811 + 批R50 下垂度 GB 50208 表A.3.2×2) (806 + 批R47 砂浆保塑时间 GB/T 25181 表9×5) (792 + 批R45 防水域缺导入 GB 50208×13+GB/T 326×1=14) (758 + 批R35 缺导入修复批 5101×5+11968×10+JGJ63×9+18046×1+25181×9=34) (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31 + 批R25 494×34 + 批R26 107×6 + 批R27 55030×9 + 批R34批8 18242×33 + 批R34批9 18173.2×10 + 批R34批10 18173.3×11 + 批R34批14 25181保水率×12)", () => {
     expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
-    expect(countFor("GB 175-2023")).toBe(76); // 58 + MgO 批 IP-0678/0679 各 8 行（品种矩阵镜像）+ 批R34批11 细度×2（IP-0548/0549 §7.4.4）
+    expect(countFor("GB 175-2023")).toBe(81); // 58 + MgO 批 IP-0678/0679 各 8 行（品种矩阵镜像）+ 批R34批11 细度×2（IP-0548/0549 §7.4.4）→ 2026-12-02 维度重排批细度 2→7（+5：IP-0548 拆硅酸盐+普通双行、IP-0549 拆五品种行）
     expect(countFor("GB/T 3183-2025")).toBe(20); // 8 + 12
     expect(countFor("GB/T 2015-2017")).toBe(23); // 12 + 11
-    expect(countFor("GB 1499.2-2024")).toBe(180); // 79 + 109 − 8 搭车删（钢筋组导面批 2026-11-16）
+    expect(countFor("GB 1499.2-2024")).toBe(360); // 79 + 109 − 8 搭车删（钢筋组导面批 2026-11-16）+ 180（2026-12-02 规格轴批：16 分段元组逐档展开 ×2 行族 1499.2 面 +180）
     expect(countFor("JC/T 600-2010")).toBe(25); // 23 + MgO 批 IP-0678/0679 各 1
     expect(countFor("GB/T 200-2025")).toBe(37); // 35 + MgO 批 IP-0678/0679 各 1
     expect(countFor("GB/T 1596-2017")).toBe(29); // CE7: 18 表1 + 10 表2 + 1 条款 6.4
     expect(countFor("GB/T 20065-2016")).toBe(29); // 20 + 9（钢筋组导面批）
-    expect(countFor("GB 1499.1-2024")).toBe(19); // 8 + 11（钢筋组导面批）
+    expect(countFor("GB 1499.1-2024")).toBe(34); // 8 + 11（钢筋组导面批）+ 15（2026-12-02 规格轴批：Φ6~14 段逐档展开 +15）
     expect(countFor("GB/T 14684-2022")).toBe(12); // 11 + 批R34人裁1 IP-0749 片状颗粒含量 §6.7×1
     expect(countFor("GB/T 14685-2022")).toBe(11); // 1 + 批AG IP-0177 表观密度 ≥2600（§6.7）+ 批R34批12 IP-0179 空隙率×3 + IP-0059 吸水率×3（表8/表9 可判面）+ 批R34人裁1 IP-0750 岩石抗压强度 表6×3
     expect(countFor("GB/T 25181-2019")).toBe(36); // 批R12 10（表6 强度×7+表7 抗渗×3）+ 批R34批14 IP-0005 保水率×12（表5 湿拌×5+表10 干混×7 可判面）+ 批R35 IP-0293×7/IP-0322×2 镜像面 + 批R47 IP-0583 保塑时间×5（表9 湿拌砂浆类别轴 spec=4/6/8/12/24h）
@@ -1567,13 +1648,14 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
       clause: "表1",
       source_page: 4,
       source_hash: "72688401d1907425",
-      brand: "32.5",
+      // 2026-12-02 水泥域维度重排批：强度等级 32.5 错挂牌号轴→grade 平移（brands 码表错位行随批删除）
+      brand: "",
       model: "",
-      grade: "",
+      grade: "32.5",
       spec: "",
       sieve: "",
       remark:
-        "龄期进参数名迁移批 2026-11-15：IP-0056+spec=3d → IP-0555（人批 2026-11-15）",
+        "龄期进参数名迁移批 2026-11-15：IP-0056+spec=3d → IP-0555（人批 2026-11-15）；2026-12-02 水泥域维度重排批（强度等级错挂牌号轴→grade 平移，brands 码表错位行随批删除）",
       sort_order: 394,
       created_at: "2026-11-14T01:36:53.976Z",
       updated_at: "2026-11-14T01:36:53.976Z",
@@ -1634,7 +1716,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
       created_at: "2026-11-15T14:52:40.146Z",
       updated_at: "2026-11-15T14:52:40.146Z",
     });
-    // ④ GB 1499.1-2024 IP-0153（钢筋域产物，range 行）
+    // ④ GB 1499.1-2024 IP-0153（钢筋域产物，range 行；2026-12-02 规格轴批后
+    // 原分段 spec=Φ6~12 元组逐档展开——锚取 Φ6 子行，限值/其余列零漂移）
     expect(anchor("IP-0153", "GB 1499.1-2024")).toEqual({
       inspection_object_code: "OBJ-SP01-P2",
       inspection_parameter_code: "IP-0153",
@@ -1655,9 +1738,10 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
       brand: "",
       model: "",
       grade: "",
-      spec: "Φ6~12",
+      spec: "Φ6",
       sieve: "",
-      remark: "重量偏差 ±5.5%（表 4钢筋实际重量与理论重量的允许偏差）",
+      remark:
+        "重量偏差 ±5.5%（表 4钢筋实际重量与理论重量的允许偏差）；2026-12-02 规格轴逐档展开批：原 spec=Φ6~12 按公称直径档展开（运行时 spec 严格等值匹配，样品选实值直径即命中）",
       sort_order: 534,
       created_at: "2026-11-15T01:00:51.197Z",
       updated_at: "2026-11-15T01:00:51.197Z",
@@ -1904,6 +1988,7 @@ describe("cement surface import CE7: 1596 tech-req limits (账 56)", () => {
         r.spec,
         r.grade,
         r.sieve,
+        r.conditions,
       ].join("|"),
     );
     expect(new Set(keys).size).toBe(29);

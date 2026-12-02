@@ -662,6 +662,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/print/render": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["Print_renderPrint"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/print/templates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["Print_listPrintTemplates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/print/templates/{code}/schema": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["Print_getPrintTemplateSchema"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/receipts": {
     parameters: {
       query?: never;
@@ -1838,6 +1886,60 @@ export interface components {
     };
     PermissionSet: {
       permissions: string[];
+    };
+    /** @description 字段键对账失败（缺键/多键对称差；400 锁形，附缺失键清单）。 */
+    PrintFieldSchemaMismatchError: {
+      /** @enum {string} */
+      code: "FIELD_SCHEMA_MISMATCH";
+      message: string;
+      /** @description 缺失键全量清单（fail-fast 先于渲染给全量对账） */
+      missingKeys: string[];
+    };
+    /** @description token 有效但缺 tenant_id claim（requireTenant 短路；403 锁形）。 */
+    PrintForbiddenError: {
+      /** @enum {string} */
+      code: "FORBIDDEN";
+      message: string;
+    };
+    /** @description render 请求体（A 案：fields 是不透明 map，键对账归服务端 400 对称差 fail-fast）。 */
+    PrintRenderRequest: {
+      /** @description 模板码（= 模板 PDF 文件名词干，如 "105"；未知 → 404 TEMPLATE_NOT_FOUND） */
+      templateCode: string;
+      /** @description 字段键值表：值 = string | number | (string|number)[]（值类型 A 案；boolean/null/object → 400） */
+      fields: {
+        [key: string]: string | number | (string | number)[];
+      };
+    };
+    /** @description 模板清单单条（manifest 四字段；version ≥1）。 */
+    PrintTemplateManifestItem: {
+      /** @description 模板码（渲染面唯一键） */
+      code: string;
+      /** @description 模板 PDF 文件名（RN templatePath 反查键） */
+      fileName: string;
+      /** @description 模板显示名 */
+      name: string;
+      /**
+       * Format: int32
+       * @description 模板版本（manifest 声明，≥1）
+       */
+      version: number;
+    };
+    /** @description 未知模板码（render/schema 共用；404 锁形）。 */
+    PrintTemplateNotFoundError: {
+      /** @enum {string} */
+      code: "TEMPLATE_NOT_FOUND";
+      message: string;
+    };
+    /** @description 模板字段键面（schema 端点响应；fieldKeys 启动期从 PDF AcroForm text 域派生，升序）。 */
+    PrintTemplateSchema: {
+      code: string;
+      fieldKeys: string[];
+    };
+    /** @description Bearer 缺失/无效/不可解析（resource server entry point；401 锁形）。 */
+    PrintUnauthorizedError: {
+      /** @enum {string} */
+      code: "UNAUTHORIZED";
+      message: string;
     };
     /** @enum {string} */
     QualificationLevel: "QUALIFIED" | "RESTRICTED";
@@ -4962,6 +5064,153 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  Print_renderPrint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PrintRenderRequest"];
+      };
+    };
+    responses: {
+      /** @description render 成功响应：application/pdf 二进制（拍平成品 PDF 字节流）。 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description 字段键对账失败（缺键/多键对称差；400 锁形，附缺失键清单）。 */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintFieldSchemaMismatchError"];
+        };
+      };
+      /** @description Bearer 缺失/无效/不可解析（resource server entry point；401 锁形）。 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintUnauthorizedError"];
+        };
+      };
+      /** @description token 有效但缺 tenant_id claim（requireTenant 短路；403 锁形）。 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintForbiddenError"];
+        };
+      };
+      /** @description 未知模板码（render/schema 共用；404 锁形）。 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintTemplateNotFoundError"];
+        };
+      };
+    };
+  };
+  Print_listPrintTemplates: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintTemplateManifestItem"][];
+        };
+      };
+      /** @description Bearer 缺失/无效/不可解析（resource server entry point；401 锁形）。 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintUnauthorizedError"];
+        };
+      };
+      /** @description token 有效但缺 tenant_id claim（requireTenant 短路；403 锁形）。 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintForbiddenError"];
+        };
+      };
+    };
+  };
+  Print_getPrintTemplateSchema: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintTemplateSchema"];
+        };
+      };
+      /** @description Bearer 缺失/无效/不可解析（resource server entry point；401 锁形）。 */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintUnauthorizedError"];
+        };
+      };
+      /** @description token 有效但缺 tenant_id claim（requireTenant 短路；403 锁形）。 */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintForbiddenError"];
+        };
+      };
+      /** @description 未知模板码（render/schema 共用；404 锁形）。 */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintTemplateNotFoundError"];
         };
       };
     };

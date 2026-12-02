@@ -38,7 +38,8 @@ const jctStrength = jctRows.filter((r) =>
   [...GENERIC_CODES, ...AGE_CODES].includes(r.inspection_parameter_code as string),
 );
 
-// 逐值基准（brief 断言 4 唯一真源）：brand → { 3d抗压, 28d抗压, 3d抗折, 28d抗折 }
+// 逐值基准（brief 断言 4 唯一真源）：grade → { 3d抗压, 28d抗压, 3d抗折, 28d抗折 }
+// （2026-12-02 水泥域维度重排批：强度等级值原错挂牌号轴，brand→grade 平移，用户裁定「TR 有引用面需要改到等级那边」）
 const VALUE_BASELINE: Record<string, Record<string, number>> = {
   "32.5": { "IP-0556": 11, "IP-0558": 32.5, "IP-0555": 2.5, "IP-0557": 5.5 },
   "32.5R": { "IP-0556": 16, "IP-0558": 32.5, "IP-0555": 3.5, "IP-0557": 5.5 },
@@ -70,14 +71,15 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
     ]);
   });
 
-  it("4. all 16 min_values pinned to the JC/T 600-2010 Table-1 baseline per brand", () => {
-    for (const [brand, byCode] of Object.entries(VALUE_BASELINE)) {
+  it("4. all 16 min_values pinned to the JC/T 600-2010 Table-1 baseline per grade（2026-12-02 brand→grade 平移）", () => {
+    for (const [grade, byCode] of Object.entries(VALUE_BASELINE)) {
       for (const [code, min] of Object.entries(byCode)) {
         const row = jctStrength.find(
-          (r) => r.brand === brand && r.inspection_parameter_code === code,
+          (r) => r.grade === grade && r.inspection_parameter_code === code,
         );
-        expect(row, `${brand} x ${code} row missing`).toBeDefined();
-        expect(row!.min_value, `${brand} x ${code} min_value`).toBe(min);
+        expect(row, `${grade} x ${code} row missing`).toBeDefined();
+        expect(row!.min_value, `${grade} x ${code} min_value`).toBe(min);
+        expect(row!.brand, `${grade} x ${code} brand 清空`).toBe("");
       }
     }
   });
@@ -141,6 +143,7 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
         r.spec,
         r.grade,
         r.sieve,
+        r.conditions,
       ].join("|"),
     );
     expect(new Set(keys).size).toBe(keys.length);
