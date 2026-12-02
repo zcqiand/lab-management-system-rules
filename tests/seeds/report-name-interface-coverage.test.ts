@@ -40,7 +40,10 @@ const PAIR_TOTAL = 248; // 批R53：摘 IP-0584@RN-104-1（用户裁定放弃导
 // rnp/junction/default link/字典本体四行全摘，RN-110-4 缺导入转绿），
 // 删 IP-0584 后 68（2026-12-01 批R53 清显批——用户裁定放弃导入的常驻 UI 面：
 // rnp RN-104-1 行 + default link 两行摘除、字典本体保留（sample_receipts 引用），
-// 批R49 IP-0012 同款形状、junction 本不在册零动）
+// 批R49 IP-0012 同款形状、junction 本不在册零动），
+// 删 IP-0023 后 67（2026-12-02 JC/T 483 拆码挂链收尾批——IP-0023 拆码→IP-0757
+// 最大拉伸强度（IP-0017 断裂伸长率复用通用码），四链面 rnp/junction×2/pi_links
+// default 随批换指 IP-0757，default link 一行随迁非摘除，故本列摘 IP-0023 出列）
 const BATCH_R24_PARAMS = [
   "IP-0005",
   "IP-0009",
@@ -53,7 +56,6 @@ const BATCH_R24_PARAMS = [
   "IP-0020",
   "IP-0021",
   "IP-0022",
-  "IP-0023",
   "IP-0025",
   "IP-0026",
   "IP-0027",
@@ -253,8 +255,8 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
     }
   });
 
-  it("批R24 的 68 参数各恰一条全局 default link（无任何作用域；批R53 摘 IP-0584 后）", () => {
-    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(68);
+  it("批R24 的 67 参数各恰一条全局 default link（无任何作用域；批R53 摘 IP-0584、拆码收尾批摘 IP-0023 后）", () => {
+    expect(BATCH_R24_PARAMS.length, "批R24 参数清单数").toBe(67);
     for (const pc of BATCH_R24_PARAMS) {
       const generic = links.filter(
         (l) =>
@@ -265,5 +267,50 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
       expect(generic.length, `${pc} 全局 default link 行数`).toBe(1);
       expect(generic[0]!.param_interface_code, `${pc} 挂卡`).toBe("default");
     }
+  });
+
+  it("JC/T 483 拆码挂链收尾：IP-0023 四链面清零、IP-0757 随批接管（2026-12-02；append 前必红）", () => {
+    // 2026-12-02 拆码批（用户裁）清零了 IP-0023 的 TR 行（→IP-0757 最大拉伸强度
+    // +IP-0017 断裂伸长率复用），但 rnp/junction/pi_links 挂链没跟——RN-110-2
+    // 「缺导入 1」复发（importedParams=sp∪tr 口径，IP-0023 四链面在而导入痕迹零）。
+    // 本钉守护换指终态；换指前本测试红（真红目击在案）。
+    const rnpRows = rnParams.filter((r) => r.inspection_parameter_code === "IP-0023");
+    expect(rnpRows, "rnp IP-0023 残留行").toEqual([]);
+    const rn1102 = rnParams.find(
+      (r) =>
+        r.report_name_code === "RN-110-2" && r.inspection_parameter_code === "IP-0757",
+    );
+    expect(rn1102, "RN-110-2 × IP-0757 rnp 行在").toBeDefined();
+
+    const junction = readSeed("inspection_object_parameters.json");
+    expect(
+      junction.filter((r) => r.inspection_parameter_code === "IP-0023"),
+      "junction IP-0023 残留行",
+    ).toEqual([]);
+    for (const oc of ["OBJ-SP01-P10-防水密封材料及其他防水材料", "OBJ-SP07-P15"]) {
+      expect(
+        junction.find(
+          (r) =>
+            r.inspection_object_code === oc && r.inspection_parameter_code === "IP-0757",
+        ),
+        `${oc} × IP-0757 junction 行在`,
+      ).toBeDefined();
+    }
+
+    const default0757 = links.filter(
+      (l) =>
+        l.inspection_parameter_code === "IP-0757" &&
+        !l.report_name_code &&
+        !l.inspection_standard_code,
+    );
+    expect(default0757.length, "IP-0757 全局 default link 行数").toBe(1);
+    expect(default0757[0]!.param_interface_code, "IP-0757 挂卡").toBe("default");
+    // 引用可解析性（护栏测试②同口径）：换指后 RN-110-2 的 IP-0757 引用须解析到界面
+    const resolved = links.filter((l) => l.inspection_parameter_code === "IP-0757");
+    expect(
+      resolved.some((l) => l.report_name_code === "RN-110-2") ||
+        resolved.some((l) => !l.report_name_code),
+      "RN-110-2 × IP-0757 引用可解析到界面",
+    ).toBe(true);
   });
 });
