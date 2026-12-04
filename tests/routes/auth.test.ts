@@ -2,6 +2,7 @@ import { describe, expect } from "vitest";
 import { fnTest } from "../fn.js";
 import { buildApp } from "@/app.js";
 import { LabJwtSigner } from "@/lib/auth/jwt.js";
+import { putMembershipSnapshot } from "@/lib/auth/snapshot.js";
 import type { SaasFetch } from "@/lib/auth/saas-client.js";
 
 // fn: M01.F05.I01（login）+ M00.F01.I01（me）R2 最小面（Task 4）
@@ -50,6 +51,9 @@ describe("POST /api/auth/login", () => {
       expect(body.refreshToken.split(".")).toHaveLength(3);
       const rtClaims = await app.labJwt.verify(body.refreshToken, "refresh");
       expect(rtClaims.saas_refresh_token).toBe("saas-rt-alice-1");
+      // 2026-12-05 三缺陷批②：RT 嵌已选租户 claim（镜像 nextjs login 同款），
+      // refresh 路由按它保留租户，不再静默回摆首租户。
+      expect(rtClaims.tenant_id).toBe("tenant-uuid-1");
       await app.close();
     },
   );
@@ -296,6 +300,102 @@ describe("POST /api/auth/refresh", () => {
         code: "USER_UNAVAILABLE",
         message: "user snapshot unavailable for user ghost-user; re-login to recover",
       });
+      await app.close();
+    },
+  );
+
+  // === 2026-12-05 三缺陷批②：refresh 租户保留链（镜像 nextjs 同款四用例） ===
+  // 链序：Authorization 头 access token claim（ignoreExpiration 验签）→ RT claim
+  // → 成员校验守卫 → 快照首租户。switch 后已选租户不再静默回摆。
+  fnTest(
+    ["M01.F05.I04"],
+    "refresh 保留 Authorization 头 access token 的已选租户（switch 后不回摆）",
+    async () => {
+      const app = await buildApp({
+        saasFetch: stubByRoute(200, {
+          accessToken: "saas-at-rotated",
+          refreshToken: "saas-rt-rotated-1",
+        }),
+      });
+      const loginRes = await login(app, { username: "alice", password: "dev123456" });
+      const loginBody = loginRes.json();
+      // 模拟 switch 到 tenant-uuid-2 后 access token 已过期（负 TTL 签发）
+      const expiredSigner = new LabJwtSigner(
+        process.env.LAB_JWT_SECRET!,
+        process.env.LAB_JWT_ISSUER!,
+        -1,
+        604800,
+      );
+      const switched = await expiredSigner.issue("saas-user-1", "tenant-uuid-2");
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/refresh",
+        payload: { refreshToken: loginBody.refreshToken },
+        headers: { authorization: `Bearer ${switched}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      const claims = await app.labJwt.verify(body.token, "access");
+      expect(claims.tenant_id).toBe("tenant-uuid-2");
+      // 轮换 RT 同步嵌保下来的租户
+      const rtClaims = await app.labJwt.verify(body.refreshToken, "refresh");
+      expect(rtClaims.tenant_id).toBe("tenant-uuid-2");
+      await app.close();
+    },
+  );
+
+  fnTest(
+    ["M01.F05.I04"],
+    "租户链成员校验：Authorization claim 租户 ∉ 快照 → 落快照首租户",
+    async () => {
+      const app = await buildApp({
+        saasFetch: stubByRoute(200, {
+          accessToken: "saas-at-rotated",
+          refreshToken: "saas-rt-rotated-1",
+        }),
+      });
+      const loginRes = await login(app, { username: "alice", password: "dev123456" });
+      const forged = new LabJwtSigner(
+        process.env.LAB_JWT_SECRET!,
+        process.env.LAB_JWT_ISSUER!,
+        3600,
+        604800,
+      );
+      const ghostToken = await forged.issue("saas-user-1", "ghost-tenant");
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/refresh",
+        payload: { refreshToken: loginRes.json().refreshToken },
+        headers: { authorization: `Bearer ${ghostToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const claims = await app.labJwt.verify(res.json().token, "access");
+      expect(claims.tenant_id).toBe("tenant-uuid-1");
+      await app.close();
+    },
+  );
+
+  fnTest(
+    ["M01.F05.I04"],
+    "membership 快照空数组 + RT 带 claim → 仍保 RT 租户",
+    async () => {
+      const app = await buildApp({
+        saasFetch: stubByRoute(200, {
+          accessToken: "saas-at-rotated",
+          refreshToken: "saas-rt-rotated-1",
+        }),
+      });
+      const loginRes = await login(app, { username: "alice", password: "dev123456" });
+      // login 已写快照；覆写成空数组模拟快照租户集清空
+      putMembershipSnapshot("saas-user-1", []);
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/refresh",
+        payload: { refreshToken: loginRes.json().refreshToken },
+      });
+      expect(res.statusCode).toBe(200);
+      const claims = await app.labJwt.verify(res.json().token, "access");
+      expect(claims.tenant_id).toBe("tenant-uuid-1");
       await app.close();
     },
   );

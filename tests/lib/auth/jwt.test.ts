@@ -84,4 +84,35 @@ describe("LabJwtSigner refresh 面", () => {
     expect(claims.typ).toBe("access");
     expect(claims.tenant_id).toBe("tenant-A");
   });
+
+  // 2026-12-05 三缺陷批②：RT 嵌已选租户 claim（第三参 truthy-guarded，
+  // 镜像 nextjs issueRefresh 同款签名）。
+  it("issueRefresh 第三参嵌 tenant_id claim", async () => {
+    const rt = await signer.issueRefresh("user-1", "saas-rt-1", "tenant-A");
+    const claims = await signer.verify(rt, "refresh");
+    expect(claims.tenant_id).toBe("tenant-A");
+    expect(claims.saas_refresh_token).toBe("saas-rt-1");
+  });
+
+  it("issueRefresh 无第三参 → 不带 tenant_id claim（回归面）", async () => {
+    const rt = await signer.issueRefresh("user-1", "saas-rt-1");
+    const claims = await signer.verify(rt, "refresh");
+    expect(claims.tenant_id).toBeUndefined();
+  });
+
+  it("issueRefresh 第三参 null → 不带 tenant_id claim（truthy 守卫）", async () => {
+    const rt = await signer.issueRefresh("user-1", "saas-rt-1", null);
+    const claims = await signer.verify(rt, "refresh");
+    expect(claims.tenant_id).toBeUndefined();
+  });
+
+  // ignoreExpiration（批②）：refresh 路由读 Authorization 头过期 access token
+  // 的租户 claim 用——刚 401 的 token 仍要信签名读租户。
+  it("过期 token verify(t, undefined, {ignoreExpiration:true}) 通过", async () => {
+    const expiredSigner = new LabJwtSigner(SECRET, ISSUER, -1, 604800);
+    const token = await expiredSigner.issue("user-1", "tenant-A");
+    const claims = await signer.verify(token, undefined, { ignoreExpiration: true });
+    expect(claims.tenant_id).toBe("tenant-A");
+    expect(claims.typ).toBe("access");
+  });
 });

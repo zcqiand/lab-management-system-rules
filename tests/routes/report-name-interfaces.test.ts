@@ -220,7 +220,7 @@ describe("401 全域", () => {
     expect(res.statusCode).toBe(401);
     expect(res.json()).toEqual({
       code: "UNAUTHORIZED",
-      message: "tenant_id claim is required (ADR-0019)",
+      message: "missing or invalid bearer token",
     });
   });
 });
