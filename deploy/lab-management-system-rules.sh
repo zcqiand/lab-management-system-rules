@@ -65,7 +65,8 @@ if [ ! -f "$BASE/rules.env" ]; then
   {
     printf 'SERVER_PORT=5214\n'
     printf 'DATABASE_URL=postgresql://postgres:%s@%s:5432/lab_prod\n' "$PG_PASSWORD" "${PG_HOST:-100.79.128.25}"
-    printf 'LAB_CORS_ALLOWED_ORIGINS=https://lab-nextjs.xiangru.uk,https://lab-react.xiangru.uk\n'
+    # lab-angular prod origin 2026-12-07 追加（X15 槽位进 deploy 链，angular 浏览器直连）
+    printf 'LAB_CORS_ALLOWED_ORIGINS=https://lab-nextjs.xiangru.uk,https://lab-react.xiangru.uk,https://lab-angular.xiangru.uk\n'
     printf 'SAAS_IDP_URL=https://saas-nextjs.xiangru.uk\n'
     printf 'LAB_SAAS_SERVICE_USER=alice\n'
     printf 'LAB_SAAS_SERVICE_PASSWORD=%s\n' "$LAB_SAAS_SERVICE_PASSWORD"
@@ -101,14 +102,21 @@ append_if_missing SERVER_PORT '5214'
 if ! grep -q '^DATABASE_URL=..*' "$BASE/rules.env"; then
   printf 'DATABASE_URL=postgresql://postgres:%s@%s:5432/lab_prod\n' "$PG_PASSWORD" "${PG_HOST:-100.79.128.25}" >> "$BASE/rules.env"
 fi
-append_if_missing LAB_CORS_ALLOWED_ORIGINS 'https://lab-nextjs.xiangru.uk,https://lab-react.xiangru.uk'
+append_if_missing LAB_CORS_ALLOWED_ORIGINS 'https://lab-nextjs.xiangru.uk,https://lab-react.xiangru.uk,https://lab-angular.xiangru.uk'
 # react 浏览器直连 rules（2026-12-04 F09/F10 批）：append_if_missing 不回填存量 env——
 # 若现行行缺 react origin（逗号分隔列表，server 侧 src/app.ts 拆分），原位重写补齐。
+# lab-angular prod origin 2026-12-07 同款 reconcile（X15 槽位进 deploy 链）。
 if grep -q '^LAB_CORS_ALLOWED_ORIGINS=' "$BASE/rules.env" \
   && ! grep -q '^LAB_CORS_ALLOWED_ORIGINS=.*https://lab-react\.xiangru\.uk' "$BASE/rules.env"; then
   echo "→ reconcile LAB_CORS_ALLOWED_ORIGINS: append lab-react origin"
   umask 077
-  sed -i 's#^LAB_CORS_ALLOWED_ORIGINS=.*#LAB_CORS_ALLOWED_ORIGINS=https://lab-nextjs.xiangru.uk,https://lab-react.xiangru.uk#' "$BASE/rules.env"
+  sed -i 's#^LAB_CORS_ALLOWED_ORIGINS=.*#LAB_CORS_ALLOWED_ORIGINS=https://lab-nextjs.xiangru.uk,https://lab-react.xiangru.uk,https://lab-angular.xiangru.uk#' "$BASE/rules.env"
+fi
+if grep -q '^LAB_CORS_ALLOWED_ORIGINS=' "$BASE/rules.env" \
+  && ! grep -q '^LAB_CORS_ALLOWED_ORIGINS=.*https://lab-angular\.xiangru\.uk' "$BASE/rules.env"; then
+  echo "→ reconcile LAB_CORS_ALLOWED_ORIGINS: append lab-angular origin"
+  umask 077
+  sed -i 's#^\(LAB_CORS_ALLOWED_ORIGINS=.*\)#\1,https://lab-angular.xiangru.uk#' "$BASE/rules.env"
 fi
 append_if_missing SAAS_IDP_URL 'https://saas-nextjs.xiangru.uk'
 append_if_missing LAB_SAAS_SERVICE_USER 'alice'
