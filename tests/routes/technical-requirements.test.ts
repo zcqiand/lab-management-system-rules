@@ -360,3 +360,123 @@ describe("401 全域", () => {
     });
   });
 });
+
+// ── 0016 conditions 第 4 键（V020-9 列 PK 追补镜像，2026-12-10）──────────────
+// shared drizzle 0016_spec_axis_conditions_pk：conditions NULL→'' 回填 + SET
+// NOT NULL + PK 8→9 列（conditions 升第 4 键）。rails 正典 VARIANTS 六列
+// （brand/model/spec/grade/sieve/conditions）——conditions 自此并入变体族：
+// '' 哨兵寻址含 conditions=''、dup 键含 conditions、PK 键不可 patch。
+describe("0016 conditions 第 4 键镜像", () => {
+  fnTest(
+    ["M06.F06.I03"],
+    "dup 键含 conditions：同 8 键不同 conditions=不同行（双 201），同 9 键才 400",
+    async () => {
+      const base = {
+        inspectionObjectCode: OBJ,
+        inspectionParameterCode: PARAM,
+        judgmentStandardCode: STD,
+        comparison: "≥",
+      };
+      try {
+        const x = await app.inject({
+          method: "POST",
+          url: "/api/technical-requirements",
+          headers: authz,
+          payload: { ...base, conditions: "R2-COND-X" },
+        });
+        expect(x.statusCode).toBe(201);
+        // 同 8 键不同 conditions = 9 键不同行——dup 预查漏 conditions 时误判
+        // 「已存在」400（红）；9 键预查下 201。
+        const y = await app.inject({
+          method: "POST",
+          url: "/api/technical-requirements",
+          headers: authz,
+          payload: { ...base, conditions: "R2-COND-Y" },
+        });
+        expect(y.statusCode).toBe(201);
+        expect(y.json().conditions).toBe("R2-COND-Y");
+        // 同 9 键 = 真重复 → 400「已存在」
+        const dup = await app.inject({
+          method: "POST",
+          url: "/api/technical-requirements",
+          headers: authz,
+          payload: { ...base, conditions: "R2-COND-Y" },
+        });
+        expect(dup.statusCode).toBe(400);
+        expect(dup.json().message).toContain("技术要求已存在");
+        // 显式 null conditions → '' 归一（NOT NULL DEFAULT ''，null 落库即 23502→500）
+        const nulled = await app.inject({
+          method: "POST",
+          url: "/api/technical-requirements",
+          headers: authz,
+          payload: { ...base, conditions: null, brand: "R2-COND-NULL" },
+        });
+        expect(nulled.statusCode).toBe(201);
+        expect(nulled.json().conditions).toBe("");
+      } finally {
+        await cleanupAll();
+      }
+    },
+  );
+
+  fnTest(
+    ["M06.F06.I02"],
+    "'' 哨兵寻址含 conditions：GET/PUT/DELETE 三键路径只碰 conditions='' 行",
+    async () => {
+      // 先插 conditions 变体行（旧实现 sentinelWhere 无 conditions 过滤时
+      // limit(1) 撞上它），再插哨兵行。
+      await db.insert(inspectionTechnicalRequirements).values({
+        inspectionObjectCode: OBJ,
+        inspectionParameterCode: PARAM,
+        judgmentStandardCode: STD,
+        comparison: "≥",
+        conditions: "R2-COND-KEEP",
+        unit: "MPa",
+        sortOrder: 1,
+      });
+      await db.insert(inspectionTechnicalRequirements).values({
+        inspectionObjectCode: OBJ,
+        inspectionParameterCode: PARAM,
+        judgmentStandardCode: STD,
+        comparison: "≥",
+        unit: "MPa",
+        sortOrder: 2,
+      });
+      try {
+        // GET：返回哨兵行（conditions=''），不撞 conditions 变体行
+        const get = await app.inject({ method: "GET", url: PATH3, headers: authz });
+        expect(get.statusCode).toBe(200);
+        expect(get.json().conditions).toBe("");
+        // PUT：只改哨兵行——conditions 变体行的 unit 不得被波及
+        const put = await app.inject({
+          method: "PUT",
+          url: PATH3,
+          headers: authz,
+          payload: { unit: "kN" },
+        });
+        expect(put.statusCode).toBe(200);
+        // PATCH 语义：conditions 已升 PK 键，不可被 patch 改写
+        const hack = await app.inject({
+          method: "PUT",
+          url: PATH3,
+          headers: authz,
+          payload: { conditions: "SHOULD-NOT-CHANGE" },
+        });
+        expect(hack.statusCode).toBe(200);
+        expect(hack.json().conditions).toBe("");
+        // DELETE：只删哨兵行，conditions 变体行保留
+        const del = await app.inject({ method: "DELETE", url: PATH3, headers: authz });
+        expect(del.statusCode).toBe(204);
+        const left = await db
+          .select()
+          .from(inspectionTechnicalRequirements)
+          .where(sentinelWhere());
+        expect(left).toHaveLength(1);
+        expect(left[0]!.conditions).toBe("R2-COND-KEEP");
+        expect(left[0]!.unit).toBe("MPa");
+      } finally {
+        await cleanupAll();
+      }
+    },
+  );
+});

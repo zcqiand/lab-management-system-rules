@@ -21,7 +21,9 @@ type FastifyLike = {
   code(status: number): { send(body?: unknown): unknown };
 };
 
-const VARIANT_KEYS = ["brand", "model", "spec", "grade", "sieve"] as const;
+// 0016（V020-9 列 PK）：conditions 升第 4 PK 键，并入变体族（rails 正典
+// VARIANTS 同序）——dup 预查/null 归一/PK 不可 patch 三处随族自动扩。
+const VARIANT_KEYS = ["brand", "model", "spec", "grade", "sieve", "conditions"] as const;
 const PK_KEYS = [
   "inspectionObjectCode",
   "inspectionParameterCode",
@@ -63,7 +65,7 @@ function notFound(reply: FastifyLike, message: string) {
   return reply.code(404).send({ code: "NOT_FOUND", message });
 }
 
-/** 3 键路径 where：三键 + 5 变体列全 ''（'' 哨兵精确命中）。 */
+/** 3 键路径 where：三键 + 6 变体列全 ''（'' 哨兵精确命中；0016 起 conditions 在族）。 */
 function sentinelWhere(obj: string, param: string, std: string) {
   return and(
     eq(inspectionTechnicalRequirements.inspectionObjectCode, obj),
@@ -74,6 +76,7 @@ function sentinelWhere(obj: string, param: string, std: string) {
     eq(inspectionTechnicalRequirements.spec, ""),
     eq(inspectionTechnicalRequirements.grade, ""),
     eq(inspectionTechnicalRequirements.sieve, ""),
+    eq(inspectionTechnicalRequirements.conditions, ""),
   );
 }
 
@@ -133,7 +136,7 @@ export async function technicalRequirementRoutes(app: FastifyInstance): Promise<
     const obj = String(body.inspectionObjectCode ?? "");
     const param = String(body.inspectionParameterCode ?? "");
     const std = String(body.judgmentStandardCode ?? "");
-    // dup 8 键预查（V020 PK 扩维；变体列 undefined 归一 ''）
+    // dup 9 键预查（0016 起 conditions 入 PK；变体列 undefined 归一 ''）
     const dupConds = [
       eq(inspectionTechnicalRequirements.inspectionObjectCode, obj),
       eq(inspectionTechnicalRequirements.inspectionParameterCode, param),
@@ -151,7 +154,7 @@ export async function technicalRequirementRoutes(app: FastifyInstance): Promise<
       return reply.code(400).send({
         code: "VALIDATION_ERROR",
         message:
-          "技术要求已存在（object+parameter+standard+brand/model/spec/grade/sieve 变体维度）",
+          "技术要求已存在（object+parameter+standard+brand/model/spec/grade/sieve/conditions 变体维度）",
       });
     }
     const merged: Row = {
@@ -213,7 +216,7 @@ export async function technicalRequirementRoutes(app: FastifyInstance): Promise<
       judgmentStandardCode: string;
     };
     const patch = (req.body ?? {}) as Row;
-    // PATCH 语义：PK 8 键成员不可被 patch 改写；键集过滤到表列；盖戳
+    // PATCH 语义：PK 9 键成员不可被 patch 改写（0016 起 conditions 在族）；键集过滤到表列；盖戳
     const vals: Row = { updatedAt: now() };
     for (const [k, v] of Object.entries(patch)) {
       if ((PK_KEYS as readonly string[]).includes(k)) continue;
