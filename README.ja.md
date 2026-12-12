@@ -1,6 +1,6 @@
 # 規格規則サービス
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | 日本語
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語
 
 規格規則サービス（`lab-management-system-rules`）—— システムの位置づけ（1 行・未定）。
 
