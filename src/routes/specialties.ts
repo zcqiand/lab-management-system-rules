@@ -47,8 +47,8 @@ export async function specialtyRoutes(app: FastifyInstance): Promise<void> {
       ? sql`(strpos(${inspectionSpecialties.code}::text, ${keyword}) > 0
             or strpos(${inspectionSpecialties.name}::text, ${keyword}) > 0)`
       : undefined;
-    const items = (await db.select().from(inspectionSpecialties).where(where)).map(
-      (r) => toDto(r as Row),
+    const items = (await db.select().from(inspectionSpecialties).where(where)).map((r) =>
+      toDto(r as Row),
     );
     const page = Math.max(1, Number.parseInt(q.page ?? "1", 10) || 1);
     const pageSize = q.pageSize ? Number(q.pageSize) : items.length;
@@ -91,13 +91,7 @@ export async function specialtyRoutes(app: FastifyInstance): Promise<void> {
     const { code } = req.params as { code: string };
     const body = (req.body ?? {}) as Row;
     // PATCH 语义 = report-names 同款：只覆盖给出字段，code/createdAt 不动
-    const allowed = [
-      "officialNo",
-      "name",
-      "isOfficial",
-      "enabled",
-      "sortOrder",
-    ] as const;
+    const allowed = ["officialNo", "name", "isOfficial", "enabled", "sortOrder"] as const;
     const sets: Row = { updatedAt: now() };
     for (const k of allowed) {
       if (k in body) sets[k] = body[k];

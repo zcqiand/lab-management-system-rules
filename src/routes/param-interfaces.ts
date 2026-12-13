@@ -217,10 +217,7 @@ export async function paramInterfaceRoutes(app: FastifyInstance): Promise<void> 
         ),
       );
     if (dup.length) return badRequest(reply, "关联已存在");
-    await db
-      .insert(inspectionParamInterfaceLinks)
-      .values(values)
-      .returning();
+    await db.insert(inspectionParamInterfaceLinks).values(values).returning();
     return reply.code(204).send();
   });
 

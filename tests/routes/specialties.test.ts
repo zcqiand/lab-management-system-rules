@@ -21,9 +21,7 @@ const CLEANUP_CODES = [...CODES, "RQ44-SP-NEW", "RQ44-SP-TMP"];
 
 async function cleanup() {
   for (const code of CLEANUP_CODES) {
-    await db
-      .delete(inspectionSpecialties)
-      .where(eq(inspectionSpecialties.code, code));
+    await db.delete(inspectionSpecialties).where(eq(inspectionSpecialties.code, code));
   }
 }
 
@@ -41,72 +39,91 @@ afterAll(async () => {
 });
 
 describe("GET /api/inspection/specialties", () => {
-  fnTest(["M06.F01.I01"], "list 回显不切片 + keyword code/name 双匹配 + Page 形状", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: `${BASE}?page=1&pageSize=1&keyword=RQ44-SP`,
-      headers: authz,
-    });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body).toHaveProperty("items");
-    expect(body).toHaveProperty("total");
-    const mine = body.items.filter((r: { code: string }) => CODES.includes(r.code));
-    expect(mine).toHaveLength(2);
-    expect(body.page).toBe(1);
-    expect(body.pageSize).toBe(1);
-    for (const item of mine) {
-      expect(item.id).toBe(item.code);
-      expect(item.officialNo).toBeTruthy();
-    }
-    const byName = await app.inject({
-      method: "GET",
-      url: `${BASE}?keyword=${encodeURIComponent("RQ44 专项 B")}`,
-      headers: authz,
-    });
-    expect(byName.statusCode).toBe(200);
-    const named = byName.json().items as Array<{ code: string; name: string }>;
-    expect(named.some((r) => r.code === "RQ44-SP-B")).toBe(true);
-    expect(named.some((r) => r.code === "RQ44-SP-A")).toBe(false);
-  });
+  fnTest(
+    ["M06.F01.I01"],
+    "list 回显不切片 + keyword code/name 双匹配 + Page 形状",
+    async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: `${BASE}?page=1&pageSize=1&keyword=RQ44-SP`,
+        headers: authz,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body).toHaveProperty("items");
+      expect(body).toHaveProperty("total");
+      const mine = body.items.filter((r: { code: string }) => CODES.includes(r.code));
+      expect(mine).toHaveLength(2);
+      expect(body.page).toBe(1);
+      expect(body.pageSize).toBe(1);
+      for (const item of mine) {
+        expect(item.id).toBe(item.code);
+        expect(item.officialNo).toBeTruthy();
+      }
+      const byName = await app.inject({
+        method: "GET",
+        url: `${BASE}?keyword=${encodeURIComponent("RQ44 专项 B")}`,
+        headers: authz,
+      });
+      expect(byName.statusCode).toBe(200);
+      const named = byName.json().items as Array<{ code: string; name: string }>;
+      expect(named.some((r) => r.code === "RQ44-SP-B")).toBe(true);
+      expect(named.some((r) => r.code === "RQ44-SP-A")).toBe(false);
+    },
+  );
 });
 
 describe("POST /api/inspection/specialties", () => {
-  fnTest(["M06.F01.I02"], "create 200 + 缺省 isOfficial/enabled=true + dup 400 + 必填校验", async () => {
-    const res = await app.inject({
-      method: "POST",
-      url: BASE,
-      headers: authz,
-      payload: { code: "RQ44-SP-NEW", officialNo: "RQ44-OF-NEW", name: "RQ44 专项 NEW" },
-    });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body.code).toBe("RQ44-SP-NEW");
-    expect(body.isOfficial).toBe(true);
-    expect(body.enabled).toBe(true);
-    expect(body.sortOrder).toBe(0);
-    expect(body.id).toBe("RQ44-SP-NEW");
-    expect(body.createdAt).toBeTruthy();
-    expect(body.updatedAt).toBeTruthy();
+  fnTest(
+    ["M06.F01.I02"],
+    "create 200 + 缺省 isOfficial/enabled=true + dup 400 + 必填校验",
+    async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: BASE,
+        headers: authz,
+        payload: {
+          code: "RQ44-SP-NEW",
+          officialNo: "RQ44-OF-NEW",
+          name: "RQ44 专项 NEW",
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.code).toBe("RQ44-SP-NEW");
+      expect(body.isOfficial).toBe(true);
+      expect(body.enabled).toBe(true);
+      expect(body.sortOrder).toBe(0);
+      expect(body.id).toBe("RQ44-SP-NEW");
+      expect(body.createdAt).toBeTruthy();
+      expect(body.updatedAt).toBeTruthy();
 
-    const dup = await app.inject({
-      method: "POST",
-      url: BASE,
-      headers: authz,
-      payload: { code: "RQ44-SP-NEW", officialNo: "RQ44-OF-NEW", name: "RQ44 专项 NEW" },
-    });
-    expect(dup.statusCode).toBe(400);
-    expect(dup.json()).toMatchObject({ code: "BAD_REQUEST", message: "专项编码已存在" });
+      const dup = await app.inject({
+        method: "POST",
+        url: BASE,
+        headers: authz,
+        payload: {
+          code: "RQ44-SP-NEW",
+          officialNo: "RQ44-OF-NEW",
+          name: "RQ44 专项 NEW",
+        },
+      });
+      expect(dup.statusCode).toBe(400);
+      expect(dup.json()).toMatchObject({
+        code: "BAD_REQUEST",
+        message: "专项编码已存在",
+      });
 
-    const missing = await app.inject({
-      method: "POST",
-      url: BASE,
-      headers: authz,
-      payload: { code: "RQ44-SP-X" },
-    });
-    expect(missing.statusCode).toBe(400);
-    expect(missing.json()).toMatchObject({ code: "BAD_REQUEST" });
-  });
+      const missing = await app.inject({
+        method: "POST",
+        url: BASE,
+        headers: authz,
+        payload: { code: "RQ44-SP-X" },
+      });
+      expect(missing.statusCode).toBe(400);
+      expect(missing.json()).toMatchObject({ code: "BAD_REQUEST" });
+    },
+  );
 });
 
 describe("PUT /api/inspection/specialties/:code", () => {

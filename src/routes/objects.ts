@@ -9,10 +9,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
-import {
-  inspectionObjects,
-  inspectionSpecialtyObjects,
-} from "../db/schema.js";
+import { inspectionObjects, inspectionSpecialtyObjects } from "../db/schema.js";
 
 type Row = Record<string, unknown>;
 
@@ -39,9 +36,7 @@ function notFound(reply: FastifyLike, message: string) {
 
 /** 批量装配 inspectionSpecialtyCode（junction 首条），无链不装配。 */
 async function assembleSpecialties(rows: Row[]): Promise<Row[]> {
-  const codes = rows
-    .map((r) => String(r.code))
-    .filter((c): c is string => Boolean(c));
+  const codes = rows.map((r) => String(r.code)).filter((c): c is string => Boolean(c));
   if (!codes.length) return rows;
   const links = await db
     .select({
