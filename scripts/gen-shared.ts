@@ -1,6 +1,7 @@
 // scripts/gen-shared.ts — shared 仓契约同步（家族两步 codegen，ADR-0025/0026 形状）
 //
-// API 层：shared/tsp → shared openapi.yaml → 本仓 src/gen/api-types.gen.ts
+// API 层：REQ-2026-044 批②起 M06/M04 SSOT 迁入本仓（ADR-0061）——本仓 tsp →
+//         本仓 openapi.yaml（npm run emit:openapi:local）→ src/gen/api-types.gen.ts
 //         （openapi-typescript 类型产物，fastify handler 对拍用）
 // DB 层：拷贝 shared src/db/schema.ts → 本仓 src/db/schema.ts
 //        （DB-First 例外：rules 无 drizzle-kit，schema 直拷=家族 file 通道先例）
@@ -11,13 +12,13 @@ import { resolve } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 const sharedDir = resolve(root, "..", "lab-management-system-shared");
 
-console.log("[gen-shared] step 1/3 — shared: emit OpenAPI.yaml...");
-execSync("npm run emit:openapi", { cwd: sharedDir, stdio: "inherit" });
+console.log("[gen-shared] step 1/3 — rules: emit 本地 OpenAPI.yaml（M06/M04 本仓 SSOT）...");
+execSync("npm run emit:openapi:local", { cwd: root, stdio: "inherit" });
 
 console.log("[gen-shared] step 2/3 — rules: openapi-typescript → src/gen/api-types.gen.ts");
 mkdirSync(resolve(root, "src", "gen"), { recursive: true });
 execSync(
-  "npx --no -- openapi-typescript ../lab-management-system-shared/generated/openapi/openapi.yaml -o src/gen/api-types.gen.ts",
+  "npx --no -- openapi-typescript generated/openapi/openapi.yaml -o src/gen/api-types.gen.ts",
   { cwd: root, stdio: "inherit" },
 );
 
