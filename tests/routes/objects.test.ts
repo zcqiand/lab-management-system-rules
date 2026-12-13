@@ -1,0 +1,210 @@
+import { afterAll, beforeAll, describe, expect } from "vitest";
+import { fnTest } from "../fn.js";
+import { eq, inArray } from "drizzle-orm";
+import { db } from "@/db/client.js";
+import {
+  inspectionObjects,
+  inspectionSpecialtyObjects,
+  inspectionSpecialties,
+} from "@/db/schema.js";
+import { buildApp } from "@/app.js";
+import type { FastifyInstance } from "fastify";
+
+// fn: M06.F02.I01-I04 + I09 检测项目域（REQ-2026-044 批①）
+// 数据面：lab_test 真库；自建 unique 行 + 收尾清理（禁复用种子行）。
+// 专项过滤语义 = junction EXISTS（springboot InspectionObjectRepository.filter 正典），
+// 非对象表直列过滤（列已摘）；DTO 的 inspectionSpecialtyCode 由 junction 装配
+// （springboot toDto(e, specialtyOf) 同款），create 校验必填但不落 junction。
+
+const app: FastifyInstance = await buildApp();
+const token = await app.labJwt.issue("test-user", "tenant-A");
+const authz = { authorization: `Bearer ${token}` };
+
+const BASE = "/api/inspection/objects";
+const CODES = ["RQ44-OB-A", "RQ44-OB-B"];
+const SP_A = "RQ44-SP2-A";
+const SP_B = "RQ44-SP2-B";
+const NEW = "RQ44-OB-NEW";
+const TMP = "RQ44-OB-TMP";
+const CLEANUP_CODES = [...CODES, NEW, TMP];
+
+async function cleanup() {
+  await db
+    .delete(inspectionSpecialtyObjects)
+    .where(inArray(inspectionSpecialtyObjects.inspectionObjectCode, CLEANUP_CODES));
+  await db
+    .delete(inspectionObjects)
+    .where(inArray(inspectionObjects.code, CLEANUP_CODES));
+  await db
+    .delete(inspectionSpecialties)
+    .where(inArray(inspectionSpecialties.code, [SP_A, SP_B]));
+}
+
+beforeAll(async () => {
+  await cleanup();
+  await db.insert(inspectionSpecialties).values([
+    { code: SP_A, officialNo: "RQ44-OF2-A", name: "RQ44 项目域专项 A" },
+    { code: SP_B, officialNo: "RQ44-OF2-B", name: "RQ44 项目域专项 B" },
+  ]);
+  await db.insert(inspectionObjects).values([
+    {
+      code: "RQ44-OB-A",
+      sourceProjectNo: "RQ44-OB-A",
+      sourceProjectName: "RQ44 项目 A",
+      name: "RQ44 检测项目 A",
+      sortOrder: 9201,
+    },
+    {
+      code: "RQ44-OB-B",
+      sourceProjectNo: "RQ44-OB-B",
+      sourceProjectName: "RQ44 项目 B",
+      name: "RQ44 检测项目 B",
+      sortOrder: 9202,
+    },
+  ]);
+  await db.insert(inspectionSpecialtyObjects).values([
+    { inspectionSpecialtyCode: SP_A, inspectionObjectCode: "RQ44-OB-A" },
+  ]);
+});
+
+afterAll(async () => {
+  await cleanup();
+  await app.close();
+});
+
+describe("GET /api/inspection/objects", () => {
+  fnTest(["M06.F02.I01"], "list 回显不切片 + keyword code/name 双匹配 + Page 形状", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `${BASE}?page=1&pageSize=1&keyword=RQ44-OB`,
+      headers: authz,
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body).toHaveProperty("items");
+    expect(body).toHaveProperty("total");
+    const mine = body.items.filter((r: { code: string }) => CODES.includes(r.code));
+    expect(mine).toHaveLength(2);
+    expect(body.page).toBe(1);
+    expect(body.pageSize).toBe(1);
+    const byName = await app.inject({
+      method: "GET",
+      url: `${BASE}?keyword=${encodeURIComponent("RQ44 检测项目 B")}`,
+      headers: authz,
+    });
+    expect(byName.statusCode).toBe(200);
+    const named = byName.json().items as Array<{ code: string; name: string }>;
+    expect(named.some((r) => r.code === "RQ44-OB-B")).toBe(true);
+    expect(named.some((r) => r.code === "RQ44-OB-A")).toBe(false);
+  });
+
+  fnTest(["M06.F02.I09"], "list_filterBySpecialtyViaJunction：EXISTS 子查询两面", async () => {
+    const hit = await app.inject({
+      method: "GET",
+      url: `${BASE}?inspectionSpecialtyCode=${SP_A}`,
+      headers: authz,
+    });
+    expect(hit.statusCode).toBe(200);
+    const hitCodes = (hit.json().items as Array<{ code: string }>).map((r) => r.code);
+    expect(hitCodes).toContain("RQ44-OB-A");
+    expect(hitCodes).not.toContain("RQ44-OB-B");
+
+    const miss = await app.inject({
+      method: "GET",
+      url: `${BASE}?inspectionSpecialtyCode=${SP_B}`,
+      headers: authz,
+    });
+    expect(miss.statusCode).toBe(200);
+    const missCodes = (miss.json().items as Array<{ code: string }>).map((r) => r.code);
+    expect(missCodes).not.toContain("RQ44-OB-A");
+    expect(missCodes).not.toContain("RQ44-OB-B");
+  });
+});
+
+describe("POST /api/inspection/objects", () => {
+  fnTest(["M06.F02.I02"], "create 200 + 缺省面 + 必填校验（specialtyCode 校验不落 junction）", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: BASE,
+      headers: authz,
+      payload: {
+        code: NEW,
+        name: "RQ44 检测项目 NEW",
+        inspectionSpecialtyCode: SP_A,
+        sourceProjectNo: NEW,
+        sourceProjectName: "RQ44 项目 NEW",
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.code).toBe(NEW);
+    expect(body.isOptionalForQualification).toBe(false);
+    expect(body.isOfficial).toBe(true);
+    expect(body.enabled).toBe(true);
+    expect(body.sortOrder).toBe(0);
+    expect(body.id).toBe(NEW);
+    expect(body.createdAt).toBeTruthy();
+    expect(body.updatedAt).toBeTruthy();
+    // create 不落 junction（springboot createObject 同款）：过滤查不到
+    const after = await app.inject({
+      method: "GET",
+      url: `${BASE}?inspectionSpecialtyCode=${SP_A}`,
+      headers: authz,
+    });
+    expect((after.json().items as Array<{ code: string }>).map((r) => r.code)).not.toContain(
+      NEW,
+    );
+
+    const missing = await app.inject({
+      method: "POST",
+      url: BASE,
+      headers: authz,
+      payload: { code: "RQ44-OB-X", name: "x" },
+    });
+    expect(missing.statusCode).toBe(400);
+    expect(missing.json()).toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("PUT /api/inspection/objects/:code", () => {
+  fnTest(["M06.F02.I03"], "update PATCH 语义：只覆盖给出字段，未传字段保留", async () => {
+    const res = await app.inject({
+      method: "PUT",
+      url: `${BASE}/RQ44-OB-A`,
+      headers: authz,
+      payload: { enabled: false },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.enabled).toBe(false);
+    expect(body.name).toBe("RQ44 检测项目 A");
+    expect(body.sourceProjectNo).toBe("RQ44-OB-A");
+    expect(body.isOfficial).toBe(true);
+    expect(body.sortOrder).toBe(9201);
+    expect(body.updatedAt).toBeTruthy();
+  });
+});
+
+describe("DELETE /api/inspection/objects/:code", () => {
+  fnTest(["M06.F02.I04"], "delete 204 → 再删 404", async () => {
+    await db.insert(inspectionObjects).values({
+      code: TMP,
+      sourceProjectNo: TMP,
+      sourceProjectName: "RQ44 项目 TMP",
+      name: "RQ44 检测项目 TMP",
+    });
+    const res = await app.inject({
+      method: "DELETE",
+      url: `${BASE}/${TMP}`,
+      headers: authz,
+    });
+    expect(res.statusCode).toBe(204);
+    const again = await app.inject({
+      method: "DELETE",
+      url: `${BASE}/${TMP}`,
+      headers: authz,
+    });
+    expect(again.statusCode).toBe(404);
+    expect(again.json()).toMatchObject({ code: "NOT_FOUND" });
+  });
+});
