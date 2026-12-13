@@ -28,6 +28,39 @@ test("OPTIONS 预检回 access-control-allow-credentials:true（withCredentials 
   await app.close();
 });
 
+test("OPTIONS 预检 flutter dev origin 5208 白名单放行（回显 Allow-Origin，表单镜像批 2026-12-13）", async () => {
+  // flutter SPA 直连本服务（rules 域字典/技术要求/求值面）——dev origin
+  // http://localhost:5208 须入白名单。进程内显式设白名单保证断言确定性
+  // （不依赖 shell env / setup-env 缺省值），跑完恢复现场。
+  const prev = process.env.LAB_CORS_ALLOWED_ORIGINS;
+  process.env.LAB_CORS_ALLOWED_ORIGINS =
+    "http://localhost:5201,http://localhost:5208,http://127.0.0.1:5208";
+  try {
+    const app = await buildApp();
+    for (const origin of ["http://localhost:5208", "http://127.0.0.1:5208"]) {
+      const res = await app.inject({
+        method: "OPTIONS",
+        url: "/api/calculation-methods",
+        headers: {
+          origin,
+          "access-control-request-method": "GET",
+          "access-control-request-headers": "authorization",
+        },
+      });
+      expect(res.statusCode).toBe(204);
+      expect(res.headers["access-control-allow-origin"]).toBe(origin);
+      expect(res.headers["access-control-allow-credentials"]).toBe("true");
+    }
+    await app.close();
+  } finally {
+    if (prev === undefined) {
+      delete process.env.LAB_CORS_ALLOWED_ORIGINS;
+    } else {
+      process.env.LAB_CORS_ALLOWED_ORIGINS = prev;
+    }
+  }
+});
+
 test("OPTIONS 预检放行 PUT/DELETE/PATCH（家族 methods 形状，CRUD 直连前置）", async () => {
   const app = await buildApp();
   for (const m of ["PUT", "DELETE", "PATCH"]) {
