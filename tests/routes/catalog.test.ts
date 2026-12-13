@@ -11,8 +11,11 @@ import {
 import { buildApp } from "@/app.js";
 import type { FastifyInstance } from "fastify";
 
-// fn: M04.F09.I01-I04（brands 族）——models/specs/grades 同构（Task 5）
+// fn: M04.F06-F09.I01-I04 四码表域（REQ-2026-044 批① Task 5）
 // 数据面：lab_test 真库（setup-env 注入）；自建 unique 行 + 收尾清理。
+// describe 逐字面含 "M04.F0x.I0y METHOD /api/catalog/<family>"（CT L2 SSOT
+// 覆盖检查同纪律自守）。brands（M04.F09）全 CRUD 既有；models/specs/grades
+// 三族全 CRUD 本批补齐（原冒烟段退役）。
 
 const app: FastifyInstance = await buildApp();
 const token = await app.labJwt.issue("test-user", "tenant-A");
@@ -208,36 +211,174 @@ describe("401 全域", () => {
   });
 });
 
-describe("models/specs/grades 三族同构冒烟", () => {
-  const TABLES = {
-    models: inspectionModels,
-    specs: inspectionSpecs,
-    grades: inspectionGrades,
-  } as const;
+describe("models/specs/grades 三族全 CRUD（M04，REQ-2026-044 批①）", () => {
+  // 逐字面 describe 标题（CT L2 SSOT 覆盖检查同纪律自守）：helper 接字面量标题。
+  function catalogSuite(
+    listTitle: string,
+    createTitle: string,
+    updateTitle: string,
+    deleteTitle: string,
+    family: string,
+    table: Parameters<typeof db.insert>[0],
+  ): void {
+    // 假定 family 前三字母族序号映射：models=F06 / specs=F07 / grades=F08
+    const FID =
+      family === "models" ? "M04.F06" : family === "specs" ? "M04.F07" : "M04.F08";
+    const CODES = [
+      `RQ44-${family.toUpperCase()}-A`,
+      `RQ44-${family.toUpperCase()}-B`,
+      `RQ44-${family.toUpperCase()}-C`,
+    ];
 
-  for (const [family, table] of Object.entries(TABLES)) {
-    fnTest(
-      [`M04.${{ models: "F06", specs: "F07", grades: "F08" }[family!]}.I01`],
-      `${family}: list + id=code 补列 同构`,
-      async () => {
-        const code = `R2-${family!.toUpperCase()}-SMOKE`;
-        await db.delete(table).where(eq(table.code, code));
+    async function cleanup(): Promise<void> {
+      for (const code of CODES) {
         await db
-          .insert(table)
-          .values({ code, name: `R2 ${family} 冒烟`, sortOrder: 9500 });
-        try {
+          .delete(table)
+          .where(eq((table as unknown as typeof inspectionModels).code, code));
+      }
+    }
+
+    describe(`${family} 族`, () => {
+      beforeAll(async () => {
+        await cleanup();
+        for (const [i, code] of CODES.entries()) {
+          await db.insert(table).values({
+            code,
+            name: `RQ44 测试 ${family} ${i + 1}`,
+            sortOrder: 9300 + i,
+          });
+        }
+      });
+
+      afterAll(async () => {
+        await cleanup();
+      });
+
+      describe(listTitle, () => {
+        fnTest([`${FID}.I01`], "list Page 四字段 + id=code 补列", async () => {
           const res = await app.inject({
             method: "GET",
             url: `/api/catalog/${family}`,
             headers: authz,
           });
           expect(res.statusCode).toBe(200);
-          const row = res.json().items.find((r: { code: string }) => r.code === code);
-          expect(row?.id).toBe(code);
-        } finally {
-          await db.delete(table).where(eq(table.code, code));
-        }
-      },
-    );
+          const body = res.json();
+          expect(body).toHaveProperty("items");
+          expect(body).toHaveProperty("page");
+          expect(body).toHaveProperty("pageSize");
+          expect(body).toHaveProperty("total");
+          const mine = body.items.filter((r: { code: string }) => CODES.includes(r.code));
+          expect(mine).toHaveLength(3);
+          for (const row of mine) expect(row.id).toBe(row.code);
+        });
+      });
+
+      describe(createTitle, () => {
+        fnTest([`${FID}.I02`], "create → 200 返回行 + dup → 400", async () => {
+          const res = await app.inject({
+            method: "POST",
+            url: `/api/catalog/${family}`,
+            headers: authz,
+            payload: {
+              code: `RQ44-${family.toUpperCase()}-NEW`,
+              name: `RQ44 新 ${family}`,
+              sortOrder: 9999,
+            },
+          });
+          expect(res.statusCode).toBe(200);
+          expect(res.json().code).toBe(`RQ44-${family.toUpperCase()}-NEW`);
+          // 收尾清理
+          await db
+            .delete(table)
+            .where(
+              eq(
+                (table as unknown as typeof inspectionModels).code,
+                `RQ44-${family.toUpperCase()}-NEW`,
+              ),
+            );
+          const dup = await app.inject({
+            method: "POST",
+            url: `/api/catalog/${family}`,
+            headers: authz,
+            payload: { code: `RQ44-${family.toUpperCase()}-A`, name: "dup" },
+          });
+          expect(dup.statusCode).toBe(400);
+          expect(dup.json().code).toBe("BAD_REQUEST");
+        });
+      });
+
+      describe(updateTitle, () => {
+        fnTest(
+          [`${FID}.I03`],
+          "PATCH 语义：只传 name，其余列不变 + 404 信封",
+          async () => {
+            const res = await app.inject({
+              method: "PUT",
+              url: `/api/catalog/${family}/RQ44-${family.toUpperCase()}-A`,
+              headers: authz,
+              payload: { name: "RQ44 改名" },
+            });
+            expect(res.statusCode).toBe(200);
+            const body = res.json();
+            expect(body.name).toBe("RQ44 改名");
+            expect(body.sortOrder).toBe(9300);
+            expect(body.inspectionObjectCode).toBeUndefined();
+            const missing = await app.inject({
+              method: "PUT",
+              url: `/api/catalog/${family}/RQ44-NO-SUCH`,
+              headers: authz,
+              payload: { name: "x" },
+            });
+            expect(missing.statusCode).toBe(404);
+            expect(missing.json().code).toBe("NOT_FOUND");
+          },
+        );
+      });
+
+      describe(deleteTitle, () => {
+        fnTest([`${FID}.I04`], "204 → 二次 404", async () => {
+          const res = await app.inject({
+            method: "DELETE",
+            url: `/api/catalog/${family}/RQ44-${family.toUpperCase()}-C`,
+            headers: authz,
+          });
+          expect(res.statusCode).toBe(204);
+          const res2 = await app.inject({
+            method: "DELETE",
+            url: `/api/catalog/${family}/RQ44-${family.toUpperCase()}-C`,
+            headers: authz,
+          });
+          expect(res2.statusCode).toBe(404);
+          expect(res2.json().code).toBe("NOT_FOUND");
+        });
+      });
+    });
   }
+
+  catalogSuite(
+    "M04.F06.I01 GET /api/catalog/models",
+    "M04.F06.I02 POST /api/catalog/models",
+    "M04.F06.I03 PUT /api/catalog/models/{code}",
+    "M04.F06.I04 DELETE /api/catalog/models/{code}",
+    "models",
+    inspectionModels,
+  );
+
+  catalogSuite(
+    "M04.F07.I01 GET /api/catalog/specs",
+    "M04.F07.I02 POST /api/catalog/specs",
+    "M04.F07.I03 PUT /api/catalog/specs/{code}",
+    "M04.F07.I04 DELETE /api/catalog/specs/{code}",
+    "specs",
+    inspectionSpecs,
+  );
+
+  catalogSuite(
+    "M04.F08.I01 GET /api/catalog/grades",
+    "M04.F08.I02 POST /api/catalog/grades",
+    "M04.F08.I03 PUT /api/catalog/grades/{code}",
+    "M04.F08.I04 DELETE /api/catalog/grades/{code}",
+    "grades",
+    inspectionGrades,
+  );
 });
