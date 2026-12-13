@@ -1183,9 +1183,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** @description 任务分配请求（分配/改派检测负责人） */
     AssignTaskRequest: {
+      /** @description 负责人 ID */
       assigneeId?: string;
+      /** @description 负责人姓名 */
       assigneeName?: string;
+      /** @description 计划检测日期 */
       plannedTestDate?: string;
     };
     /** @description AuthContext 数据契约。方法(login/logout/refresh/switchTenant/hasPermission/onChange)由消费方实现,TS 签名见 .state/decision-log.md §2.2 */
@@ -1344,7 +1348,10 @@ export interface components {
       spec?: string;
       model?: string;
     };
-    /** @enum {string} */
+    /**
+     * @description 计算算法类型
+     * @enum {string}
+     */
     CalculationAlgorithmType:
       | "simple_avg"
       | "compressive_strength"
@@ -1353,45 +1360,85 @@ export interface components {
       | "formula"
       | "manual"
       | "auto_calc_ratio";
+    /** @description 检测对象 × 检测参数的计算方法（复合主键 inspectionObjectCode + inspectionParameterCode） */
     CalculationMethod: {
+      /** @description 检测对象 code（复合主键之一） */
       inspectionObjectCode: string;
+      /** @description 检测参数 code（复合主键之一） */
       inspectionParameterCode: string;
+      /** @description 检测依据标准 code（选行键之一，可空） */
       testingStandardCode?: string;
+      /** @description 算法类型 */
       algorithmType: components["schemas"]["CalculationAlgorithmType"];
+      /** @description 公式表达式（algorithmType=formula 时使用） */
       formula?: string;
+      /** @description 适用条件（判定该计算方法是否命中的守卫表达式） */
       conditions?: string;
+      /** @description 修约规则（展示/判定前的数值修约口径） */
       roundingRule?: string;
+      /** @description 备注 */
       remark?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 检测委托合同（M02 委托登记主实体） */
     Contract: {
+      /** @description 合同 ID */
       id: string;
+      /** @description 租户 ID */
       tenantId: string;
+      /** @description 合同编号 */
       contractCode: string;
+      /** @description 委托单位 */
       clientUnit: string;
+      /** @description 工程名称 */
       projectName: string;
+      /** @description 工程地点 */
       projectLocation?: string;
+      /** @description 施工单位 */
       constructionUnit: string;
+      /** @description 检测专项 code（逻辑引用 M06 检测专项，不强制） */
       inspectionSpecialtyCode?: string;
+      /** @description 建设单位 */
       buildingUnit?: string;
+      /** @description 监理单位 */
       supervisorUnit?: string;
+      /** @description 送样人员 */
       inspectionPerson?: string;
+      /** @description 送样人员电话 */
       inspectionPhone?: string;
+      /** @description 见证单位 */
       witnessUnit: string;
+      /** @description 见证人 */
       witness: string;
+      /** @description 见证人电话 */
       witnessPhone?: string;
+      /** @description 联系人 */
       contactPerson?: string;
+      /** @description 联系电话 */
       contactPhone?: string;
+      /** @description 签订日期 */
       entrustedDate?: string;
+      /** @description 合同状态 */
       status: components["schemas"]["ContractStatus"];
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
-    /** @enum {string} */
+    /**
+     * @description 合同状态
+     * @enum {string}
+     */
     ContractStatus: "active" | "archived";
+    /** @description 创建计算方法请求（复合主键两键必填；algorithmType 缺省由服务端定） */
     CreateCalculationMethodRequest: {
       inspectionObjectCode: string;
       inspectionParameterCode: string;
@@ -1404,6 +1451,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 四码表通用创建请求（brand/model/spec/grade 四表同构复用） */
     CreateCatalogEntryRequest: {
       code: string;
       inspectionObjectCode?: string;
@@ -1412,6 +1460,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 创建合同请求（字段语义同 Contract 实体） */
     CreateContractRequest: {
       contractCode: string;
       clientUnit: string;
@@ -1431,6 +1480,7 @@ export interface components {
       entrustedDate?: string;
       status?: components["schemas"]["ContractStatus"];
     };
+    /** @description 创建检测项目请求（字段语义同 InspectionObject 实体） */
     CreateInspectionObjectRequest: {
       code: string;
       inspectionSpecialtyCode: string;
@@ -1443,6 +1493,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 创建检测参数请求（字段语义同 InspectionParameter 实体） */
     CreateInspectionParameterRequest: {
       code: string;
       name: string;
@@ -1451,6 +1502,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 创建报告名称请求（字段语义同 InspectionReportName 实体） */
     CreateInspectionReportNameRequest: {
       code: string;
       name: string;
@@ -1461,6 +1513,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 创建检测专项请求（字段语义同 InspectionSpecialty 实体） */
     CreateInspectionSpecialtyRequest: {
       code: string;
       officialNo: string;
@@ -1470,6 +1523,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 创建检测标准请求（字段语义同 InspectionStandard 实体） */
     CreateInspectionStandardRequest: {
       code: string;
       name: string;
@@ -1480,6 +1534,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 创建参数界面请求（字段语义同 ParamInterface 实体） */
     CreateParamInterfaceRequest: {
       code: string;
       name?: string;
@@ -1490,6 +1545,7 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** @description 创建报告名称界面请求（字段语义同 ReportNameInterface 实体） */
     CreateReportNameInterfaceRequest: {
       code: string;
       name?: string;
@@ -1500,6 +1556,7 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** @description 创建接样单请求（字段语义同 SampleReceipt 实体；流程状态由服务端初始化） */
     CreateSampleReceiptRequest: {
       contractId: string;
       commissionCode: string;
@@ -1533,6 +1590,7 @@ export interface components {
       testingBasis?: string[];
       testParameters?: string[];
     };
+    /** @description 创建样品请求（字段语义同 Sample 实体） */
     CreateSampleRequest: {
       receiptId: string;
       sampleCode: string;
@@ -1554,15 +1612,16 @@ export interface components {
       };
       remark?: string;
     };
+    /** @description 创建技术要求请求（复合主键三键必填；字段语义同实体） */
     CreateTechnicalRequirementRequest: {
       inspectionObjectCode: string;
       inspectionParameterCode: string;
       judgmentStandardCode: string;
       conditions?: string;
       valueType?: components["schemas"]["RequirementValueType"];
-      /** Format: int32 */
+      /** Format: decimal */
       minValue?: number;
-      /** Format: int32 */
+      /** Format: decimal */
       maxValue?: number;
       targetValue?: string;
       expression?: string;
@@ -1583,6 +1642,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 创建检测记录请求（字段语义同 TestRecord 实体） */
     CreateTestRecordRequest: {
       sampleId: string;
       parameterCode: string;
@@ -1660,29 +1720,52 @@ export interface components {
         [key: string]: unknown;
       };
     };
-    /** @enum {string} */
+    /**
+     * @description 流程动作
+     * @enum {string}
+     */
     FlowAction: "submit" | "return" | "withdraw";
+    /** @description 流程批量动作请求（提交/退回/撤回，对 ids 逐单生效） */
     FlowActionRequest: {
+      /** @description 接样单 ID 列表 */
       ids: string[];
+      /** @description 流程动作 */
       action: components["schemas"]["FlowAction"];
+      /** @description 操作人（写入流程历史） */
       operator: string;
+      /** @description 退回/撤回原因 */
       reason?: string;
     };
+    /** @description 流程批量动作逐单结果 */
     FlowActionResult: {
+      /** @description 接样单 ID */
       id: string;
+      /** @description 本单动作是否成功 */
       ok: boolean;
+      /** @description 失败原因（ok=false 时给出） */
       message?: string;
+      /** @description 动作后的流程状态 */
       flowStatus?: components["schemas"]["FlowStatus"];
     };
+    /** @description 流程历史条目（flow_history jsonb 数组元素，append-only） */
     FlowHistoryEntry: {
+      /** @description 动作类型 */
       action: components["schemas"]["FlowAction"];
+      /** @description 动作前阶段 */
       from: components["schemas"]["FlowStatus"];
+      /** @description 动作后阶段 */
       to: components["schemas"]["FlowStatus"];
+      /** @description 操作人 */
       operator: string;
+      /** @description 动作时间 */
       at: string;
+      /** @description 退回/撤回原因 */
       reason?: string;
     };
-    /** @enum {string} */
+    /**
+     * @description 试验流程 8 阶段状态
+     * @enum {string}
+     */
     FlowStatus:
       | "receiving"
       | "task_assignment"
@@ -1698,114 +1781,218 @@ export interface components {
       authContext: components["schemas"]["AuthContext"];
       tokenKeys: components["schemas"]["TokenStorageKeys"];
     };
+    /** @description 品牌码表（M04 四码表之一） */
     InspectionBrand: {
+      /** @description 品牌 code（主键） */
       code: string;
-      tenantId: string;
+      /** @description 归属检测对象 code（逻辑 FK → inspection_objects，不强制） */
       inspectionObjectCode?: string;
+      /** @description 品牌名称 */
       name: string;
+      /** @description 备注 */
       remark?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 等级码表（M04 四码表之一） */
     InspectionGrade: {
+      /** @description 等级 code（主键） */
       code: string;
-      tenantId: string;
+      /** @description 归属检测对象 code（逻辑 FK → inspection_objects，不强制） */
       inspectionObjectCode?: string;
+      /** @description 等级名称 */
       name: string;
+      /** @description 备注 */
       remark?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 型号码表（M04 四码表之一） */
     InspectionModel: {
+      /** @description 型号 code（主键） */
       code: string;
-      tenantId: string;
+      /** @description 归属检测对象 code（逻辑 FK → inspection_objects，不强制） */
       inspectionObjectCode?: string;
+      /** @description 型号名称 */
       name: string;
+      /** @description 备注 */
       remark?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 检测项目（挂在专项下，来源标准原文的项目条目） */
     InspectionObject: {
+      /** @description 项目 code（主键） */
       code: string;
+      /** @description 所属检测专项 code（逻辑 FK → inspection_specialties） */
       inspectionSpecialtyCode: string;
+      /** @description 来源项目编号（标准原文条目号） */
       sourceProjectNo: string;
+      /** @description 来源项目名称（标准原文条目名） */
       sourceProjectName: string;
+      /** @description 项目名称 */
       name: string;
+      /** @description 是否资质可选项目 */
       isOptionalForQualification: boolean;
+      /** @description 是否官方项目 */
       isOfficial: boolean;
+      /** @description 是否启用 */
       enabled: boolean;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 检测参数（最小检测粒度，计算方法/技术要求/检测记录的挂靠点） */
     InspectionParameter: {
+      /** @description 参数 code（主键） */
       code: string;
+      /** @description 参数名称 */
       name: string;
+      /** @description 计量单位 */
       unit?: string;
+      /** @description 来源类型（官方/自建） */
       sourceType: components["schemas"]["InspectionParameterSourceType"];
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
-    /** @enum {string} */
+    /**
+     * @description 检测参数来源类型
+     * @enum {string}
+     */
     InspectionParameterSourceType: "official" | "custom";
+    /** @description 报告名称（检测报告模板的字典条目，接样单 categoryCode 引用） */
     InspectionReportName: {
+      /** @description 报告名称 code（主键） */
       code: string;
+      /** @description 报告名称简称 */
       name: string;
+      /** @description 报告全称 */
       fullName?: string;
+      /** @description 报告模板路径 */
       templatePath?: string;
+      /** @description 汇总表用名称 */
       summaryName?: string;
+      /** @description 描述 */
       description?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 规格码表（M04 四码表之一） */
     InspectionSpec: {
+      /** @description 规格 code（主键） */
       code: string;
-      tenantId: string;
+      /** @description 归属检测对象 code（逻辑 FK → inspection_objects，不强制） */
       inspectionObjectCode?: string;
+      /** @description 规格名称 */
       name: string;
+      /** @description 备注 */
       remark?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 检测专项（能力字典顶层分类） */
     InspectionSpecialty: {
+      /** @description 专项 code（主键） */
       code: string;
+      /** @description 官方编号（资质认定证书附表编号等） */
       officialNo: string;
+      /** @description 专项名称 */
       name: string;
+      /** @description 是否官方专项 */
       isOfficial: boolean;
+      /** @description 是否启用 */
       enabled: boolean;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 检测标准（试验方法/判定依据的标准条目，语料导入与手工维护双入口） */
     InspectionStandard: {
+      /** @description 标准 code（主键） */
       code: string;
+      /** @description 标准名称（含编号，如 GB/T 50081-2019） */
       name: string;
+      /** @description 版本号 */
       version?: string;
+      /** @description 标准状态 */
       status: components["schemas"]["InspectionStandardStatus"];
+      /** @description 来源语料文档 ID（语料导入溯源；手工建为空） */
       sourceDocumentId?: string;
+      /** @description 来源语料哈希（导入版本比对） */
       sourceHash?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
-    /** @enum {string} */
+    /**
+     * @description 检测标准角色（检测依据 / 判定依据）
+     * @enum {string}
+     */
     InspectionStandardRole: "TESTING" | "JUDGMENT";
-    /** @enum {string} */
+    /**
+     * @description 检测标准状态
+     * @enum {string}
+     */
     InspectionStandardStatus: "active" | "superseded" | "draft";
     LoginRequest: {
       username: string;
@@ -1842,28 +2029,49 @@ export interface components {
     OAuthGrantType: "authorization_code";
     /** @enum {string} */
     OAuthResponseType: "code";
+    /** @description 项目↔参数关联行（携带资质等级与出处页码） */
     ObjectParameterLink: {
+      /** @description 检测项目 code */
       inspectionObjectCode: string;
+      /** @description 检测参数 code */
       inspectionParameterCode: string;
+      /** @description 资质能力等级 */
       qualificationLevel: components["schemas"]["QualificationLevel"];
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 标准原文出处页码
+       */
       sourcePage?: number;
+      /** @description 备注 */
       remark?: string;
     };
+    /** @description 项目↔报告名称关联行 */
     ObjectReportNameLink: {
+      /** @description 检测项目 code */
       inspectionObjectCode: string;
+      /** @description 报告名称 code */
       reportNameCode: string;
+      /** @description 备注 */
       remark?: string;
     };
+    /** @description 项目↔标准关联行（role 区分检测/判定依据） */
     ObjectStandardLink: {
+      /** @description 检测项目 code */
       inspectionObjectCode: string;
+      /** @description 检测标准 code */
       inspectionStandardCode: string;
+      /** @description 标准角色 */
       role: components["schemas"]["InspectionStandardRole"];
+      /** @description 备注 */
       remark?: string;
     };
+    /** @description 参数界面（检测参数的动态采集表单定义，schema 驱动） */
     ParamInterface: {
+      /** @description 界面 code（主键）界面 code（主键） */
       code: string;
+      /** @description 界面名称 */
       name?: string;
+      /** @description 描述 */
       description?: string;
       /**
        * Format: int32
@@ -1874,12 +2082,18 @@ export interface components {
       config?: {
         [key: string]: unknown;
       };
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 参数↔界面关联行（可选挂报告名称与检测依据） */
     ParamInterfaceLink: {
+      /** @description 检测参数 code */
       inspectionParameterCode: string;
+      /** @description 参数界面 code */
       paramInterfaceCode: string;
+      /** @description 关联报告名称 code（可空） */
       reportNameCode?: string;
       /** @description 绑定的检测依据 code，可空=不限依据。 */
       inspectionStandardCode?: string;
@@ -1941,16 +2155,26 @@ export interface components {
       code: "UNAUTHORIZED";
       message: string;
     };
-    /** @enum {string} */
+    /**
+     * @description 资质能力等级（项目-参数关联上标注）
+     * @enum {string}
+     */
     QualificationLevel: "QUALIFIED" | "RESTRICTED";
-    /** @enum {string} */
+    /**
+     * @description 接样单检测结果
+     * @enum {string}
+     */
     ReceiptResult: "pass" | "fail" | "";
     RefreshTokenRequest: {
       refreshToken: string;
     };
+    /** @description 报告名称级样品扩展属性界面（schema 驱动动态表单，采集数据落 samples.ext） */
     ReportNameInterface: {
+      /** @description 界面 code（主键） */
       code: string;
+      /** @description 界面名称 */
       name?: string;
+      /** @description 描述 */
       description?: string;
       /**
        * Format: int32
@@ -1961,110 +2185,212 @@ export interface components {
       config?: {
         [key: string]: unknown;
       };
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 报告名称↔界面关联行 */
     ReportNameInterfaceLink: {
+      /** @description 报告名称 code */
       reportNameCode: string;
+      /** @description 报告名称界面 code */
       reportNameInterfaceCode: string;
     };
+    /** @description 报告名称↔参数关联行 */
     ReportNameParameterLink: {
+      /** @description 报告名称 code */
       reportNameCode: string;
+      /** @description 检测参数 code */
       inspectionParameterCode: string;
+      /** @description 备注 */
       remark?: string;
     };
+    /** @description 报告名称↔标准关联行（role 区分检测/判定依据） */
     ReportNameStandardLink: {
+      /** @description 报告名称 code */
       reportNameCode: string;
+      /** @description 检测标准 code */
       inspectionStandardCode: string;
+      /** @description 标准角色 */
       role: components["schemas"]["InspectionStandardRole"];
+      /** @description 备注 */
       remark?: string;
     };
-    /** @enum {string} */
+    /**
+     * @description 判定比较符
+     * @enum {string}
+     */
     RequirementComparison: "≥" | "≤" | "=" | "range" | "eq";
-    /** @enum {string} */
+    /**
+     * @description 判定模式
+     * @enum {string}
+     */
     RequirementJudgmentMode: "automatic" | "manual";
-    /** @enum {string} */
+    /**
+     * @description 技术要求值类型
+     * @enum {string}
+     */
     RequirementValueType: "numeric" | "string" | "range" | "formula" | "manual";
-    /** @enum {string} */
+    /**
+     * @description 技术要求核验状态
+     * @enum {string}
+     */
     RequirementVerificationStatus: "draft" | "reviewed" | "verified" | "rejected";
-    /** @enum {string} */
+    /**
+     * @description 复验方式
+     * @enum {string}
+     */
     RetestMode: "none" | "double" | "original";
+    /** @description 样品（挂在接样单下，数据录入与检测记录的载体） */
     Sample: {
+      /** @description 样品 ID */
       id: string;
+      /** @description 租户 ID */
       tenantId: string;
+      /** @description 所属接样单 ID（逻辑 FK → sample_receipts） */
       receiptId: string;
+      /** @description 样品编号（业务唯一标识，如 YP-2026-0001） */
       sampleCode: string;
+      /** @description 样品名称 */
       sampleName?: string;
+      /** @description 型号（逻辑引用 M04 检测字典型号码表，不强制） */
       model?: string;
+      /** @description 规格（逻辑引用 M04 规格码表） */
       specification?: string;
+      /** @description 等级（逻辑引用 M04 等级码表） */
       grade?: string;
+      /** @description 品牌（逻辑引用 M04 品牌码表） */
       brand?: string;
+      /** @description 生产单位 */
       manufacturer?: string;
+      /** @description 结构部位 */
       structuralPart?: string;
+      /** @description 代表数量（该样品代表的工程量，如 250 m³） */
       representQuantity?: string;
+      /** @description 样品数量 */
       sampleQuantity?: string;
+      /** @description 批号 */
       batchNumber?: string;
+      /** @description 供应单位 */
       supplyUnit?: string;
+      /** @description 进场日期 */
       arrivalDate?: string;
+      /** @description 取样日期 */
       samplingDate?: string;
+      /** @description 扩展属性（jsonb；报告名称级界面 ReportNameInterface 采集面落此） */
       ext: {
         [key: string]: string;
       };
+      /** @description 备注 */
       remark?: string;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 接样单（M03 流程主实体，试验流程 8 阶段状态机 + 报告字段并入） */
     SampleReceipt: {
+      /** @description 接样单 ID */
       id: string;
+      /** @description 租户 ID */
       tenantId: string;
+      /** @description 所属合同 ID（逻辑 FK → contracts） */
       contractId: string;
+      /** @description 委托编号 */
       commissionCode: string;
+      /** @description 委托日期 */
       commissionDate: string;
+      /** @description 委托登记编号 */
       commissionRegisterCode?: string;
+      /** @description 委托登记日期 */
       commissionRegisterDate?: string;
+      /** @description 检测类别 code（逻辑引用 M06 报告名称，不强制） */
       categoryCode: string;
+      /** @description 工程名称 */
       projectName?: string;
+      /** @description 委托单位 */
       clientUnit?: string;
+      /** @description 建设单位 */
       buildingUnit?: string;
+      /** @description 监理单位 */
       supervisorUnit?: string;
+      /** @description 施工单位 */
       constructionUnit?: string;
+      /** @description 见证单位 */
       witnessUnit?: string;
+      /** @description 取样地点 */
       samplingLocation?: string;
+      /** @description 见证人 */
       witness?: string;
+      /** @description 见证人电话 */
       witnessPhone?: string;
+      /** @description 取样人 */
       inspector?: string;
+      /** @description 取样人电话 */
       inspectorPhone?: string;
+      /** @description 接样人 */
       receivedBy: string;
+      /** @description 样品来源 */
       sampleSource: string;
+      /** @description 检测类别（业务分类文案） */
       testCategory: string;
+      /** @description 检测环境 */
       testEnvironment?: string;
+      /** @description 主要设备 */
       mainEquipment?: string;
+      /** @description 检测人员 */
       testOperator?: string;
+      /** @description 检测开始日期 */
       testStartDate?: string;
+      /** @description 检测结束日期 */
       testEndDate?: string;
+      /** @description 原始记录编号 */
       originalRecordNo?: string;
+      /** @description 复验方式 */
       retestMode?: components["schemas"]["RetestMode"];
+      /** @description 备注 */
       remark?: string;
+      /** @description 判定依据标准 code 数组 */
       judgmentBasis?: string[];
+      /** @description 检测依据标准 code 数组 */
       testingBasis?: string[];
+      /** @description 检测参数 code 数组 */
       testParameters?: string[];
+      /** @description 试验流程状态（8 阶段状态机） */
       flowStatus: components["schemas"]["FlowStatus"];
+      /** @description 流程历史（动作流水，append-only） */
       flowHistory: components["schemas"]["FlowHistoryEntry"][];
+      /** @description 最近一次提交人 */
       lastSubmittedBy?: string;
+      /** @description 检测任务负责人 ID */
       assigneeId?: string;
+      /** @description 检测任务负责人姓名 */
       assigneeName?: string;
+      /** @description 计划检测日期 */
       plannedTestDate?: string;
+      /** @description 报告编号 */
       reportCode?: string;
+      /** @description 报告日期 */
       reportDate?: string;
+      /** @description 报告结论 */
       conclusion?: string;
+      /** @description 检测结果（通过/不通过/未评定） */
       result?: components["schemas"]["ReceiptResult"];
+      /** @description 报告签发时间 */
       issuedAt?: string;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 专项↔项目关联行 */
     SpecialtyObjectLink: {
+      /** @description 检测专项 code */
       inspectionSpecialtyCode: string;
+      /** @description 检测项目 code */
       inspectionObjectCode: string;
+      /** @description 备注 */
       remark?: string;
     };
     SsoCallbackRequest: {
@@ -2077,8 +2403,11 @@ export interface components {
       authorizeUrl: string;
       state: string;
     };
+    /** @description 标准↔参数关联行（该标准下定义的参数） */
     StandardParameterLink: {
+      /** @description 检测标准 code */
       inspectionStandardCode: string;
+      /** @description 检测参数 code */
       inspectionParameterCode: string;
     };
     SummaryColumn: {
@@ -2095,51 +2424,96 @@ export interface components {
     SwitchTenantRequest: {
       tenantId: string;
     };
+    /** @description 技术要求（检测对象×参数×判定标准三元组的限值定义，复合主键） */
     TechnicalRequirement: {
+      /** @description 检测对象 code（复合主键之一） */
       inspectionObjectCode: string;
+      /** @description 检测参数 code（复合主键之一） */
       inspectionParameterCode: string;
+      /** @description 判定依据标准 code（复合主键之一） */
       judgmentStandardCode: string;
+      /** @description 适用条件（条件表达式，命中才适用本要求） */
       conditions?: string;
+      /** @description 值类型 */
       valueType: components["schemas"]["RequirementValueType"];
-      /** Format: int32 */
+      /**
+       * Format: decimal
+       * @description 限值下界（numeric/range 用；小数精度见 DB 列定义）
+       */
       minValue?: number;
-      /** Format: int32 */
+      /**
+       * Format: decimal
+       * @description 限值上界（numeric/range 用）
+       */
       maxValue?: number;
+      /** @description 目标值（string 型要求的目标文案） */
       targetValue?: string;
+      /** @description 求值表达式（formula 型） */
       expression?: string;
+      /** @description 计量单位 */
       unit?: string;
+      /** @description 判定比较符 */
       comparison: components["schemas"]["RequirementComparison"];
+      /** @description 判定模式 */
       judgmentMode: components["schemas"]["RequirementJudgmentMode"];
+      /** @description 核验状态 */
       verificationStatus: components["schemas"]["RequirementVerificationStatus"];
+      /** @description 标准原文条款号（溯源） */
       clause?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 标准原文出处页码（溯源）
+       */
       sourcePage?: number;
+      /** @description 来源语料哈希（导入版本比对） */
       sourceHash?: string;
+      /** @description 适用品牌（逻辑引用 M04 品牌码表；空=不限） */
       brand?: string;
+      /** @description 适用型号（逻辑引用 M04 型号码表；空=不限） */
       model?: string;
+      /** @description 适用等级（逻辑引用 M04 等级码表；空=不限） */
       grade?: string;
+      /** @description 适用规格（逻辑引用 M04 规格码表；空=不限） */
       spec?: string;
+      /** @description 筛孔/筛径等附加维度（如砂筛析） */
       sieve?: string;
+      /** @description 备注 */
       remark?: string;
-      /** Format: int32 */
+      /**
+       * Format: int32
+       * @description 排序号
+       */
       sortOrder: number;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
+    /** @description 检测记录（样品 × 检测参数一条实测记录，动态表单采集原值落 ext） */
     TestRecord: {
+      /** @description 记录 ID */
       id: string;
+      /** @description 租户 ID */
       tenantId: string;
+      /** @description 所属样品 ID（逻辑 FK → samples） */
       sampleId: string;
+      /** @description 检测参数 code（逻辑引用 M06，不强制） */
       parameterCode: string;
+      /** @description 检测依据标准 code（逻辑引用 M06，不强制） */
       standardCode?: string;
       /** @description 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。 */
       ext: {
         [key: string]: unknown;
       };
+      /** @description 技术要求快照（录入时点的要求文案，报告/列表直读） */
       requirement: string;
+      /** @description 实测结果快照 */
       result: string;
+      /** @description 判定结论快照（自动/人工判定产物） */
       verdict?: string;
+      /** @description 创建时间 */
       createdAt: string;
+      /** @description 更新时间 */
       updatedAt: string;
     };
     /** @description 前端持久化 key 命名约定;后端契约不感知,但前端实现必须遵守 */
@@ -2165,6 +2539,7 @@ export interface components {
        */
       permissionsCache: "lab.permissions";
     };
+    /** @description 更新计算方法请求（主键两键不可改；仅传字段更新） */
     UpdateCalculationMethodRequest: {
       testingStandardCode?: string;
       algorithmType?: components["schemas"]["CalculationAlgorithmType"];
@@ -2175,6 +2550,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 四码表通用更新请求（仅传字段更新；code 主键不可改） */
     UpdateCatalogEntryRequest: {
       inspectionObjectCode?: string;
       name?: string;
@@ -2182,6 +2558,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 更新合同请求（仅传字段更新，未传字段保持不变） */
     UpdateContractRequest: {
       contractCode?: string;
       clientUnit?: string;
@@ -2201,6 +2578,7 @@ export interface components {
       entrustedDate?: string;
       status?: components["schemas"]["ContractStatus"];
     };
+    /** @description 更新检测项目请求（仅传字段更新；code 主键不可改） */
     UpdateInspectionObjectRequest: {
       inspectionSpecialtyCode?: string;
       sourceProjectNo?: string;
@@ -2212,6 +2590,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 更新检测参数请求（仅传字段更新；code 主键不可改） */
     UpdateInspectionParameterRequest: {
       name?: string;
       unit?: string;
@@ -2219,6 +2598,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 更新报告名称请求（仅传字段更新；code 主键不可改） */
     UpdateInspectionReportNameRequest: {
       name?: string;
       fullName?: string;
@@ -2228,6 +2608,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 更新检测专项请求（仅传字段更新；code 主键不可改） */
     UpdateInspectionSpecialtyRequest: {
       officialNo?: string;
       name?: string;
@@ -2236,6 +2617,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 更新检测标准请求（仅传字段更新；code 主键不可改） */
     UpdateInspectionStandardRequest: {
       name?: string;
       version?: string;
@@ -2245,6 +2627,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 更新参数界面请求（仅传字段更新；code 主键不可改） */
     UpdateParamInterfaceRequest: {
       name?: string;
       description?: string;
@@ -2254,6 +2637,7 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** @description 更新报告名称界面请求（仅传字段更新；code 主键不可改） */
     UpdateReportNameInterfaceRequest: {
       name?: string;
       description?: string;
@@ -2263,11 +2647,13 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** @description 样品扩展属性整体替换请求（PUT 语义：整体覆盖，非合并） */
     UpdateSampleExtRequest: {
       ext: {
         [key: string]: string;
       };
     };
+    /** @description 更新接样单请求（仅传字段更新，未传字段保持不变） */
     UpdateSampleReceiptRequest: {
       contractId?: string;
       commissionCode?: string;
@@ -2301,6 +2687,7 @@ export interface components {
       testingBasis?: string[];
       testParameters?: string[];
     };
+    /** @description 更新样品请求（仅传字段更新，未传字段保持不变） */
     UpdateSampleRequest: {
       receiptId?: string;
       sampleCode?: string;
@@ -2322,12 +2709,13 @@ export interface components {
       };
       remark?: string;
     };
+    /** @description 更新技术要求请求（复合主键三键定位、不可改；仅传字段更新） */
     UpdateTechnicalRequirementRequest: {
       conditions?: string;
       valueType?: components["schemas"]["RequirementValueType"];
-      /** Format: int32 */
+      /** Format: decimal */
       minValue?: number;
-      /** Format: int32 */
+      /** Format: decimal */
       maxValue?: number;
       targetValue?: string;
       expression?: string;
@@ -2348,6 +2736,7 @@ export interface components {
       /** Format: int32 */
       sortOrder?: number;
     };
+    /** @description 更新检测记录请求（仅传字段更新，未传字段保持不变） */
     UpdateTestRecordRequest: {
       sampleId?: string;
       parameterCode?: string;

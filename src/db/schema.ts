@@ -669,10 +669,9 @@ export const inspectionTechnicalRequirements = pgTable(
     inspectionObjectCode: text("inspection_object_code").notNull(),
     inspectionParameterCode: text("inspection_parameter_code").notNull(),
     judgmentStandardCode: text("judgment_standard_code").notNull(),
-    // 0016（2026-12-10 追补镜像 shared drizzle/0016_spec_axis_conditions_pk）：
-    // conditions 升 PK 第 4 键——NULL→'' 回填 + SET NOT NULL DEFAULT '' +
-    // PK 8→9 列。语义=「试验条件」是与 brand/model/spec/grade/sieve 同族的
-    // 第 6 个变体维度，'' 哨兵=不限条件。
+    // 2026-12-02 规格轴批：conditions 进 PK（'' 哨兵=无条件，同 V020 变体列形状）——
+    // IP-0428 定尺/倍尺、IP-0154 高应力/大变形条件行自 spec 轴迁入后，同 8 键
+    // 下按 conditions 分行（spec 轴回归纯公称直径语义），9 键防互吞。
     conditions: text("conditions").default("").notNull(),
     valueType: text("value_type").default("numeric").notNull(),
     // 批R45 扩宽 numeric(12,4)→(24,12)：GB 50208-2011 表A.4.3 渗透系数 5e-11~1e-12 m/s
@@ -688,10 +687,9 @@ export const inspectionTechnicalRequirements = pgTable(
     clause: text("clause"),
     sourcePage: integer("source_page"),
     sourceHash: text("source_hash"),
-    // V020（2026-11-15 方案 A 人批）+ 0016（2026-12-10）：变体列进 PK——同 3 键
-    // 下不同 brand/model/spec/grade/sieve/conditions 变体行（seed 125 行 vs 旧
-    // PK 只活 41 行）不再互吞。'' 哨兵=不限维度；字典 FK 撤除（'' 过不了 FK，
-    // set null 会破 NOT NULL PK）。
+    // V020（2026-11-15 方案 A 人批）：变体列进 PK——同 3 键下不同 brand/model/
+    // spec/grade/sieve 变体行（seed 125 行 vs 旧 PK 只活 41 行）不再互吞。
+    // '' 哨兵=不限维度；字典 FK 撤除（'' 过不了 FK，set null 会破 NOT NULL PK）。
     brand: text("brand").default("").notNull(),
     model: text("model").default("").notNull(),
     grade: text("grade").default("").notNull(),
