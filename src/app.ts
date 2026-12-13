@@ -4,6 +4,7 @@ import { healthRoutes } from "./routes/health.js";
 import { authRoutes } from "./routes/auth.js";
 import { catalogRoutes } from "./routes/catalog.js";
 import { inspectionRoutes } from "./routes/inspection.js";
+import { specialtyRoutes } from "./routes/specialties.js";
 import { paramInterfaceRoutes } from "./routes/param-interfaces.js";
 import { reportNameRoutes } from "./routes/report-names.js";
 import { reportNameInterfaceRoutes } from "./routes/report-name-interfaces.js";
@@ -78,6 +79,7 @@ export async function buildApp(
   await app.register(authRoutes, { saasFetch: opts.saasFetch });
   await app.register(catalogRoutes);
   await app.register(inspectionRoutes);
+  await app.register(specialtyRoutes);
   await app.register(paramInterfaceRoutes);
   await app.register(reportNameRoutes);
   await app.register(reportNameInterfaceRoutes);
