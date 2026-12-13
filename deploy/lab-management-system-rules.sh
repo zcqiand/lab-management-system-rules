@@ -102,10 +102,12 @@ append_if_missing SERVER_PORT '5214'
 if ! grep -q '^DATABASE_URL=..*' "$BASE/rules.env"; then
   printf 'DATABASE_URL=postgresql://postgres:%s@%s:5432/lab_prod\n' "$PG_PASSWORD" "${PG_HOST:-100.79.128.25}" >> "$BASE/rules.env"
 fi
-append_if_missing LAB_CORS_ALLOWED_ORIGINS 'https://lab-nextjs.xiangru.uk,https://lab-react.xiangru.uk,https://lab-angular.xiangru.uk'
+append_if_missing LAB_CORS_ALLOWED_ORIGINS 'https://lab-nextjs.xiangru.uk,https://lab-react.xiangru.uk,https://lab-vue.xiangru.uk,https://lab-angular.xiangru.uk,https://lab-flutter.xiangru.uk'
 # react 浏览器直连 rules（2026-12-04 F09/F10 批）：append_if_missing 不回填存量 env——
 # 若现行行缺 react origin（逗号分隔列表，server 侧 src/app.ts 拆分），原位重写补齐。
 # lab-angular prod origin 2026-12-07 同款 reconcile（X15 槽位进 deploy 链）。
+# lab-vue / lab-flutter prod origin REQ-2026-044 批② reconcile（ADR-0061 M06/M04
+# 前端直连，五前端全集——vue/angular/flutter SPA prod 直连本服务字典/技术要求面）。
 if grep -q '^LAB_CORS_ALLOWED_ORIGINS=' "$BASE/rules.env" \
   && ! grep -q '^LAB_CORS_ALLOWED_ORIGINS=.*https://lab-react\.xiangru\.uk' "$BASE/rules.env"; then
   echo "→ reconcile LAB_CORS_ALLOWED_ORIGINS: append lab-react origin"
@@ -117,6 +119,18 @@ if grep -q '^LAB_CORS_ALLOWED_ORIGINS=' "$BASE/rules.env" \
   echo "→ reconcile LAB_CORS_ALLOWED_ORIGINS: append lab-angular origin"
   umask 077
   sed -i 's#^\(LAB_CORS_ALLOWED_ORIGINS=.*\)#\1,https://lab-angular.xiangru.uk#' "$BASE/rules.env"
+fi
+if grep -q '^LAB_CORS_ALLOWED_ORIGINS=' "$BASE/rules.env" \
+  && ! grep -q '^LAB_CORS_ALLOWED_ORIGINS=.*https://lab-vue\.xiangru\.uk' "$BASE/rules.env"; then
+  echo "→ reconcile LAB_CORS_ALLOWED_ORIGINS: append lab-vue origin (REQ-2026-044 batch2)"
+  umask 077
+  sed -i 's#^\(LAB_CORS_ALLOWED_ORIGINS=.*\)#\1,https://lab-vue.xiangru.uk#' "$BASE/rules.env"
+fi
+if grep -q '^LAB_CORS_ALLOWED_ORIGINS=' "$BASE/rules.env" \
+  && ! grep -q '^LAB_CORS_ALLOWED_ORIGINS=.*https://lab-flutter\.xiangru\.uk' "$BASE/rules.env"; then
+  echo "→ reconcile LAB_CORS_ALLOWED_ORIGINS: append lab-flutter origin (REQ-2026-044 batch2)"
+  umask 077
+  sed -i 's#^\(LAB_CORS_ALLOWED_ORIGINS=.*\)#\1,https://lab-flutter.xiangru.uk#' "$BASE/rules.env"
 fi
 append_if_missing SAAS_IDP_URL 'https://saas-nextjs.xiangru.uk'
 append_if_missing LAB_SAAS_SERVICE_USER 'alice'
