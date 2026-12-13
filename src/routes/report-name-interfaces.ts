@@ -203,10 +203,7 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
         ),
       );
     if (dup.length) return badRequest(reply, "关联已存在");
-    const inserted = await db
-      .insert(inspectionReportNameInterfaceLinks)
-      .values(values)
-      .returning();
+    await db.insert(inspectionReportNameInterfaceLinks).values(values).returning();
     return reply.code(204).send();
   });
 

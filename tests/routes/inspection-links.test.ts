@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect } from "vitest";
 import { fnTest } from "../fn.js";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { db } from "@/db/client.js";
 import {
   inspectionSpecialties,
@@ -42,18 +42,12 @@ async function cleanup() {
   await db
     .delete(inspectionObjectStandards)
     .where(inArray(inspectionObjectStandards.inspectionObjectCode, OBJ_CODES));
-  await db
-    .delete(inspectionObjects)
-    .where(inArray(inspectionObjects.code, OBJ_CODES));
+  await db.delete(inspectionObjects).where(inArray(inspectionObjects.code, OBJ_CODES));
   await db
     .delete(inspectionParameters)
     .where(inArray(inspectionParameters.code, PARAM_CODES));
-  await db
-    .delete(inspectionStandards)
-    .where(inArray(inspectionStandards.code, [STD]));
-  await db
-    .delete(inspectionSpecialties)
-    .where(inArray(inspectionSpecialties.code, [SP]));
+  await db.delete(inspectionStandards).where(inArray(inspectionStandards.code, [STD]));
+  await db.delete(inspectionSpecialties).where(inArray(inspectionSpecialties.code, [SP]));
 }
 
 beforeAll(async () => {
@@ -64,8 +58,18 @@ beforeAll(async () => {
     name: "RQ44 links 专项",
   });
   await db.insert(inspectionObjects).values([
-    { code: OB, sourceProjectNo: OB, sourceProjectName: "RQ44 项目 X", name: "RQ44 检测项目 X" },
-    { code: OB2, sourceProjectNo: OB2, sourceProjectName: "RQ44 项目 Y", name: "RQ44 检测项目 Y" },
+    {
+      code: OB,
+      sourceProjectNo: OB,
+      sourceProjectName: "RQ44 项目 X",
+      name: "RQ44 检测项目 X",
+    },
+    {
+      code: OB2,
+      sourceProjectNo: OB2,
+      sourceProjectName: "RQ44 项目 Y",
+      name: "RQ44 检测项目 Y",
+    },
   ]);
   await db.insert(inspectionParameters).values({ code: PM, name: "RQ44 参数 X" });
   await db.insert(inspectionStandards).values({ code: STD, name: "RQ44 标准 X" });
@@ -77,24 +81,28 @@ afterAll(async () => {
 });
 
 describe("POST /api/inspection/links/specialty-object", () => {
-  fnTest(["M06.F02.I05"], "link_specialtyObject_fresh204 + dup 幂等二连 204", async () => {
-    const body = { inspectionSpecialtyCode: SP, inspectionObjectCode: OB };
-    const fresh = await app.inject({
-      method: "POST",
-      url: `${BASE}/specialty-object`,
-      headers: authz,
-      payload: body,
-    });
-    expect(fresh.statusCode).toBe(204);
-    // 幂等 upsert：同键二连 POST 不 400
-    const dup = await app.inject({
-      method: "POST",
-      url: `${BASE}/specialty-object`,
-      headers: authz,
-      payload: body,
-    });
-    expect(dup.statusCode).toBe(204);
-  });
+  fnTest(
+    ["M06.F02.I05"],
+    "link_specialtyObject_fresh204 + dup 幂等二连 204",
+    async () => {
+      const body = { inspectionSpecialtyCode: SP, inspectionObjectCode: OB };
+      const fresh = await app.inject({
+        method: "POST",
+        url: `${BASE}/specialty-object`,
+        headers: authz,
+        payload: body,
+      });
+      expect(fresh.statusCode).toBe(204);
+      // 幂等 upsert：同键二连 POST 不 400
+      const dup = await app.inject({
+        method: "POST",
+        url: `${BASE}/specialty-object`,
+        headers: authz,
+        payload: body,
+      });
+      expect(dup.statusCode).toBe(204);
+    },
+  );
 });
 
 describe("GET /api/inspection/links/specialty-object", () => {
@@ -150,38 +158,46 @@ describe("DELETE /api/inspection/links/specialty-object", () => {
 });
 
 describe("POST /api/inspection/links/object-parameter", () => {
-  fnTest(["M06.F02.I07"], "link_objectParameter_defaultQualificationLevel：缺省 QUALIFIED", async () => {
-    const res = await app.inject({
-      method: "POST",
-      url: `${BASE}/object-parameter`,
-      headers: authz,
-      payload: { inspectionObjectCode: OB, inspectionParameterCode: PM },
-    });
-    expect(res.statusCode).toBe(204);
-    const read = await app.inject({
-      method: "GET",
-      url: `${BASE}/object-parameter?inspectionObjectCode=${OB}&inspectionParameterCode=${PM}`,
-      headers: authz,
-    });
-    expect(read.statusCode).toBe(200);
-    const items = read.json().items as Array<{ qualificationLevel?: string }>;
-    expect(items[0]?.qualificationLevel).toBe("QUALIFIED");
-    // 显式传 RESTRICTED 落列
-    const res2 = await app.inject({
-      method: "POST",
-      url: `${BASE}/object-parameter`,
-      headers: authz,
-      payload: { inspectionObjectCode: OB2, inspectionParameterCode: PM, qualificationLevel: "RESTRICTED" },
-    });
-    expect(res2.statusCode).toBe(204);
-    const read2 = await app.inject({
-      method: "GET",
-      url: `${BASE}/object-parameter?inspectionObjectCode=${OB2}`,
-      headers: authz,
-    });
-    const items2 = read2.json().items as Array<{ qualificationLevel?: string }>;
-    expect(items2[0]?.qualificationLevel).toBe("RESTRICTED");
-  });
+  fnTest(
+    ["M06.F02.I07"],
+    "link_objectParameter_defaultQualificationLevel：缺省 QUALIFIED",
+    async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: `${BASE}/object-parameter`,
+        headers: authz,
+        payload: { inspectionObjectCode: OB, inspectionParameterCode: PM },
+      });
+      expect(res.statusCode).toBe(204);
+      const read = await app.inject({
+        method: "GET",
+        url: `${BASE}/object-parameter?inspectionObjectCode=${OB}&inspectionParameterCode=${PM}`,
+        headers: authz,
+      });
+      expect(read.statusCode).toBe(200);
+      const items = read.json().items as Array<{ qualificationLevel?: string }>;
+      expect(items[0]?.qualificationLevel).toBe("QUALIFIED");
+      // 显式传 RESTRICTED 落列
+      const res2 = await app.inject({
+        method: "POST",
+        url: `${BASE}/object-parameter`,
+        headers: authz,
+        payload: {
+          inspectionObjectCode: OB2,
+          inspectionParameterCode: PM,
+          qualificationLevel: "RESTRICTED",
+        },
+      });
+      expect(res2.statusCode).toBe(204);
+      const read2 = await app.inject({
+        method: "GET",
+        url: `${BASE}/object-parameter?inspectionObjectCode=${OB2}`,
+        headers: authz,
+      });
+      const items2 = read2.json().items as Array<{ qualificationLevel?: string }>;
+      expect(items2[0]?.qualificationLevel).toBe("RESTRICTED");
+    },
+  );
 });
 
 describe("DELETE /api/inspection/links/object-parameter", () => {
@@ -217,31 +233,43 @@ describe("DELETE /api/inspection/links/object-parameter", () => {
 });
 
 describe("POST /api/inspection/links/object-standard", () => {
-  fnTest(["M06.F01.I05"], "link_objectStandard_roleInKey：同 object+standard 异 role 并存", async () => {
-    const first = await app.inject({
-      method: "POST",
-      url: `${BASE}/object-standard`,
-      headers: authz,
-      payload: { inspectionObjectCode: OB, inspectionStandardCode: STD, role: "TESTING" },
-    });
-    expect(first.statusCode).toBe(204);
-    const second = await app.inject({
-      method: "POST",
-      url: `${BASE}/object-standard`,
-      headers: authz,
-      payload: { inspectionObjectCode: OB, inspectionStandardCode: STD, role: "JUDGMENT" },
-    });
-    expect(second.statusCode).toBe(204);
-    const read = await app.inject({
-      method: "GET",
-      url: `${BASE}/object-standard?inspectionObjectCode=${OB}`,
-      headers: authz,
-    });
-    expect(read.statusCode).toBe(200);
-    const items = read.json().items as Array<{ role: string }>;
-    const roles = items.filter((l) => l.role === "TESTING" || l.role === "JUDGMENT");
-    expect(roles).toHaveLength(2);
-  });
+  fnTest(
+    ["M06.F01.I05"],
+    "link_objectStandard_roleInKey：同 object+standard 异 role 并存",
+    async () => {
+      const first = await app.inject({
+        method: "POST",
+        url: `${BASE}/object-standard`,
+        headers: authz,
+        payload: {
+          inspectionObjectCode: OB,
+          inspectionStandardCode: STD,
+          role: "TESTING",
+        },
+      });
+      expect(first.statusCode).toBe(204);
+      const second = await app.inject({
+        method: "POST",
+        url: `${BASE}/object-standard`,
+        headers: authz,
+        payload: {
+          inspectionObjectCode: OB,
+          inspectionStandardCode: STD,
+          role: "JUDGMENT",
+        },
+      });
+      expect(second.statusCode).toBe(204);
+      const read = await app.inject({
+        method: "GET",
+        url: `${BASE}/object-standard?inspectionObjectCode=${OB}`,
+        headers: authz,
+      });
+      expect(read.statusCode).toBe(200);
+      const items = read.json().items as Array<{ role: string }>;
+      const roles = items.filter((l) => l.role === "TESTING" || l.role === "JUDGMENT");
+      expect(roles).toHaveLength(2);
+    },
+  );
 });
 
 describe("GET /api/inspection/links/object-standard", () => {
@@ -264,7 +292,11 @@ describe("DELETE /api/inspection/links/object-standard", () => {
       method: "DELETE",
       url: `${BASE}/object-standard`,
       headers: authz,
-      payload: { inspectionObjectCode: OB2, inspectionStandardCode: STD, role: "TESTING" },
+      payload: {
+        inspectionObjectCode: OB2,
+        inspectionStandardCode: STD,
+        role: "TESTING",
+      },
     });
     expect(miss.statusCode).toBe(204);
     const hit = await app.inject({
@@ -286,7 +318,11 @@ describe("DELETE /api/inspection/links/object-standard", () => {
       method: "DELETE",
       url: `${BASE}/object-standard`,
       headers: authz,
-      payload: { inspectionObjectCode: OB, inspectionStandardCode: STD, role: "JUDGMENT" },
+      payload: {
+        inspectionObjectCode: OB,
+        inspectionStandardCode: STD,
+        role: "JUDGMENT",
+      },
     });
   });
 });

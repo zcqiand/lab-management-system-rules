@@ -5,7 +5,7 @@
 // qualificationLevel 缺省由 DB 列 default（QUALIFIED）承担——drizzle 对 undefined
 // 列省略 INSERT，不插 NULL（Review Focus 钉面）。
 import type { FastifyInstance } from "fastify";
-import { and, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, eq, getTableColumns } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { db } from "../db/client.js";
@@ -17,10 +17,6 @@ import {
 } from "../db/schema.js";
 
 type Row = Record<string, unknown>;
-
-type FastifyLike = {
-  code(status: number): { send(body?: unknown): unknown };
-};
 
 function toDto(row: Row): Row {
   const dto = { ...row };

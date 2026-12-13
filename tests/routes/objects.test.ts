@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect } from "vitest";
 import { fnTest } from "../fn.js";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import { db } from "@/db/client.js";
 import {
   inspectionObjects,
@@ -62,9 +62,9 @@ beforeAll(async () => {
       sortOrder: 9202,
     },
   ]);
-  await db.insert(inspectionSpecialtyObjects).values([
-    { inspectionSpecialtyCode: SP_A, inspectionObjectCode: "RQ44-OB-A" },
-  ]);
+  await db
+    .insert(inspectionSpecialtyObjects)
+    .values([{ inspectionSpecialtyCode: SP_A, inspectionObjectCode: "RQ44-OB-A" }]);
 });
 
 afterAll(async () => {
@@ -73,97 +73,109 @@ afterAll(async () => {
 });
 
 describe("GET /api/inspection/objects", () => {
-  fnTest(["M06.F02.I01"], "list 回显不切片 + keyword code/name 双匹配 + Page 形状", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: `${BASE}?page=1&pageSize=1&keyword=RQ44-OB`,
-      headers: authz,
-    });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body).toHaveProperty("items");
-    expect(body).toHaveProperty("total");
-    const mine = body.items.filter((r: { code: string }) => CODES.includes(r.code));
-    expect(mine).toHaveLength(2);
-    expect(body.page).toBe(1);
-    expect(body.pageSize).toBe(1);
-    const byName = await app.inject({
-      method: "GET",
-      url: `${BASE}?keyword=${encodeURIComponent("RQ44 检测项目 B")}`,
-      headers: authz,
-    });
-    expect(byName.statusCode).toBe(200);
-    const named = byName.json().items as Array<{ code: string; name: string }>;
-    expect(named.some((r) => r.code === "RQ44-OB-B")).toBe(true);
-    expect(named.some((r) => r.code === "RQ44-OB-A")).toBe(false);
-  });
+  fnTest(
+    ["M06.F02.I01"],
+    "list 回显不切片 + keyword code/name 双匹配 + Page 形状",
+    async () => {
+      const res = await app.inject({
+        method: "GET",
+        url: `${BASE}?page=1&pageSize=1&keyword=RQ44-OB`,
+        headers: authz,
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body).toHaveProperty("items");
+      expect(body).toHaveProperty("total");
+      const mine = body.items.filter((r: { code: string }) => CODES.includes(r.code));
+      expect(mine).toHaveLength(2);
+      expect(body.page).toBe(1);
+      expect(body.pageSize).toBe(1);
+      const byName = await app.inject({
+        method: "GET",
+        url: `${BASE}?keyword=${encodeURIComponent("RQ44 检测项目 B")}`,
+        headers: authz,
+      });
+      expect(byName.statusCode).toBe(200);
+      const named = byName.json().items as Array<{ code: string; name: string }>;
+      expect(named.some((r) => r.code === "RQ44-OB-B")).toBe(true);
+      expect(named.some((r) => r.code === "RQ44-OB-A")).toBe(false);
+    },
+  );
 
-  fnTest(["M06.F02.I09"], "list_filterBySpecialtyViaJunction：EXISTS 子查询两面", async () => {
-    const hit = await app.inject({
-      method: "GET",
-      url: `${BASE}?inspectionSpecialtyCode=${SP_A}`,
-      headers: authz,
-    });
-    expect(hit.statusCode).toBe(200);
-    const hitCodes = (hit.json().items as Array<{ code: string }>).map((r) => r.code);
-    expect(hitCodes).toContain("RQ44-OB-A");
-    expect(hitCodes).not.toContain("RQ44-OB-B");
+  fnTest(
+    ["M06.F02.I09"],
+    "list_filterBySpecialtyViaJunction：EXISTS 子查询两面",
+    async () => {
+      const hit = await app.inject({
+        method: "GET",
+        url: `${BASE}?inspectionSpecialtyCode=${SP_A}`,
+        headers: authz,
+      });
+      expect(hit.statusCode).toBe(200);
+      const hitCodes = (hit.json().items as Array<{ code: string }>).map((r) => r.code);
+      expect(hitCodes).toContain("RQ44-OB-A");
+      expect(hitCodes).not.toContain("RQ44-OB-B");
 
-    const miss = await app.inject({
-      method: "GET",
-      url: `${BASE}?inspectionSpecialtyCode=${SP_B}`,
-      headers: authz,
-    });
-    expect(miss.statusCode).toBe(200);
-    const missCodes = (miss.json().items as Array<{ code: string }>).map((r) => r.code);
-    expect(missCodes).not.toContain("RQ44-OB-A");
-    expect(missCodes).not.toContain("RQ44-OB-B");
-  });
+      const miss = await app.inject({
+        method: "GET",
+        url: `${BASE}?inspectionSpecialtyCode=${SP_B}`,
+        headers: authz,
+      });
+      expect(miss.statusCode).toBe(200);
+      const missCodes = (miss.json().items as Array<{ code: string }>).map((r) => r.code);
+      expect(missCodes).not.toContain("RQ44-OB-A");
+      expect(missCodes).not.toContain("RQ44-OB-B");
+    },
+  );
 });
 
 describe("POST /api/inspection/objects", () => {
-  fnTest(["M06.F02.I02"], "create 200 + 缺省面 + 必填校验（specialtyCode 校验不落 junction）", async () => {
-    const res = await app.inject({
-      method: "POST",
-      url: BASE,
-      headers: authz,
-      payload: {
-        code: NEW,
-        name: "RQ44 检测项目 NEW",
-        inspectionSpecialtyCode: SP_A,
-        sourceProjectNo: NEW,
-        sourceProjectName: "RQ44 项目 NEW",
-      },
-    });
-    expect(res.statusCode).toBe(200);
-    const body = res.json();
-    expect(body.code).toBe(NEW);
-    expect(body.isOptionalForQualification).toBe(false);
-    expect(body.isOfficial).toBe(true);
-    expect(body.enabled).toBe(true);
-    expect(body.sortOrder).toBe(0);
-    expect(body.id).toBe(NEW);
-    expect(body.createdAt).toBeTruthy();
-    expect(body.updatedAt).toBeTruthy();
-    // create 不落 junction（springboot createObject 同款）：过滤查不到
-    const after = await app.inject({
-      method: "GET",
-      url: `${BASE}?inspectionSpecialtyCode=${SP_A}`,
-      headers: authz,
-    });
-    expect((after.json().items as Array<{ code: string }>).map((r) => r.code)).not.toContain(
-      NEW,
-    );
+  fnTest(
+    ["M06.F02.I02"],
+    "create 200 + 缺省面 + 必填校验（specialtyCode 校验不落 junction）",
+    async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: BASE,
+        headers: authz,
+        payload: {
+          code: NEW,
+          name: "RQ44 检测项目 NEW",
+          inspectionSpecialtyCode: SP_A,
+          sourceProjectNo: NEW,
+          sourceProjectName: "RQ44 项目 NEW",
+        },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.code).toBe(NEW);
+      expect(body.isOptionalForQualification).toBe(false);
+      expect(body.isOfficial).toBe(true);
+      expect(body.enabled).toBe(true);
+      expect(body.sortOrder).toBe(0);
+      expect(body.id).toBe(NEW);
+      expect(body.createdAt).toBeTruthy();
+      expect(body.updatedAt).toBeTruthy();
+      // create 不落 junction（springboot createObject 同款）：过滤查不到
+      const after = await app.inject({
+        method: "GET",
+        url: `${BASE}?inspectionSpecialtyCode=${SP_A}`,
+        headers: authz,
+      });
+      expect(
+        (after.json().items as Array<{ code: string }>).map((r) => r.code),
+      ).not.toContain(NEW);
 
-    const missing = await app.inject({
-      method: "POST",
-      url: BASE,
-      headers: authz,
-      payload: { code: "RQ44-OB-X", name: "x" },
-    });
-    expect(missing.statusCode).toBe(400);
-    expect(missing.json()).toMatchObject({ code: "BAD_REQUEST" });
-  });
+      const missing = await app.inject({
+        method: "POST",
+        url: BASE,
+        headers: authz,
+        payload: { code: "RQ44-OB-X", name: "x" },
+      });
+      expect(missing.statusCode).toBe(400);
+      expect(missing.json()).toMatchObject({ code: "BAD_REQUEST" });
+    },
+  );
 });
 
 describe("PUT /api/inspection/objects/:code", () => {
