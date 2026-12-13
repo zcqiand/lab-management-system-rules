@@ -108,14 +108,14 @@ describe("GET /api/catalog/brands", () => {
 });
 
 describe("POST /api/catalog/brands", () => {
-  fnTest(["M04.F09.I02"], "create → 201 返回行", async () => {
+  fnTest(["M04.F09.I02"], "create → 200 返回行", async () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/catalog/brands",
       headers: authz,
       payload: { code: "R2-BRAND-NEW", name: "R2 新牌号", sortOrder: 9999 },
     });
-    expect(res.statusCode).toBe(201);
+    expect(res.statusCode).toBe(200);
     expect(res.json().code).toBe("R2-BRAND-NEW");
     // 收尾清理
     await db.delete(inspectionBrands).where(eq(inspectionBrands.code, "R2-BRAND-NEW"));

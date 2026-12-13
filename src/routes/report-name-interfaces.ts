@@ -3,7 +3,7 @@
 // list Page 回显不切片（page/pageSize 仅回显，items 全量）、keyword
 // code/name 子串、create dup→400 CONFLICT、config 缺省 {}、version 服务端
 // 缺省 1、PUT PATCH 语义、DELETE 204（FK cascade 级联删 links）且 missing→404、
-// links POST 201 + dup 400「关联已存在」（dup 判定 2 键）、links DELETE 204 幂等
+// links POST 204 + dup 400「关联已存在」（dup 判定 2 键）、links DELETE 204 幂等
 // ——均 nextjs 逐字面（终审 I-1/I-2 修正，plan 初稿「幂等 204 upsert」系语义
 // 误记，已废）。
 import type { FastifyInstance } from "fastify";
@@ -96,7 +96,8 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
         updatedAt: ts,
       })
       .returning();
-    return reply.code(201).send(toDto(inserted[0] as Row));
+    // create 200（shared 契约正典，REQ-2026-044 批① 状态面统一）
+    return reply.send(toDto(inserted[0] as Row));
   });
 
   app.get(`${BASE}/:code`, async (req, reply) => {
@@ -188,7 +189,7 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
       updatedAt: now(),
     };
     // dup 判定 2 键 = PG PK（reportName+iface，镜像 nextjs createInterfaceLinkDb）；
-    // fresh → 201 行；dup → 400「关联已存在」（终审 I-2 修正，nextjs 逐字面）
+    // fresh → 204（契约正典）；dup → 400「关联已存在」（终审 I-2 修正保留守卫）
     const dup = await db
       .select({ reportNameCode: inspectionReportNameInterfaceLinks.reportNameCode })
       .from(inspectionReportNameInterfaceLinks)
@@ -206,7 +207,7 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
       .insert(inspectionReportNameInterfaceLinks)
       .values(values)
       .returning();
-    return reply.code(201).send(toDto(inserted[0] as Row));
+    return reply.code(204).send();
   });
 
   app.delete(`${BASE}/links`, async (req, reply) => {

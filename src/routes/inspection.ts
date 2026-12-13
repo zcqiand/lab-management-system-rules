@@ -10,7 +10,7 @@
 // - 行→DTO：null/undefined 键剔除（契约 JSON 无 null 值）；列表项 id=code 补列；
 //   写路径明细不补 id——nextjs dictRowToDto 同款 patchId 语义
 // - POST：code/name 必填 → 400「code/name 必填」；dup → 400「标准/参数编码已存在」
-//   （BAD_REQUEST 信封）；201 裸行（列缺省走 DB default，无服务端兜底）
+//   （BAD_REQUEST 信封）；create 200 裸行（列缺省走 DB default，无服务端兜底）
 // - PUT：PATCH 语义（code 不可改、未知键丢弃、updatedAt 重写）；missing→404
 //   「Standard not found」/「Parameter not found」（nextjs 逐字面）
 // - DELETE：204；missing→404；standards 删被计算规则引用行由 DB 23503 阻断 →
@@ -155,7 +155,7 @@ async function registerDict(app: FastifyInstance, cfg: DictCfg): Promise<void> {
       .insert(cfg.table)
       .values(values as never)
       .returning();
-    return reply.code(201).send(toDto(inserted[0] as Row, false));
+    return reply.send(toDto(inserted[0] as Row, false));
   });
 
   app.put(`${base}/:code`, async (req, reply) => {

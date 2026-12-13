@@ -88,7 +88,7 @@ export async function reportNameRoutes(app: FastifyInstance): Promise<void> {
         updatedAt: ts,
       })
       .returning();
-    return reply.code(201).send(toDto(inserted[0] as Row));
+    return reply.send(toDto(inserted[0] as Row));
   });
 
   app.get(`${BASE}/:code`, async (req, reply) => {

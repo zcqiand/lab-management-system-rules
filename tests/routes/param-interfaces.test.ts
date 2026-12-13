@@ -111,7 +111,7 @@ describe("POST /api/param-interfaces", () => {
       headers: authz,
       payload: { code: "R2-PI-NEW", name: "R2 新界面" },
     });
-    expect(res.statusCode).toBe(201);
+    expect(res.statusCode).toBe(200);
     const row = res.json();
     expect(row.code).toBe("R2-PI-NEW");
     expect(row.version).toBe(1);
@@ -193,7 +193,7 @@ describe("DELETE + links", () => {
 
   fnTest(
     ["M06.F08.I06"],
-    "links POST 201 + dup 400（终审 I-2 修正）+ DELETE 幂等",
+    "links POST 204 + dup 400（终审 I-2 修正）+ DELETE 幂等",
     async () => {
       const payload = {
         inspectionParameterCode: LINK_PARAM,
@@ -205,8 +205,7 @@ describe("DELETE + links", () => {
         headers: authz,
         payload,
       });
-      expect(r1.statusCode).toBe(201);
-      expect(r1.json().inspectionParameterCode).toBe(LINK_PARAM);
+      expect(r1.statusCode).toBe(204);
       const r2 = await app.inject({
         method: "POST",
         url: "/api/param-interfaces/links",

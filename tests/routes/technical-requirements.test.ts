@@ -45,7 +45,7 @@ afterAll(async () => {
 describe("POST /api/technical-requirements", () => {
   fnTest(
     ["M06.F06.I03"],
-    "create→201 + 缺省 numeric/manual/draft/sortOrder 0",
+    "create→200 + 缺省 numeric/manual/draft/sortOrder 0",
     async () => {
       const res = await app.inject({
         method: "POST",
@@ -61,7 +61,7 @@ describe("POST /api/technical-requirements", () => {
           unit: "MPa",
         },
       });
-      expect(res.statusCode).toBe(201);
+      expect(res.statusCode).toBe(200);
       const body = res.json();
       expect(body.valueType).toBe("numeric");
       expect(body.judgmentMode).toBe("manual");
@@ -203,7 +203,7 @@ describe("GET/POST /api/technical-requirements 数值线格式（2026-11-27 报�
         expect(row!.minValue).toBeCloseTo(1.5);
         expect(typeof row!.maxValue).toBe("number");
         expect(row!.maxValue).toBeCloseTo(20.25);
-        // POST 201 响应同形（returning 行同走 toDto）
+        // POST 200 响应同形（returning 行同走 toDto）
         const created = await app.inject({
           method: "POST",
           url: "/api/technical-requirements",
@@ -217,7 +217,7 @@ describe("GET/POST /api/technical-requirements 数值线格式（2026-11-27 报�
             maxValue: "44",
           },
         });
-        expect(created.statusCode).toBe(201);
+        expect(created.statusCode).toBe(200);
         expect(typeof created.json().minValue).toBe("number");
         expect(created.json().minValue).toBeCloseTo(0.003);
         // 3 键路径（哨兵行）响应同形
@@ -369,7 +369,7 @@ describe("401 全域", () => {
 describe("0016 conditions 第 4 键镜像", () => {
   fnTest(
     ["M06.F06.I03"],
-    "dup 键含 conditions：同 8 键不同 conditions=不同行（双 201），同 9 键才 400",
+    "dup 键含 conditions：同 8 键不同 conditions=不同行（双 200），同 9 键才 400",
     async () => {
       const base = {
         inspectionObjectCode: OBJ,
@@ -384,16 +384,16 @@ describe("0016 conditions 第 4 键镜像", () => {
           headers: authz,
           payload: { ...base, conditions: "R2-COND-X" },
         });
-        expect(x.statusCode).toBe(201);
+        expect(x.statusCode).toBe(200);
         // 同 8 键不同 conditions = 9 键不同行——dup 预查漏 conditions 时误判
-        // 「已存在」400（红）；9 键预查下 201。
+        // 「已存在」400（红）；9 键预查下 200。
         const y = await app.inject({
           method: "POST",
           url: "/api/technical-requirements",
           headers: authz,
           payload: { ...base, conditions: "R2-COND-Y" },
         });
-        expect(y.statusCode).toBe(201);
+        expect(y.statusCode).toBe(200);
         expect(y.json().conditions).toBe("R2-COND-Y");
         // 同 9 键 = 真重复 → 400「已存在」
         const dup = await app.inject({
@@ -411,7 +411,7 @@ describe("0016 conditions 第 4 键镜像", () => {
           headers: authz,
           payload: { ...base, conditions: null, brand: "R2-COND-NULL" },
         });
-        expect(nulled.statusCode).toBe(201);
+        expect(nulled.statusCode).toBe(200);
         expect(nulled.json().conditions).toBe("");
       } finally {
         await cleanupAll();

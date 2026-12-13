@@ -140,7 +140,7 @@ export async function catalogRoutes(app: FastifyInstance): Promise<void> {
         .insert(cfg.table)
         .values(values as never)
         .returning();
-      return reply.code(201).send(toDto(inserted[0] as DictRow, false));
+      return reply.send(toDto(inserted[0] as DictRow, false));
     });
 
     app.put(`${base}/:code`, async (req, reply) => {

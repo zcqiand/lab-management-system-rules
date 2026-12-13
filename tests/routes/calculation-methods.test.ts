@@ -115,7 +115,7 @@ describe("GET /api/calculation-methods（list 裸数组）", () => {
 describe("POST /api/calculation-methods", () => {
   fnTest(
     ["M06.F05.I03"],
-    "create→201 + 缺省 manual/sortOrder 0；缺 std→400 指名；dup→400 已存在",
+    "create→200 + 缺省 manual/sortOrder 0；缺 std→400 指名；dup→400 已存在",
     async () => {
       try {
         const res = await app.inject({
@@ -129,7 +129,7 @@ describe("POST /api/calculation-methods", () => {
             formula: "x * 1.0",
           },
         });
-        expect(res.statusCode).toBe(201);
+        expect(res.statusCode).toBe(200);
         const body = res.json();
         expect(body.algorithmType).toBe("manual");
         expect(body.sortOrder).toBe(0);

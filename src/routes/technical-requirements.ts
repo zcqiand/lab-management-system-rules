@@ -179,7 +179,7 @@ export async function technicalRequirementRoutes(app: FastifyInstance): Promise<
       .insert(inspectionTechnicalRequirements)
       .values(vals as never)
       .returning();
-    return reply.code(201).send(withDerivedId(toDto(inserted[0] as Row)));
+    return reply.send(withDerivedId(toDto(inserted[0] as Row)));
   });
 
   const PATH3 = "/:inspectionObjectCode/:inspectionParameterCode/:judgmentStandardCode";

@@ -121,7 +121,7 @@ describe("GET /api/inspection/standards 列表（回显不切片 + 排序）", (
 describe("POST /api/inspection/standards", () => {
   fnTest(
     ["M06.F04.I02"],
-    "create→201；dup→400「标准编码已存在」；缺 code/name→400「code/name 必填」",
+    "create→200；dup→400「标准编码已存在」；缺 code/name→400「code/name 必填」",
     async () => {
       const code = `${TAG}std-new`;
       try {
@@ -131,7 +131,7 @@ describe("POST /api/inspection/standards", () => {
           headers: authz,
           payload: { code, name: "新建标准", version: "2026" },
         });
-        expect(res.statusCode).toBe(201);
+        expect(res.statusCode).toBe(200);
         expect(res.json().code).toBe(code);
         expect(res.json().status).toBe("active");
         expect(res.json().sortOrder).toBe(0);
@@ -280,7 +280,7 @@ describe("GET /api/inspection/parameters 列表（回显不切片 + sourceType �
 });
 
 describe("POST /api/inspection/parameters", () => {
-  fnTest(["M06.F03.I02"], "create→201；dup→400「参数编码已存在」", async () => {
+  fnTest(["M06.F03.I02"], "create→200；dup→400「参数编码已存在」", async () => {
     const code = `${TAG}prm-new`;
     try {
       const res = await app.inject({
@@ -292,7 +292,7 @@ describe("POST /api/inspection/parameters", () => {
           name: "新建参数",
         },
       });
-      expect(res.statusCode).toBe(201);
+      expect(res.statusCode).toBe(200);
       expect(res.json().code).toBe(code);
       expect(res.json().sourceType).toBe("official");
 

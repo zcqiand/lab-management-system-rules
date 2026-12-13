@@ -99,7 +99,7 @@ describe("POST /api/report-names", () => {
       headers: authz,
       payload: { code: "R2-RN-NEW", name: "R2 新报告名称" },
     });
-    expect(res.statusCode).toBe(201);
+    expect(res.statusCode).toBe(200);
     expect(res.json().code).toBe("R2-RN-NEW");
     const dup = await app.inject({
       method: "POST",

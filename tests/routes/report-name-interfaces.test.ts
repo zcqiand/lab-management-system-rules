@@ -88,7 +88,7 @@ describe("POST /api/report-name-interfaces", () => {
         headers: authz,
         payload: { code: "R2-SRI-NEW", name: "R2 新界面" },
       });
-      expect(res.statusCode).toBe(201);
+      expect(res.statusCode).toBe(200);
       expect(res.json().version).toBe(1);
       expect(res.json().config).toEqual({});
       const dup = await app.inject({
@@ -169,7 +169,7 @@ describe("GET/PUT/DELETE /api/report-name-interfaces/{code}", () => {
 describe("links", () => {
   fnTest(
     ["M06.F09.I06", "M06.F09.I07"],
-    "POST 201 + dup 400（终审 I-2 修正）+ DELETE 幂等",
+    "POST 204 + dup 400（终审 I-2 修正）+ DELETE 幂等",
     async () => {
       const payload = { reportNameCode: SEED_RN, reportNameInterfaceCode: "R2-SRI-B" };
       const r1 = await app.inject({
@@ -178,8 +178,7 @@ describe("links", () => {
         headers: authz,
         payload,
       });
-      expect(r1.statusCode).toBe(201);
-      expect(r1.json().reportNameCode).toBe(SEED_RN);
+      expect(r1.statusCode).toBe(204);
       const r2 = await app.inject({
         method: "POST",
         url: "/api/report-name-interfaces/links",

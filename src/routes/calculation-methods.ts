@@ -135,7 +135,7 @@ export async function calculationMethodRoutes(app: FastifyInstance): Promise<voi
       .insert(inspectionCalculationMethods)
       .values(vals as never)
       .returning();
-    return reply.code(201).send(withDerivedId(toDto(inserted[0] as Row)));
+    return reply.send(withDerivedId(toDto(inserted[0] as Row)));
   });
 
   const PATH2 = "/:inspectionObjectCode/:inspectionParameterCode";
