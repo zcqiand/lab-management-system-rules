@@ -5,7 +5,7 @@
 // 其余照 report-names.ts 正典形状：Page 回显不切片、create 200 + dup 400、
 // PUT PATCH 语义、DELETE 204/404。
 import type { FastifyInstance } from "fastify";
-import { eq, inArray, sql } from "drizzle-orm";
+import { asc, eq, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
@@ -85,6 +85,7 @@ export async function objectRoutes(app: FastifyInstance): Promise<void> {
           .select()
           .from(inspectionObjects)
           .where(conds.length ? sql.join(conds, sql` and `) : undefined)
+          .orderBy(asc(inspectionObjects.sortOrder), asc(inspectionObjects.code))
       ).map((r) => r as Row),
     );
     const page = Math.max(1, Number.parseInt(q.page ?? "1", 10) || 1);

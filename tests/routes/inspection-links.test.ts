@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect } from "vitest";
 import { fnTest } from "../fn.js";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client.js";
 import {
   inspectionSpecialties,
@@ -325,4 +325,76 @@ describe("DELETE /api/inspection/links/object-standard", () => {
       },
     });
   });
+});
+
+describe("DELETE /api/inspection/links 空串键防扩宽（终审修复批）", () => {
+  // 终审 Important #1：键存在但值为空串 → 旧行为条件被丢（`if (v)` 跳过），
+  // 精确删变批量删（契约 delete schema 键无 minLength，空串是合法输入）。
+  fnTest(
+    ["M06.F01.I06"],
+    "unlink body/query 键存在但空串 → 400 且不删行（object-standard 三键面）",
+    async () => {
+      await db
+        .delete(inspectionObjectStandards)
+        .where(eq(inspectionObjectStandards.inspectionObjectCode, OB));
+      const post = await app.inject({
+        method: "POST",
+        url: `${BASE}/object-standard`,
+        headers: authz,
+        payload: {
+          inspectionObjectCode: OB,
+          inspectionStandardCode: STD,
+          role: "JUDGMENT",
+        },
+      });
+      expect(post.statusCode).toBe(204);
+
+      // body 通道：键全在但 inspectionStandardCode 为空串 → 400，行完好
+      const badBody = await app.inject({
+        method: "DELETE",
+        url: `${BASE}/object-standard`,
+        headers: authz,
+        payload: {
+          inspectionObjectCode: OB,
+          inspectionStandardCode: "",
+          role: "JUDGMENT",
+        },
+      });
+      expect(badBody.statusCode).toBe(400);
+      expect(badBody.json()).toMatchObject({ code: "BAD_REQUEST" });
+      const read1 = await app.inject({
+        method: "GET",
+        url: `${BASE}/object-standard?inspectionObjectCode=${OB}&role=JUDGMENT`,
+        headers: authz,
+      });
+      expect((read1.json().items as unknown[]).length).toBe(1);
+
+      // query 通道：参数存在但空串 → 同守卫 400
+      const viaQuery = await app.inject({
+        method: "DELETE",
+        url: `${BASE}/object-standard?inspectionObjectCode=${OB}&inspectionStandardCode=&role=JUDGMENT`,
+        headers: authz,
+      });
+      expect(viaQuery.statusCode).toBe(400);
+      expect(viaQuery.json()).toMatchObject({ code: "BAD_REQUEST" });
+      const read2 = await app.inject({
+        method: "GET",
+        url: `${BASE}/object-standard?inspectionObjectCode=${OB}&role=JUDGMENT`,
+        headers: authz,
+      });
+      expect((read2.json().items as unknown[]).length).toBe(1);
+
+      // 收尾
+      await app.inject({
+        method: "DELETE",
+        url: `${BASE}/object-standard`,
+        headers: authz,
+        payload: {
+          inspectionObjectCode: OB,
+          inspectionStandardCode: STD,
+          role: "JUDGMENT",
+        },
+      });
+    },
+  );
 });

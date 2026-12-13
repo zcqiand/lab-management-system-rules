@@ -5,7 +5,7 @@
 // DELETE 204 且 missing→404。状态面 = shared 契约正典（create 200，非 201）。
 // 无 tenant 过滤：requireTenant 只做身份门槛（catalog.ts:6 注释正典）。
 import type { FastifyInstance } from "fastify";
-import { eq, sql } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
@@ -47,9 +47,14 @@ export async function specialtyRoutes(app: FastifyInstance): Promise<void> {
       ? sql`(strpos(${inspectionSpecialties.code}::text, ${keyword}) > 0
             or strpos(${inspectionSpecialties.name}::text, ${keyword}) > 0)`
       : undefined;
-    const items = (await db.select().from(inspectionSpecialties).where(where)).map((r) =>
-      toDto(r as Row),
-    );
+    // rules 正典排序（inspection.ts:125 同款）：(sortOrder, code) 双键升序
+    const items = (
+      await db
+        .select()
+        .from(inspectionSpecialties)
+        .where(where)
+        .orderBy(asc(inspectionSpecialties.sortOrder), asc(inspectionSpecialties.code))
+    ).map((r) => toDto(r as Row));
     const page = Math.max(1, Number.parseInt(q.page ?? "1", 10) || 1);
     const pageSize = q.pageSize ? Number(q.pageSize) : items.length;
     return reply.send({ items, page, pageSize, total: items.length });

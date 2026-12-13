@@ -17,7 +17,7 @@ const authz = { authorization: `Bearer ${token}` };
 
 const BASE = "/api/inspection/specialties";
 const CODES = ["RQ44-SP-A", "RQ44-SP-B"];
-const CLEANUP_CODES = [...CODES, "RQ44-SP-NEW", "RQ44-SP-TMP"];
+const CLEANUP_CODES = [...CODES, "RQ44-SP-NEW", "RQ44-SP-TMP", "RQ44-SP-TINY"];
 
 async function cleanup() {
   for (const code of CLEANUP_CODES) {
@@ -30,6 +30,13 @@ beforeAll(async () => {
   await db.insert(inspectionSpecialties).values([
     { code: "RQ44-SP-A", officialNo: "RQ44-OF-A", name: "RQ44 专项 A", sortOrder: 9101 },
     { code: "RQ44-SP-B", officialNo: "RQ44-OF-B", name: "RQ44 专项 B", sortOrder: 9102 },
+    // 终审 #3：最小 sortOrder 行最后插入——排序正确则它排第一（INSERT 序≠排序序）
+    {
+      code: "RQ44-SP-TINY",
+      officialNo: "RQ44-OF-TINY",
+      name: "RQ44 专项 TINY",
+      sortOrder: -1,
+    },
   ]);
 });
 
@@ -69,6 +76,28 @@ describe("GET /api/inspection/specialties", () => {
       const named = byName.json().items as Array<{ code: string; name: string }>;
       expect(named.some((r) => r.code === "RQ44-SP-B")).toBe(true);
       expect(named.some((r) => r.code === "RQ44-SP-A")).toBe(false);
+    },
+  );
+
+  // 终审 #3（re-graded）：rules 正典 inspection.ts:125 同款 (sortOrder, code) 双键升序
+  fnTest(
+    ["M06.F01.I01"],
+    "list 排序 (sortOrder, code) 双键升序：最小 sortOrder 行最后插入仍排第一",
+    async () => {
+      const res = await app.inject({ method: "GET", url: BASE, headers: authz });
+      expect(res.statusCode).toBe(200);
+      const items = res.json().items as Array<{ code: string; sortOrder: number }>;
+      expect(items[0]?.code).toBe("RQ44-SP-TINY");
+      let prev: { code: string; sortOrder: number } | undefined;
+      for (const cur of items) {
+        if (prev) {
+          expect(
+            cur.sortOrder > prev.sortOrder ||
+              (cur.sortOrder === prev.sortOrder && cur.code > prev.code),
+          ).toBe(true);
+        }
+        prev = cur;
+      }
     },
   );
 });

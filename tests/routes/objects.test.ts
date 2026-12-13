@@ -10,7 +10,7 @@ import {
 import { buildApp } from "@/app.js";
 import type { FastifyInstance } from "fastify";
 
-// fn: M06.F02.I01-I04 + I09 检测项目域（REQ-2026-044 批①）
+// fn: M06.F02.I01-I04 检测项目域（REQ-2026-044 批①；I09 junction 列表锚在 inspection-links.test.ts）
 // 数据面：lab_test 真库；自建 unique 行 + 收尾清理（禁复用种子行）。
 // 专项过滤语义 = junction EXISTS（springboot InspectionObjectRepository.filter 正典），
 // 非对象表直列过滤（列已摘）；DTO 的 inspectionSpecialtyCode 由 junction 装配
@@ -26,7 +26,8 @@ const SP_A = "RQ44-SP2-A";
 const SP_B = "RQ44-SP2-B";
 const NEW = "RQ44-OB-NEW";
 const TMP = "RQ44-OB-TMP";
-const CLEANUP_CODES = [...CODES, NEW, TMP];
+const TINY = "RQ44-OB-TINY";
+const CLEANUP_CODES = [...CODES, NEW, TMP, TINY];
 
 async function cleanup() {
   await db
@@ -60,6 +61,14 @@ beforeAll(async () => {
       sourceProjectName: "RQ44 项目 B",
       name: "RQ44 检测项目 B",
       sortOrder: 9202,
+    },
+    // 终审 #3：最小 sortOrder 行最后插入——排序正确则它排第一（INSERT 序≠排序序）
+    {
+      code: TINY,
+      sourceProjectNo: TINY,
+      sourceProjectName: "RQ44 项目 TINY",
+      name: "RQ44 检测项目 TINY",
+      sortOrder: -1,
     },
   ]);
   await db
@@ -102,8 +111,32 @@ describe("GET /api/inspection/objects", () => {
     },
   );
 
+  // 终审 #3（re-graded）：rules 正典 inspection.ts:125 同款 (sortOrder, code) 双键升序
   fnTest(
-    ["M06.F02.I09"],
+    ["M06.F02.I01"],
+    "list 排序 (sortOrder, code) 双键升序：最小 sortOrder 行最后插入仍排第一",
+    async () => {
+      const res = await app.inject({ method: "GET", url: BASE, headers: authz });
+      expect(res.statusCode).toBe(200);
+      const items = res.json().items as Array<{ code: string; sortOrder: number }>;
+      expect(items[0]?.code).toBe(TINY);
+      let prev: { code: string; sortOrder: number } | undefined;
+      for (const cur of items) {
+        if (prev) {
+          expect(
+            cur.sortOrder > prev.sortOrder ||
+              (cur.sortOrder === prev.sortOrder && cur.code > prev.code),
+          ).toBe(true);
+        }
+        prev = cur;
+      }
+    },
+  );
+
+  // 终审 #4（re-graded）：专项过滤语义 = M06.F02.I01（I09 是 junction 列表端点，锚在
+  // inspection-links.test.ts——原锚 I09 为 trace 假覆盖）
+  fnTest(
+    ["M06.F02.I01"],
     "list_filterBySpecialtyViaJunction：EXISTS 子查询两面",
     async () => {
       const hit = await app.inject({

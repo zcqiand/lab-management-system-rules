@@ -18,6 +18,14 @@ import {
 
 type Row = Record<string, unknown>;
 
+type FastifyLike = {
+  code(status: number): { send(body?: unknown): unknown };
+};
+
+function badRequest(reply: FastifyLike, message: string) {
+  return reply.code(400).send({ code: "BAD_REQUEST", message });
+}
+
 function toDto(row: Row): Row {
   const dto = { ...row };
   for (const k of Object.keys(dto)) {
@@ -103,6 +111,15 @@ export async function inspectionLinkRoutes(app: FastifyInstance): Promise<void> 
       const source: Record<string, string | undefined> = hasBody
         ? (b as Record<string, string | undefined>)
         : (req.query as Record<string, string | undefined>);
+      // 空串键守卫（终审修复批）：键存在但值为空串 → 400，不得静默丢条件
+      // 把精确删扩成批量删（契约 delete schema 键无 minLength，空串是合法输入）。
+      const emptyKeys = cfg.deleteKeys.filter((k) => {
+        const v = source[k];
+        return typeof v === "string" && v.trim() === "";
+      });
+      if (emptyKeys.length) {
+        return badRequest(reply, `删除键不可为空：${emptyKeys.join("、")}`);
+      }
       const conds: SQL[] = [];
       for (const key of cfg.deleteKeys) {
         const v = source[key];
