@@ -5,7 +5,6 @@
   "scripts": {
     "dev": "tsx --env-file-if-exists=.env src/server.ts",
     "gen-shared": "tsx scripts/gen-shared.ts",
-    "emit:openapi:local": "tsx scripts/codegen/emit-openapi.ts",
     "gate": "cd ../.. && python scripts/gate.py -p lab-management-system-rules",
     "test": "vitest run",
     "trace": "TRACE_MAP=1 vitest run",
@@ -41,12 +40,6 @@
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "@types/node": "^22.10.0",
-    "@typespec/asset-emitter": "0.79.1",
-    "@typespec/compiler": "1.15.0",
-    "@typespec/http": "1.15.0",
-    "@typespec/openapi": "1.15.0",
-    "@typespec/openapi3": "1.15.0",
-    "@typespec/rest": "0.85.0",
     "ajv": "8.20.0",
     "ajv-draft-04": "1.0.0",
     "eslint": "^9.17.0",

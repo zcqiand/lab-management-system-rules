@@ -1,26 +1,47 @@
 // scripts/gen-shared.ts — shared 仓契约同步（家族两步 codegen，ADR-0025/0026 形状）
 //
-// API 层：REQ-2026-044 批②起 M06/M04 SSOT 迁入本仓（ADR-0061）——本仓 tsp →
-//         本仓 openapi.yaml（npm run emit:openapi:local）→ src/gen/api-types.gen.ts
-//         （openapi-typescript 类型产物，fastify handler 对拍用）
+// API 层：REQ-2026-044 批④（ADR-0062）SSOT 回归 shared——本仓不再持有 tsp，
+//         消费 shared 全量 openapi.yaml，经 keep-tags 过滤裁出 M06/M04 面 →
+//         src/gen/api-types.gen.ts（openapi-typescript 类型产物，handler 对拍用）。
+//         过滤脚本=shared scripts/codegen/filter-openapi.py（家族单一 filter）。
 // DB 层：拷贝 shared src/db/schema.ts → 本仓 src/db/schema.ts
 //        （DB-First 例外：rules 无 drizzle-kit，schema 直拷=家族 file 通道先例）
 import { execSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+// M06/M04 tag 集（ADR-0061 收敛面；与 shared filter 脚本验证一致）
+const M06_TAGS =
+  "calc,calculation-methods,inspection-catalog,inspection-dictionary,report-name-interfaces,param-interfaces,report-names,technical-requirements";
+
 const root = resolve(import.meta.dirname, "..");
 const sharedDir = resolve(root, "..", "lab-management-system-shared");
 
-console.log("[gen-shared] step 1/3 — rules: emit 本地 OpenAPI.yaml（M06/M04 本仓 SSOT）...");
-execSync("npm run emit:openapi:local", { cwd: root, stdio: "inherit" });
+console.log("[gen-shared] step 1/3 — shared: emit 全量 OpenAPI.yaml（家族 SSOT）...");
+execSync("npm run emit:openapi", { cwd: sharedDir, stdio: "inherit" });
 
-console.log("[gen-shared] step 2/3 — rules: openapi-typescript → src/gen/api-types.gen.ts");
-mkdirSync(resolve(root, "src", "gen"), { recursive: true });
+console.log("[gen-shared] step 2/3 — keep 过滤 M06/M04 面 → openapi-typescript → src/gen/api-types.gen.ts");
+const filteredYaml = resolve(root, "_work", "gen", "openapi.yaml");
+mkdirSync(resolve(root, "_work", "gen"), { recursive: true });
 execSync(
-  "npx --no -- openapi-typescript generated/openapi/openapi.yaml -o src/gen/api-types.gen.ts",
-  { cwd: root, stdio: "inherit" },
+  `python "${resolve(sharedDir, "scripts", "codegen", "filter-openapi.py")}" "${resolve(
+    sharedDir,
+    "generated",
+    "openapi",
+    "openapi.yaml",
+  )}" "${filteredYaml}" --keep-tags ${M06_TAGS}`,
+  { stdio: "inherit" },
 );
+mkdirSync(resolve(root, "src", "gen"), { recursive: true });
+execSync(`npx --no -- openapi-typescript "${filteredYaml}" -o src/gen/api-types.gen.ts`, {
+  cwd: root,
+  stdio: "inherit",
+});
+// 生成器裸输出与仓内 prettier 规范形状有缩进差——归一保证 regen 零 diff。
+execSync("npx --no -- prettier --write src/gen/api-types.gen.ts src/db/schema.ts", {
+  cwd: root,
+  stdio: "inherit",
+});
 
 console.log("[gen-shared] step 3/3 — rules: DB schema 拷贝 → src/db/schema.ts");
 mkdirSync(resolve(root, "src", "db"), { recursive: true });
