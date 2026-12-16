@@ -46,15 +46,12 @@ if [ -z "${LAB_JWT_SECRET:-}" ]; then
   echo "ERROR: LAB_JWT_SECRET secret required (CI envs 转发;JWT 签发 ≥32 字节 fail-fast)" >&2
   exit 1
 fi
-# 【双源一致性发布前检查（终审修4，2026-11-24 直连批）】nextjs prod 的
-# LAB_JWT_SECRET 与本仓 rules.env 的 LAB_JWT_SECRET 来源不同：
-#   · rules 侧 = GitHub secret LAB_JWT_SECRET 经 CI envs 转发（本脚本 fail-fast/自举）
-#   · nextjs 侧 = 其 deploy 脚本缺键时 openssl rand -hex 32 现场生成、且只写不覆盖
-# 两值一旦不一致：nextjs 签发的 token rules 验签必败 → rules 域（calc/标准三件套
-# 等直连面）全站 401。**每次发布 nextjs prod 前**，在 VPS 上人工比对两处真值：
+# 【双源一致性（终审修4，2026-11-24 直连批 → 2026-12-16 reconcile 根修）】
+# 历史注记：本块原为「每次发布前人工比对两处真值」纪律——实付失效
+# （2026-12-16 prod rules 域全站 401），现由下方 reconcile 块 by-construction
+# 接管：rules 每次 deploy 强制取 nextjs lab.env 真值改写本仓 rules.env。
 #   grep '^LAB_JWT_SECRET=' /home/deploy/lab-management-system-nextjs/lab.env \
 #     /home/deploy/lab-management-system-rules/rules.env
-# 不一致时以 GitHub secret 值为准修 nextjs 侧 lab.env（并滚动 nextjs 容器）。
 if [ -z "${LAB_SAAS_SERVICE_PASSWORD:-}" ]; then
   echo "ERROR: LAB_SAAS_SERVICE_PASSWORD secret required (CI envs 转发;saas 代理 login 必需)" >&2
   exit 1
@@ -141,6 +138,30 @@ append_if_missing LAB_JWT_SECRET "$LAB_JWT_SECRET"
 append_if_missing LAB_JWT_ISSUER 'lab-management-system'
 append_if_missing LAB_JWT_TTL_SECONDS '3600'
 append_if_missing LAB_JWT_REFRESH_TTL_SECONDS '604800'
+
+# 【LAB_JWT_SECRET 双源 reconcile 根修（2026-12-16 prod 401 事故）】
+# 上方「人工比对」纪律实付失效：M06 批②浏览器直连 rules 后 prod 全站 401
+# （refresh 重放仍 401——token 合法、验签密钥不同值）。根因 = rules 侧
+# GitHub secret 与 nextjs VPS lab.env（openssl rand 现场生成、只在 VPS 存在）
+# 是两个独立随机值，dev/CI 本地 env 对齐掩盖了 prod 分叉。
+# 修法（print 首航先例的 by-construction 版）：nextjs 是签发方，rules 验签
+# 每次 deploy 强制跟随——读 VPS 上 nextjs lab.env 真值，与 rules.env 现值
+# 逐字比对，不一致就原位改写（容器随后重建即生效）。nextjs lab.env 缺失
+# = fail fast，禁猜测兜底（ADR-0019）。
+NEXTJS_LAB_ENV=/home/deploy/lab-management-system-nextjs/lab.env
+if [ ! -f "$NEXTJS_LAB_ENV" ] || ! grep -q '^LAB_JWT_SECRET=..*' "$NEXTJS_LAB_ENV"; then
+  echo "ERROR: $NEXTJS_LAB_ENV missing or has no LAB_JWT_SECRET line (nextjs 签发侧真源; reconcile 禁兜底)" >&2
+  exit 1
+fi
+NEXTJS_JWT_SECRET=$(grep '^LAB_JWT_SECRET=' "$NEXTJS_LAB_ENV" | head -1 | cut -d= -f2-)
+RULES_JWT_SECRET=$(grep '^LAB_JWT_SECRET=' "$BASE/rules.env" | head -1 | cut -d= -f2-)
+if [ "$RULES_JWT_SECRET" != "$NEXTJS_JWT_SECRET" ]; then
+  echo "→ reconcile LAB_JWT_SECRET: rules.env → nextjs lab.env 真值（签发/验签同源 by construction）"
+  umask 077
+  sed -i "s#^LAB_JWT_SECRET=.*#LAB_JWT_SECRET=${NEXTJS_JWT_SECRET}#" "$BASE/rules.env"
+else
+  echo "→ LAB_JWT_SECRET 已与 nextjs lab.env 同值（reconcile no-op）"
+fi
 
 # nginx vhost 重渲染(每次 deploy 都跑,ADR-0018:容器端口变了 vhost 必须跟)。
 # 模板每次都从 master 拉最新 —— VPS 本地老模板会渲染出老端口全家族 502(2026-09-03 事故)。
