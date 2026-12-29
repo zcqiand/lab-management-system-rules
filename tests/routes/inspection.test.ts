@@ -116,6 +116,36 @@ describe("GET /api/inspection/standards 列表（回显不切片 + 排序）", (
       await cleanupAll();
     }
   });
+
+  // refdata-i18n（Task 8）：keyword 三路匹配接线钉（standards 侧 DictCfg）——
+  // en 头 + en 关键词命中 name_i18n->>'en'；缺头回退全扫同命中。
+  fnTest(["M06.F04.I01"], "keyword 三路匹配：en 头命中译文，缺头全扫同命中", async () => {
+    const code = `${TAG}std-kw-i18n`;
+    await db.insert(inspectionStandards).values({
+      code,
+      name: "关键甲 I18N",
+      nameI18n: { en: "Rules3 Standard Alpha EN" },
+    });
+    try {
+      const enUrl = `${P_STD}?keyword=${encodeURIComponent("Rules3 Standard Alpha EN")}`;
+      const enHit = await app.inject({
+        method: "GET",
+        url: enUrl,
+        headers: { ...authz, "accept-language": "en" },
+      });
+      expect(enHit.statusCode).toBe(200);
+      expect(
+        (enHit.json().items as Array<{ code: string }>).some((r) => r.code === code),
+      ).toBe(true);
+
+      const noHeader = await app.inject({ method: "GET", url: enUrl, headers: authz });
+      expect(
+        (noHeader.json().items as Array<{ code: string }>).some((r) => r.code === code),
+      ).toBe(true);
+    } finally {
+      await cleanupAll();
+    }
+  });
 });
 
 describe("POST /api/inspection/standards", () => {

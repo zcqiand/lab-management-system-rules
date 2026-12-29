@@ -9,6 +9,7 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { keywordI18nCond, resolveLocaleKey } from "../lib/i18n-keyword.js";
 import { localeScope } from "../lib/locale-scope.js";
 import { inspectionObjects, inspectionSpecialtyObjects } from "../db/schema.js";
 
@@ -68,8 +69,13 @@ export async function objectRoutes(app: FastifyInstance): Promise<void> {
     const conds: SQL[] = [localeScope(auth.tenantId, inspectionObjects.code)];
     if (keyword) {
       conds.push(
-        sql`(strpos(${inspectionObjects.code}::text, ${keyword}) > 0
-            or strpos(${inspectionObjects.name}::text, ${keyword}) > 0)`,
+        keywordI18nCond(
+          inspectionObjects.code,
+          inspectionObjects.name,
+          inspectionObjects.nameI18n,
+          keyword,
+          resolveLocaleKey(req.headers["accept-language"]),
+        ),
       );
     }
     const spCode = q.inspectionSpecialtyCode ?? "";

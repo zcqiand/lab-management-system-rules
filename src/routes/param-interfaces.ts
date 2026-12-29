@@ -7,9 +7,10 @@
 // DELETE 204 幂等——均 nextjs 逐字面（终审 I-1/I-2 修正，plan 初稿「幂等 204
 // upsert」系语义误记，已废）。
 import type { FastifyInstance } from "fastify";
-import { and, eq, sql, type SQL } from "drizzle-orm";
+import { and, eq, type SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { keywordI18nCond, resolveLocaleKey } from "../lib/i18n-keyword.js";
 import { localeScope } from "../lib/locale-scope.js";
 import {
   inspectionParamInterfaceLinks,
@@ -52,8 +53,13 @@ export async function paramInterfaceRoutes(app: FastifyInstance): Promise<void> 
     const conds: SQL[] = [localeScope(auth.tenantId, inspectionParamInterfaces.code)];
     if (keyword) {
       conds.push(
-        sql`(strpos(${inspectionParamInterfaces.code}::text, ${keyword}) > 0
-            or strpos(${inspectionParamInterfaces.name}::text, ${keyword}) > 0)`,
+        keywordI18nCond(
+          inspectionParamInterfaces.code,
+          inspectionParamInterfaces.name,
+          inspectionParamInterfaces.nameI18n,
+          keyword,
+          resolveLocaleKey(req.headers["accept-language"]),
+        ),
       );
     }
     const items = (

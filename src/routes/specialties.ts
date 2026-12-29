@@ -5,10 +5,11 @@
 // DELETE 204 且 missing→404。状态面 = shared 契约正典（create 200，非 201）。
 // 无 tenant 过滤：requireTenant 只做身份门槛（catalog.ts:6 注释正典）。
 import type { FastifyInstance } from "fastify";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { keywordI18nCond, resolveLocaleKey } from "../lib/i18n-keyword.js";
 import { localeScope } from "../lib/locale-scope.js";
 import { inspectionSpecialties } from "../db/schema.js";
 
@@ -47,8 +48,13 @@ export async function specialtyRoutes(app: FastifyInstance): Promise<void> {
     const conds: SQL[] = [localeScope(auth.tenantId, inspectionSpecialties.code)];
     if (keyword) {
       conds.push(
-        sql`(strpos(${inspectionSpecialties.code}::text, ${keyword}) > 0
-            or strpos(${inspectionSpecialties.name}::text, ${keyword}) > 0)`,
+        keywordI18nCond(
+          inspectionSpecialties.code,
+          inspectionSpecialties.name,
+          inspectionSpecialties.nameI18n,
+          keyword,
+          resolveLocaleKey(req.headers["accept-language"]),
+        ),
       );
     }
     const where = and(...conds);

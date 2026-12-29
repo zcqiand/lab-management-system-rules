@@ -21,10 +21,11 @@
 //   同款行为，CT chains.ts 实证在案，不另造错误码）；DELETE body 优先 query
 //   兼容（契约 @body + nextjs 过渡期双通道），幂等 204
 import type { FastifyInstance } from "fastify";
-import { and, asc, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, type SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { keywordI18nCond, resolveLocaleKey } from "../lib/i18n-keyword.js";
 import { localeScope } from "../lib/locale-scope.js";
 import {
   inspectionParameters,
@@ -67,6 +68,8 @@ interface DictCfg {
   table: PgTable;
   code: PgColumn;
   name: PgColumn;
+  /** refdata-i18n ①孪生列（keyword 三路匹配第三路；Task 8） */
+  nameI18n: PgColumn;
   sortCol: PgColumn;
   /** 契约声明的直列等值过滤参数（standards=status / parameters=sourceType） */
   filterCol?: PgColumn;
@@ -80,6 +83,7 @@ const STD_CFG: DictCfg = {
   table: inspectionStandards,
   code: inspectionStandards.code,
   name: inspectionStandards.name,
+  nameI18n: inspectionStandards.nameI18n,
   sortCol: inspectionStandards.sortOrder,
   filterCol: inspectionStandards.status,
   filterParam: "status",
@@ -92,6 +96,7 @@ const PRM_CFG: DictCfg = {
   table: inspectionParameters,
   code: inspectionParameters.code,
   name: inspectionParameters.name,
+  nameI18n: inspectionParameters.nameI18n,
   sortCol: inspectionParameters.sortOrder,
   filterCol: inspectionParameters.sourceType,
   filterParam: "sourceType",
@@ -111,8 +116,13 @@ async function registerDict(app: FastifyInstance, cfg: DictCfg): Promise<void> {
     const keyword = q.keyword;
     if (keyword)
       conds.push(
-        sql`(strpos(${cfg.code}::text, ${keyword}) > 0
-            or strpos(${cfg.name}::text, ${keyword}) > 0)`,
+        keywordI18nCond(
+          cfg.code,
+          cfg.name,
+          cfg.nameI18n,
+          keyword,
+          resolveLocaleKey(req.headers["accept-language"]),
+        ),
       );
     if (cfg.filterCol && cfg.filterParam && q[cfg.filterParam])
       conds.push(eq(cfg.filterCol, q[cfg.filterParam] as string));

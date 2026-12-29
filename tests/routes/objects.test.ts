@@ -53,6 +53,7 @@ beforeAll(async () => {
       sourceProjectNo: "RQ44-OB-A",
       sourceProjectName: "RQ44 项目 A",
       name: "RQ44 检测项目 A",
+      nameI18n: { en: "RQ44 Object Alpha EN" },
       sortOrder: 9201,
     },
     {
@@ -177,6 +178,60 @@ describe("GET /api/inspection/objects", () => {
           expect(v, `行 ${row.code} 键 ${k} 为 null（应剔键）`).not.toBeNull();
         }
       }
+    },
+  );
+  // refdata-i18n（Task 8）：keyword 三路匹配——code / 基列 name /
+  // Accept-Language 解析 locale 对应 name_i18n->>localeKey LIKE；
+  // 缺头/乱值回退三路全扫（i18n 路全扫五语键，spec §keyword 三路匹配）。
+  fnTest(
+    ["M06.F02.I01"],
+    "keyword 三路匹配：en 头命中译文 / zh 命中基列 / code 命中 / 缺头·乱值头全扫回退",
+    async () => {
+      const hitCodes = (res: { json(): { items: Array<{ code: string }> } }) =>
+        (res.json().items as Array<{ code: string }>)
+          .filter((r) => r.code === "RQ44-OB-A" || r.code === "RQ44-OB-B")
+          .map((r) => r.code);
+
+      // ① en 头 + en 关键词 → 命中 name_i18n->>'en'
+      const enHit = await app.inject({
+        method: "GET",
+        url: `${BASE}?keyword=${encodeURIComponent("RQ44 Object Alpha EN")}`,
+        headers: { ...authz, "accept-language": "en" },
+      });
+      expect(enHit.statusCode).toBe(200);
+      expect(hitCodes(enHit)).toEqual(["RQ44-OB-A"]);
+
+      // ② zh 关键词 → 命中基列 name（与头无关也命中）
+      const zhHit = await app.inject({
+        method: "GET",
+        url: `${BASE}?keyword=${encodeURIComponent("检测项目 B")}`,
+        headers: { ...authz, "accept-language": "en" },
+      });
+      expect(hitCodes(zhHit)).toEqual(["RQ44-OB-B"]);
+
+      // ③ code 关键词 → 命中两行
+      const codeHit = await app.inject({
+        method: "GET",
+        url: `${BASE}?keyword=RQ44-OB-`,
+        headers: { ...authz, "accept-language": "ja" },
+      });
+      expect(hitCodes(codeHit).sort()).toEqual(["RQ44-OB-A", "RQ44-OB-B"]);
+
+      // ④ 缺 Accept-Language 头 → 回退三路全扫：en 关键词也命中
+      const noHeader = await app.inject({
+        method: "GET",
+        url: `${BASE}?keyword=${encodeURIComponent("RQ44 Object Alpha EN")}`,
+        headers: authz,
+      });
+      expect(hitCodes(noHeader)).toEqual(["RQ44-OB-A"]);
+
+      // ⑤ 乱值头（非五语）→ 同全扫回退
+      const junkHeader = await app.inject({
+        method: "GET",
+        url: `${BASE}?keyword=${encodeURIComponent("RQ44 Object Alpha EN")}`,
+        headers: { ...authz, "accept-language": "xx-YY" },
+      });
+      expect(hitCodes(junkHeader)).toEqual(["RQ44-OB-A"]);
     },
   );
 });

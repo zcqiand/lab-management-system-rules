@@ -35,6 +35,7 @@ beforeAll(async () => {
     await db.insert(inspectionParamInterfaces).values({
       code,
       name: `R2 参数界面 ${i + 1}`,
+      nameI18n: i === 0 ? { ja: "R2 パラメータ画面 ALPHA" } : undefined,
       description: "",
       version: 1,
       config: {},
@@ -89,6 +90,29 @@ describe("GET /api/param-interfaces", () => {
     const named = byName.json().items as Array<{ code: string; name: string }>;
     expect(named.some((r) => r.code === "R2-PI-B")).toBe(true);
     expect(named.every((r) => r.name.includes("参数界面 2"))).toBe(true);
+  });
+
+  // refdata-i18n（Task 8）：keyword 三路匹配接线钉——ja 头 + ja 关键词命中
+  // name_i18n->>'ja'（shared helper keywordI18nCond 同一份，objects 走五例全谱）。
+  fnTest(["M06.F08.I01"], "keyword 三路匹配：ja 头命中译文，缺头全扫同命中", async () => {
+    const jaUrl = `/api/param-interfaces?keyword=${encodeURIComponent("R2 パラメータ画面 ALPHA")}`;
+    const jaHit = await app.inject({
+      method: "GET",
+      url: jaUrl,
+      headers: { ...authz, "accept-language": "ja" },
+    });
+    expect(jaHit.statusCode).toBe(200);
+    expect(
+      (jaHit.json().items as Array<{ code: string }>).some((r) => r.code === "R2-PI-A"),
+    ).toBe(true);
+
+    // 缺头回退全扫：同一 en/ja 译文关键词仍命中
+    const noHeader = await app.inject({ method: "GET", url: jaUrl, headers: authz });
+    expect(
+      (noHeader.json().items as Array<{ code: string }>).some(
+        (r) => r.code === "R2-PI-A",
+      ),
+    ).toBe(true);
   });
 });
 
