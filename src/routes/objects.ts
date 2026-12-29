@@ -87,7 +87,7 @@ export async function objectRoutes(app: FastifyInstance): Promise<void> {
           .from(inspectionObjects)
           .where(and(...conds))
           .orderBy(asc(inspectionObjects.sortOrder), asc(inspectionObjects.code))
-      ).map((r) => r as Row),
+      ).map((r) => toDto(r as Row)),
     );
     const page = Math.max(1, Number.parseInt(q.page ?? "1", 10) || 1);
     const pageSize = q.pageSize ? Number(q.pageSize) : items.length;

@@ -160,6 +160,25 @@ describe("GET /api/inspection/objects", () => {
       expect(missCodes).not.toContain("RQ44-OB-B");
     },
   );
+
+  // refdata-i18n（Task 7 实付）：list 行零 null——*_i18n 孪生列可空，optional 语义
+  // =未灌译文键缺席（toDto 剔 null，specialties/tech-req/calc 正典同款）。
+  // objects list 此前漏包 toDto，null 直出违约（CT 存在形状断言红先证）。
+  fnTest(
+    ["M06.F02.I01"],
+    "list 行零 null（i18n 孪生可空列键缺席=optional 语义）",
+    async () => {
+      const res = await app.inject({ method: "GET", url: BASE, headers: authz });
+      expect(res.statusCode).toBe(200);
+      const items = res.json().items as Array<Record<string, unknown>>;
+      expect(items.length).toBeGreaterThan(0);
+      for (const row of items) {
+        for (const [k, v] of Object.entries(row)) {
+          expect(v, `行 ${row.code} 键 ${k} 为 null（应剔键）`).not.toBeNull();
+        }
+      }
+    },
+  );
 });
 
 describe("POST /api/inspection/objects", () => {
