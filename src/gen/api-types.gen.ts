@@ -691,8 +691,16 @@ export interface components {
       conditions?: string;
       /** @description 修约规则（展示/判定前的数值修约口径） */
       roundingRule?: string;
+      /** @description 修约规则五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      roundingRuleI18n?: {
+        [key: string]: string;
+      };
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 排序号
@@ -847,8 +855,16 @@ export interface components {
       inspectionObjectCode?: string;
       /** @description 品牌名称 */
       name: string;
+      /** @description 名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 排序号
@@ -867,8 +883,16 @@ export interface components {
       inspectionObjectCode?: string;
       /** @description 等级名称 */
       name: string;
+      /** @description 名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 排序号
@@ -887,8 +911,16 @@ export interface components {
       inspectionObjectCode?: string;
       /** @description 型号名称 */
       name: string;
+      /** @description 名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 排序号
@@ -909,8 +941,16 @@ export interface components {
       sourceProjectNo: string;
       /** @description 来源项目名称（标准原文条目名） */
       sourceProjectName: string;
+      /** @description 来源项目名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      sourceProjectNameI18n?: {
+        [key: string]: string;
+      };
       /** @description 项目名称 */
       name: string;
+      /** @description 项目名称五语孪生（refdata-i18n ①） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 是否资质可选项目 */
       isOptionalForQualification: boolean;
       /** @description 是否官方项目 */
@@ -933,8 +973,16 @@ export interface components {
       code: string;
       /** @description 参数名称 */
       name: string;
+      /** @description 参数名称五语孪生（refdata-i18n ①） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 计量单位 */
       unit?: string;
+      /** @description 计量单位五语孪生（refdata-i18n ①） */
+      unitI18n?: {
+        [key: string]: string;
+      };
       /** @description 来源类型（官方/自建） */
       sourceType: components["schemas"]["InspectionParameterSourceType"];
       /**
@@ -958,14 +1006,30 @@ export interface components {
       code: string;
       /** @description 报告名称简称 */
       name: string;
+      /** @description 报告名称简称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 报告全称 */
       fullName?: string;
+      /** @description 报告全称五语孪生（refdata-i18n ①） */
+      fullNameI18n?: {
+        [key: string]: string;
+      };
       /** @description 报告模板路径 */
       templatePath?: string;
       /** @description 汇总表用名称 */
       summaryName?: string;
+      /** @description 汇总表用名称五语孪生（refdata-i18n ①） */
+      summaryNameI18n?: {
+        [key: string]: string;
+      };
       /** @description 描述 */
       description?: string;
+      /** @description 描述五语孪生（refdata-i18n ①） */
+      descriptionI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 排序号
@@ -984,8 +1048,16 @@ export interface components {
       inspectionObjectCode?: string;
       /** @description 规格名称 */
       name: string;
+      /** @description 名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 排序号
@@ -1028,6 +1100,10 @@ export interface components {
       code: string;
       /** @description 标准名称（含编号，如 GB/T 50081-2019） */
       name: string;
+      /** @description 标准名称五语孪生（refdata-i18n ①） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 版本号 */
       version?: string;
       /** @description 标准状态 */
@@ -1071,6 +1147,10 @@ export interface components {
       sourcePage?: number;
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
     };
     /** @description 项目↔报告名称关联行 */
     ObjectReportNameLink: {
@@ -1091,6 +1171,10 @@ export interface components {
       role: components["schemas"]["InspectionStandardRole"];
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
     };
     /** @description 参数界面（检测参数的动态采集表单定义，schema 驱动） */
     ParamInterface: {
@@ -1098,8 +1182,16 @@ export interface components {
       code: string;
       /** @description 界面名称 */
       name?: string;
+      /** @description 界面名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 描述 */
       description?: string;
+      /** @description 描述五语孪生（refdata-i18n ①） */
+      descriptionI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 表单结构版本，结构迭代升级用，服务端管理，缺省 1。
@@ -1136,8 +1228,16 @@ export interface components {
       code: string;
       /** @description 界面名称 */
       name?: string;
+      /** @description 界面名称五语孪生（refdata-i18n ①） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 描述 */
       description?: string;
+      /** @description 描述五语孪生（refdata-i18n ①） */
+      descriptionI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 表单结构版本，结构迭代升级用，服务端管理，缺省 1。
@@ -1178,6 +1278,10 @@ export interface components {
       role: components["schemas"]["InspectionStandardRole"];
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
     };
     /**
      * @description 判定比较符
@@ -1243,6 +1347,10 @@ export interface components {
       expression?: string;
       /** @description 计量单位 */
       unit?: string;
+      /** @description 计量单位五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；可空=未灌译文回落基列） */
+      unitI18n?: {
+        [key: string]: string;
+      };
       /** @description 判定比较符 */
       comparison: components["schemas"]["RequirementComparison"];
       /** @description 判定模式 */
@@ -1251,6 +1359,10 @@ export interface components {
       verificationStatus: components["schemas"]["RequirementVerificationStatus"];
       /** @description 标准原文条款号（溯源） */
       clause?: string;
+      /** @description 条款号五语孪生（refdata-i18n ①） */
+      clauseI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 标准原文出处页码（溯源）
@@ -1270,6 +1382,10 @@ export interface components {
       sieve?: string;
       /** @description 备注 */
       remark?: string;
+      /** @description 备注五语孪生（refdata-i18n ①） */
+      remarkI18n?: {
+        [key: string]: string;
+      };
       /**
        * Format: int32
        * @description 排序号
