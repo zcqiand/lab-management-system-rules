@@ -5,10 +5,11 @@
 // 重复 code→400「编码已存在」、missing→404「Entry not found」。
 // 四表无 tenant 列（平台级码表）；requireTenant 只做身份门槛（ADR-0019）。
 import type { FastifyInstance } from "fastify";
-import { asc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import {
   inspectionBrands,
   inspectionGrades,
@@ -91,9 +92,9 @@ export async function catalogRoutes(app: FastifyInstance): Promise<void> {
           ? Number(pageSizeParam)
           : null;
 
-      const where = q.inspectionObjectCode
-        ? eq(cfg.objCol, q.inspectionObjectCode)
-        : undefined;
+      const conds = [localeScope(auth.tenantId, cfg.code)];
+      if (q.inspectionObjectCode) conds.push(eq(cfg.objCol, q.inspectionObjectCode));
+      const where = and(...conds);
 
       const counted = await db
         .select({ n: sql<number>`count(*)::int` })
@@ -151,7 +152,7 @@ export async function catalogRoutes(app: FastifyInstance): Promise<void> {
       const existing = await db
         .select({ code: cfg.code })
         .from(cfg.table)
-        .where(eq(cfg.code, code));
+        .where(and(eq(cfg.code, code), localeScope(auth.tenantId, cfg.code)));
       if (!existing.length) return notFound(reply, "Entry not found");
       const patch: DictRow = { updatedAt: new Date().toISOString() };
       for (const [k, v] of Object.entries(body)) {
@@ -162,7 +163,7 @@ export async function catalogRoutes(app: FastifyInstance): Promise<void> {
       const updated = await db
         .update(cfg.table)
         .set(patch as never)
-        .where(eq(cfg.code, code))
+        .where(and(eq(cfg.code, code), localeScope(auth.tenantId, cfg.code)))
         .returning();
       return reply.send(updated[0] ? toDto(updated[0] as DictRow, false) : undefined);
     });
@@ -173,7 +174,7 @@ export async function catalogRoutes(app: FastifyInstance): Promise<void> {
       const { code } = req.params as { code: string };
       const deleted = await db
         .delete(cfg.table)
-        .where(eq(cfg.code, code))
+        .where(and(eq(cfg.code, code), localeScope(auth.tenantId, cfg.code)))
         .returning({ code: cfg.code });
       if (!deleted.length) return notFound(reply, "Entry not found");
       return reply.code(204).send();

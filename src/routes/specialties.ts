@@ -5,10 +5,11 @@
 // DELETE 204 且 missing→404。状态面 = shared 契约正典（create 200，非 201）。
 // 无 tenant 过滤：requireTenant 只做身份门槛（catalog.ts:6 注释正典）。
 import type { FastifyInstance } from "fastify";
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import { inspectionSpecialties } from "../db/schema.js";
 
 type Row = Record<string, unknown>;
@@ -43,10 +44,14 @@ export async function specialtyRoutes(app: FastifyInstance): Promise<void> {
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const q = req.query as Record<string, string | undefined>;
     const keyword = q.keyword ?? "";
-    const where: SQL | undefined = keyword
-      ? sql`(strpos(${inspectionSpecialties.code}::text, ${keyword}) > 0
-            or strpos(${inspectionSpecialties.name}::text, ${keyword}) > 0)`
-      : undefined;
+    const conds: SQL[] = [localeScope(auth.tenantId, inspectionSpecialties.code)];
+    if (keyword) {
+      conds.push(
+        sql`(strpos(${inspectionSpecialties.code}::text, ${keyword}) > 0
+            or strpos(${inspectionSpecialties.name}::text, ${keyword}) > 0)`,
+      );
+    }
+    const where = and(...conds);
     // rules 正典排序（inspection.ts:125 同款）：(sortOrder, code) 双键升序
     const items = (
       await db
@@ -104,7 +109,12 @@ export async function specialtyRoutes(app: FastifyInstance): Promise<void> {
     const updated = await db
       .update(inspectionSpecialties)
       .set(sets as never)
-      .where(eq(inspectionSpecialties.code, code))
+      .where(
+        and(
+          eq(inspectionSpecialties.code, code),
+          localeScope(auth.tenantId, inspectionSpecialties.code),
+        ),
+      )
       .returning();
     if (!updated[0]) return notFound(reply, "Specialty not found");
     return reply.send(toDto(updated[0] as Row));
@@ -117,7 +127,12 @@ export async function specialtyRoutes(app: FastifyInstance): Promise<void> {
     // 204；junction（specialty_objects 等）由 FK onDelete cascade 级联删；missing→404
     const deleted = await db
       .delete(inspectionSpecialties)
-      .where(eq(inspectionSpecialties.code, code))
+      .where(
+        and(
+          eq(inspectionSpecialties.code, code),
+          localeScope(auth.tenantId, inspectionSpecialties.code),
+        ),
+      )
       .returning();
     if (!deleted[0]) return notFound(reply, "Specialty not found");
     return reply.code(204).send();

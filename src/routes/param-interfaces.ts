@@ -10,6 +10,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq, sql, type SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import {
   inspectionParamInterfaceLinks,
   inspectionParamInterfaces,
@@ -48,13 +49,19 @@ export async function paramInterfaceRoutes(app: FastifyInstance): Promise<void> 
     const q = req.query as Record<string, string | undefined>;
     const keyword = q.keyword?.trim();
     const page = Math.max(1, Number.parseInt(q.page ?? "1", 10) || 1);
-    const where = keyword
-      ? sql`(strpos(${inspectionParamInterfaces.code}::text, ${keyword}) > 0
-            or strpos(${inspectionParamInterfaces.name}::text, ${keyword}) > 0)`
-      : undefined;
-    const items = (await db.select().from(inspectionParamInterfaces).where(where)).map(
-      (r) => toDto(r as Row),
-    );
+    const conds: SQL[] = [localeScope(auth.tenantId, inspectionParamInterfaces.code)];
+    if (keyword) {
+      conds.push(
+        sql`(strpos(${inspectionParamInterfaces.code}::text, ${keyword}) > 0
+            or strpos(${inspectionParamInterfaces.name}::text, ${keyword}) > 0)`,
+      );
+    }
+    const items = (
+      await db
+        .select()
+        .from(inspectionParamInterfaces)
+        .where(and(...conds))
+    ).map((r) => toDto(r as Row));
     // 契约 Page 回显不切片：page/pageSize 仅回显，items 全量
     const pageSize = q.pageSize ? Number(q.pageSize) : items.length;
     return reply.send({ items, page, pageSize, total: items.length });
@@ -104,7 +111,12 @@ export async function paramInterfaceRoutes(app: FastifyInstance): Promise<void> 
     const rows = await db
       .select()
       .from(inspectionParamInterfaces)
-      .where(eq(inspectionParamInterfaces.code, code));
+      .where(
+        and(
+          eq(inspectionParamInterfaces.code, code),
+          localeScope(auth.tenantId, inspectionParamInterfaces.code),
+        ),
+      );
     if (!rows[0]) return notFound(reply, "InspectionParamInterface not found");
     return reply.send(toDto(rows[0] as Row));
   });
@@ -123,7 +135,12 @@ export async function paramInterfaceRoutes(app: FastifyInstance): Promise<void> 
     const updated = await db
       .update(inspectionParamInterfaces)
       .set(vals as never)
-      .where(eq(inspectionParamInterfaces.code, code))
+      .where(
+        and(
+          eq(inspectionParamInterfaces.code, code),
+          localeScope(auth.tenantId, inspectionParamInterfaces.code),
+        ),
+      )
       .returning();
     if (!updated[0]) return notFound(reply, "InspectionParamInterface not found");
     return reply.send(toDto(updated[0] as Row));
@@ -136,7 +153,12 @@ export async function paramInterfaceRoutes(app: FastifyInstance): Promise<void> 
     // 204；links 由 FK onDelete cascade 级联删；missing→404（nextjs 逐字面）
     const deleted = await db
       .delete(inspectionParamInterfaces)
-      .where(eq(inspectionParamInterfaces.code, code))
+      .where(
+        and(
+          eq(inspectionParamInterfaces.code, code),
+          localeScope(auth.tenantId, inspectionParamInterfaces.code),
+        ),
+      )
       .returning();
     if (!deleted[0]) return notFound(reply, "参数界面不存在");
     return reply.code(204).send();
@@ -147,7 +169,9 @@ export async function paramInterfaceRoutes(app: FastifyInstance): Promise<void> 
     const auth = await requireTenant(req.headers.authorization, app.labJwt);
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const q = req.query as Record<string, string | undefined>;
-    const conds: SQL[] = [];
+    const conds: SQL[] = [
+      localeScope(auth.tenantId, inspectionParamInterfaceLinks.inspectionParameterCode),
+    ];
     if (q.inspectionParameterCode)
       conds.push(
         eq(
@@ -240,6 +264,10 @@ export async function paramInterfaceRoutes(app: FastifyInstance): Promise<void> 
       .delete(inspectionParamInterfaceLinks)
       .where(
         and(
+          localeScope(
+            auth.tenantId,
+            inspectionParamInterfaceLinks.inspectionParameterCode,
+          ),
           eq(inspectionParamInterfaceLinks.inspectionParameterCode, parameterCode),
           eq(inspectionParamInterfaceLinks.paramInterfaceCode, interfaceCode),
         ),

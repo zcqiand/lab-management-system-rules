@@ -10,6 +10,7 @@ import type { SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import {
   inspectionSpecialtyObjects,
   inspectionObjectParameters,
@@ -39,14 +40,17 @@ const LINK_FAMILIES = {
   "specialty-object": {
     table: inspectionSpecialtyObjects,
     deleteKeys: ["inspectionSpecialtyCode", "inspectionObjectCode"],
+    scopeKey: "inspectionObjectCode",
   },
   "object-parameter": {
     table: inspectionObjectParameters,
     deleteKeys: ["inspectionObjectCode", "inspectionParameterCode"],
+    scopeKey: "inspectionObjectCode",
   },
   "object-standard": {
     table: inspectionObjectStandards,
     deleteKeys: ["inspectionObjectCode", "inspectionStandardCode", "role"],
+    scopeKey: "inspectionObjectCode",
   },
 } as const;
 type Family = keyof typeof LINK_FAMILIES;
@@ -66,7 +70,7 @@ export async function inspectionLinkRoutes(app: FastifyInstance): Promise<void> 
       const auth = await requireTenant(req.headers.authorization, app.labJwt);
       if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
       const q = req.query as Record<string, string | undefined>;
-      const conds: SQL[] = [];
+      const conds: SQL[] = [localeScope(auth.tenantId, cols[cfg.scopeKey]!)];
       for (const key of cfg.deleteKeys) {
         const v = q[key];
         if (v) conds.push(eq(cols[key] as PgColumn, v));
@@ -75,7 +79,7 @@ export async function inspectionLinkRoutes(app: FastifyInstance): Promise<void> 
         await db
           .select()
           .from(table)
-          .where(conds.length ? and(...conds) : undefined)
+          .where(and(...conds))
       ).map((r) => toDto(r as Row));
       // Page envelope 四字段（report-names links 镜像）：page 默认 1；
       // pageSize 默认 items.length（空集=0，禁 || 1 兜底）；不切片。
@@ -120,12 +124,12 @@ export async function inspectionLinkRoutes(app: FastifyInstance): Promise<void> 
       if (emptyKeys.length) {
         return badRequest(reply, `删除键不可为空：${emptyKeys.join("、")}`);
       }
-      const conds: SQL[] = [];
+      const conds: SQL[] = [localeScope(auth.tenantId, cols[cfg.scopeKey]!)];
       for (const key of cfg.deleteKeys) {
         const v = source[key];
         if (v) conds.push(eq(cols[key] as PgColumn, v));
       }
-      if (conds.length) await db.delete(table).where(and(...conds));
+      await db.delete(table).where(and(...conds));
       return reply.code(204).send();
     });
   }

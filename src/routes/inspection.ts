@@ -25,6 +25,7 @@ import { and, asc, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import {
   inspectionParameters,
   inspectionStandards,
@@ -106,7 +107,7 @@ async function registerDict(app: FastifyInstance, cfg: DictCfg): Promise<void> {
     const auth = await requireTenant(req.headers.authorization, app.labJwt);
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const q = req.query as Record<string, string | undefined>;
-    const conds: SQL[] = [];
+    const conds: SQL[] = [localeScope(auth.tenantId, cfg.code)];
     const keyword = q.keyword;
     if (keyword)
       conds.push(
@@ -166,7 +167,7 @@ async function registerDict(app: FastifyInstance, cfg: DictCfg): Promise<void> {
     const existing = await db
       .select({ code: cfg.code })
       .from(cfg.table)
-      .where(eq(cfg.code, code));
+      .where(and(eq(cfg.code, code), localeScope(auth.tenantId, cfg.code)));
     if (!existing.length) return notFound(reply, cfg.missingMessage);
     // PATCH 语义：code（与无此列的 tenantId）不可改、未知键丢弃、updatedAt 重写
     const patch: Row = { updatedAt: new Date().toISOString() };
@@ -178,7 +179,7 @@ async function registerDict(app: FastifyInstance, cfg: DictCfg): Promise<void> {
     const updated = await db
       .update(cfg.table)
       .set(patch as never)
-      .where(eq(cfg.code, code))
+      .where(and(eq(cfg.code, code), localeScope(auth.tenantId, cfg.code)))
       .returning();
     return reply.send(toDto(updated[0] as Row, false));
   });
@@ -190,7 +191,7 @@ async function registerDict(app: FastifyInstance, cfg: DictCfg): Promise<void> {
     try {
       const deleted = await db
         .delete(cfg.table)
-        .where(eq(cfg.code, code))
+        .where(and(eq(cfg.code, code), localeScope(auth.tenantId, cfg.code)))
         .returning({ code: cfg.code });
       if (!deleted.length) return notFound(reply, cfg.missingMessage);
       return reply.code(204).send();
@@ -217,7 +218,9 @@ export async function inspectionRoutes(app: FastifyInstance): Promise<void> {
     const auth = await requireTenant(req.headers.authorization, app.labJwt);
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const q = req.query as Record<string, string | undefined>;
-    const conds: SQL[] = [];
+    const conds: SQL[] = [
+      localeScope(auth.tenantId, inspectionStandardParameters.inspectionStandardCode),
+    ];
     // msw handler 同款别名：standardCode → inspectionStandardCode 列
     const stdParam = q.inspectionStandardCode ?? q.standardCode;
     if (stdParam)
@@ -279,13 +282,14 @@ export async function inspectionRoutes(app: FastifyInstance): Promise<void> {
       std = q.inspectionStandardCode ?? q.standardCode ?? "";
       prm = q.inspectionParameterCode ?? "";
     }
-    const conds: SQL[] = [];
+    const provided = Boolean(std || prm);
+    const conds: SQL[] = [
+      localeScope(auth.tenantId, inspectionStandardParameters.inspectionStandardCode),
+    ];
     if (std) conds.push(eq(inspectionStandardParameters.inspectionStandardCode, std));
     if (prm) conds.push(eq(inspectionStandardParameters.inspectionParameterCode, prm));
-    if (conds.length) {
-      await db
-        .delete(inspectionStandardParameters)
-        .where(conds.length === 1 ? conds[0] : and(...conds));
+    if (provided) {
+      await db.delete(inspectionStandardParameters).where(and(...conds));
     }
     return reply.code(204).send();
   });

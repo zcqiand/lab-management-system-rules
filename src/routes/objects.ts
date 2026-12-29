@@ -5,10 +5,11 @@
 // 其余照 report-names.ts 正典形状：Page 回显不切片、create 200 + dup 400、
 // PUT PATCH 语义、DELETE 204/404。
 import type { FastifyInstance } from "fastify";
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import { inspectionObjects, inspectionSpecialtyObjects } from "../db/schema.js";
 
 type Row = Record<string, unknown>;
@@ -64,7 +65,7 @@ export async function objectRoutes(app: FastifyInstance): Promise<void> {
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const q = req.query as Record<string, string | undefined>;
     const keyword = q.keyword ?? "";
-    const conds: SQL[] = [];
+    const conds: SQL[] = [localeScope(auth.tenantId, inspectionObjects.code)];
     if (keyword) {
       conds.push(
         sql`(strpos(${inspectionObjects.code}::text, ${keyword}) > 0
@@ -84,7 +85,7 @@ export async function objectRoutes(app: FastifyInstance): Promise<void> {
         await db
           .select()
           .from(inspectionObjects)
-          .where(conds.length ? sql.join(conds, sql` and `) : undefined)
+          .where(and(...conds))
           .orderBy(asc(inspectionObjects.sortOrder), asc(inspectionObjects.code))
       ).map((r) => r as Row),
     );
@@ -163,7 +164,12 @@ export async function objectRoutes(app: FastifyInstance): Promise<void> {
     const updated = await db
       .update(inspectionObjects)
       .set(sets as never)
-      .where(eq(inspectionObjects.code, code))
+      .where(
+        and(
+          eq(inspectionObjects.code, code),
+          localeScope(auth.tenantId, inspectionObjects.code),
+        ),
+      )
       .returning();
     if (!updated[0]) return notFound(reply, "Object not found");
     const [dto] = await assembleSpecialties([toDto(updated[0] as Row)]);
@@ -177,7 +183,12 @@ export async function objectRoutes(app: FastifyInstance): Promise<void> {
     // 204；junction（specialty_objects 等）由 FK onDelete cascade 级联删；missing→404
     const deleted = await db
       .delete(inspectionObjects)
-      .where(eq(inspectionObjects.code, code))
+      .where(
+        and(
+          eq(inspectionObjects.code, code),
+          localeScope(auth.tenantId, inspectionObjects.code),
+        ),
+      )
       .returning();
     if (!deleted[0]) return notFound(reply, "Object not found");
     return reply.code(204).send();

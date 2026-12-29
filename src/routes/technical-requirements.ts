@@ -13,6 +13,7 @@ import { and, asc, eq, getTableColumns } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import { inspectionTechnicalRequirements } from "../db/schema.js";
 
 type Row = Record<string, unknown>;
@@ -66,8 +67,9 @@ function notFound(reply: FastifyLike, message: string) {
 }
 
 /** 3 键路径 where：三键 + 6 变体列全 ''（'' 哨兵精确命中；0016 起 conditions 在族）。 */
-function sentinelWhere(obj: string, param: string, std: string) {
+function sentinelWhere(tenantId: string, obj: string, param: string, std: string) {
   return and(
+    localeScope(tenantId, inspectionTechnicalRequirements.inspectionObjectCode),
     eq(inspectionTechnicalRequirements.inspectionObjectCode, obj),
     eq(inspectionTechnicalRequirements.inspectionParameterCode, param),
     eq(inspectionTechnicalRequirements.judgmentStandardCode, std),
@@ -88,7 +90,9 @@ export async function technicalRequirementRoutes(app: FastifyInstance): Promise<
     const auth = await requireTenant(req.headers.authorization, app.labJwt);
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const q = req.query as Record<string, string | undefined>;
-    const conds: SQL[] = [];
+    const conds: SQL[] = [
+      localeScope(auth.tenantId, inspectionTechnicalRequirements.inspectionObjectCode),
+    ];
     if (q.inspectionObjectCode)
       conds.push(
         eq(inspectionTechnicalRequirements.inspectionObjectCode, q.inspectionObjectCode),
@@ -197,6 +201,7 @@ export async function technicalRequirementRoutes(app: FastifyInstance): Promise<
       .from(inspectionTechnicalRequirements)
       .where(
         sentinelWhere(
+          auth.tenantId,
           p.inspectionObjectCode,
           p.inspectionParameterCode,
           p.judgmentStandardCode,
@@ -227,6 +232,7 @@ export async function technicalRequirementRoutes(app: FastifyInstance): Promise<
       .set(vals as never)
       .where(
         sentinelWhere(
+          auth.tenantId,
           p.inspectionObjectCode,
           p.inspectionParameterCode,
           p.judgmentStandardCode,
@@ -250,6 +256,7 @@ export async function technicalRequirementRoutes(app: FastifyInstance): Promise<
       .delete(inspectionTechnicalRequirements)
       .where(
         sentinelWhere(
+          auth.tenantId,
           p.inspectionObjectCode,
           p.inspectionParameterCode,
           p.judgmentStandardCode,

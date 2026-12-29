@@ -112,7 +112,11 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     }
     // 查找式选行（spec 裁定 2 + 2026-11-25 人裁）：param+testingStd obj 升序首个，
     // testingStd 空 → 仅按参数；无行 → 404；manual 行（formula 空）→ 直录分支
-    const method = await selectCalcMethod(parameterCode, testingStandardCode);
+    const method = await selectCalcMethod(
+      parameterCode,
+      testingStandardCode,
+      auth.tenantId,
+    );
     if (!method) {
       return reply.code(404).send({
         code: "CALC_METHOD_NOT_FOUND",
@@ -143,6 +147,7 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
       method,
       parameterCode,
       judgmentStandardCode,
+      auth.tenantId,
       body.sample as CalcSample | undefined,
     );
     const verdict =
@@ -174,6 +179,7 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
     const method = await selectCalcMethod(
       rec.parameterCode,
       rec.standardCode ?? undefined,
+      auth.tenantId,
     );
     if (!method) {
       return reply.code(404).send({
@@ -208,7 +214,12 @@ export async function calcRoutes(app: FastifyInstance): Promise<void> {
       parseNonNegativeFlag(method.conditions) && result.mean !== null && result.mean < 0;
     // 复现链无样品上下文：techReq 无样品过滤（裁定 3 wire 逐字节不变）；
     // 2026-11-25 人裁批：按判定依据（接样单 judgment_basis 首 → rec.standardCode 兜底）查
-    const techReq = await lookupTechReq(method, rec.parameterCode, effectiveJudgment);
+    const techReq = await lookupTechReq(
+      method,
+      rec.parameterCode,
+      effectiveJudgment,
+      auth.tenantId,
+    );
     const verdict =
       guarded || !techReq ? "" : autoVerdict(result.mean ?? undefined, techReq);
     const wire: CalcResultWire & { verdict: string } = {

@@ -10,6 +10,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq, sql, type SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import {
   inspectionReportNameInterfaceLinks,
   inspectionReportNameInterfaces,
@@ -48,12 +49,20 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
     const q = req.query as Record<string, string | undefined>;
     const keyword = q.keyword?.trim();
     const page = Math.max(1, Number.parseInt(q.page ?? "1", 10) || 1);
-    const where = keyword
-      ? sql`(strpos(${inspectionReportNameInterfaces.code}::text, ${keyword}) > 0
-            or strpos(${inspectionReportNameInterfaces.name}::text, ${keyword}) > 0)`
-      : undefined;
+    const conds: SQL[] = [
+      localeScope(auth.tenantId, inspectionReportNameInterfaces.code),
+    ];
+    if (keyword) {
+      conds.push(
+        sql`(strpos(${inspectionReportNameInterfaces.code}::text, ${keyword}) > 0
+            or strpos(${inspectionReportNameInterfaces.name}::text, ${keyword}) > 0)`,
+      );
+    }
     const items = (
-      await db.select().from(inspectionReportNameInterfaces).where(where)
+      await db
+        .select()
+        .from(inspectionReportNameInterfaces)
+        .where(and(...conds))
     ).map((r) => toDto(r as Row));
     // 契约 Page 回显不切片：page/pageSize 仅回显，items 全量
     const pageSize = q.pageSize ? Number(q.pageSize) : items.length;
@@ -107,7 +116,12 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
     const rows = await db
       .select()
       .from(inspectionReportNameInterfaces)
-      .where(eq(inspectionReportNameInterfaces.code, code));
+      .where(
+        and(
+          eq(inspectionReportNameInterfaces.code, code),
+          localeScope(auth.tenantId, inspectionReportNameInterfaces.code),
+        ),
+      );
     if (!rows[0]) return notFound(reply, "ReportNameInterface not found");
     return reply.send(toDto(rows[0] as Row));
   });
@@ -126,7 +140,12 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
     const updated = await db
       .update(inspectionReportNameInterfaces)
       .set(vals as never)
-      .where(eq(inspectionReportNameInterfaces.code, code))
+      .where(
+        and(
+          eq(inspectionReportNameInterfaces.code, code),
+          localeScope(auth.tenantId, inspectionReportNameInterfaces.code),
+        ),
+      )
       .returning();
     if (!updated[0]) return notFound(reply, "ReportNameInterface not found");
     return reply.send(toDto(updated[0] as Row));
@@ -140,7 +159,12 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
     // 终审 I-1 修正）
     const deleted = await db
       .delete(inspectionReportNameInterfaces)
-      .where(eq(inspectionReportNameInterfaces.code, code))
+      .where(
+        and(
+          eq(inspectionReportNameInterfaces.code, code),
+          localeScope(auth.tenantId, inspectionReportNameInterfaces.code),
+        ),
+      )
       .returning();
     if (!deleted[0]) return notFound(reply, "报告名称界面不存在");
     return reply.code(204).send();
@@ -151,7 +175,9 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
     const auth = await requireTenant(req.headers.authorization, app.labJwt);
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const q = req.query as Record<string, string | undefined>;
-    const conds: SQL[] = [];
+    const conds: SQL[] = [
+      localeScope(auth.tenantId, inspectionReportNameInterfaceLinks.reportNameCode),
+    ];
     if (q.reportNameCode)
       conds.push(eq(inspectionReportNameInterfaceLinks.reportNameCode, q.reportNameCode));
     if (q.reportNameInterfaceCode)
@@ -226,6 +252,7 @@ export async function reportNameInterfaceRoutes(app: FastifyInstance): Promise<v
       .delete(inspectionReportNameInterfaceLinks)
       .where(
         and(
+          localeScope(auth.tenantId, inspectionReportNameInterfaceLinks.reportNameCode),
           eq(inspectionReportNameInterfaceLinks.reportNameCode, reportNameCode),
           eq(inspectionReportNameInterfaceLinks.reportNameInterfaceCode, interfaceCode),
         ),

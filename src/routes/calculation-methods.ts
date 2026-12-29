@@ -12,6 +12,7 @@ import { and, asc, eq, getTableColumns } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { requireTenant } from "../lib/auth/require-tenant.js";
+import { localeScope } from "../lib/locale-scope.js";
 import { inspectionCalculationMethods } from "../db/schema.js";
 
 type Row = Record<string, unknown>;
@@ -56,7 +57,9 @@ export async function calculationMethodRoutes(app: FastifyInstance): Promise<voi
     const auth = await requireTenant(req.headers.authorization, app.labJwt);
     if ("statusCode" in auth) return reply.code(auth.statusCode).send(auth.body);
     const q = req.query as Record<string, string | undefined>;
-    const conds: SQL[] = [];
+    const conds: SQL[] = [
+      localeScope(auth.tenantId, inspectionCalculationMethods.inspectionObjectCode),
+    ];
     if (q.inspectionObjectCode)
       conds.push(
         eq(inspectionCalculationMethods.inspectionObjectCode, q.inspectionObjectCode),
@@ -153,6 +156,7 @@ export async function calculationMethodRoutes(app: FastifyInstance): Promise<voi
       .from(inspectionCalculationMethods)
       .where(
         and(
+          localeScope(auth.tenantId, inspectionCalculationMethods.inspectionObjectCode),
           eq(inspectionCalculationMethods.inspectionObjectCode, p.inspectionObjectCode),
           eq(
             inspectionCalculationMethods.inspectionParameterCode,
@@ -179,6 +183,7 @@ export async function calculationMethodRoutes(app: FastifyInstance): Promise<voi
       .from(inspectionCalculationMethods)
       .where(
         and(
+          localeScope(auth.tenantId, inspectionCalculationMethods.inspectionObjectCode),
           eq(inspectionCalculationMethods.inspectionObjectCode, p.inspectionObjectCode),
           eq(
             inspectionCalculationMethods.inspectionParameterCode,
@@ -200,6 +205,7 @@ export async function calculationMethodRoutes(app: FastifyInstance): Promise<voi
       .set(vals as never)
       .where(
         and(
+          localeScope(auth.tenantId, inspectionCalculationMethods.inspectionObjectCode),
           eq(
             inspectionCalculationMethods.inspectionObjectCode,
             String(first[0].inspectionObjectCode),
@@ -231,6 +237,7 @@ export async function calculationMethodRoutes(app: FastifyInstance): Promise<voi
       .delete(inspectionCalculationMethods)
       .where(
         and(
+          localeScope(auth.tenantId, inspectionCalculationMethods.inspectionObjectCode),
           eq(inspectionCalculationMethods.inspectionObjectCode, p.inspectionObjectCode),
           eq(
             inspectionCalculationMethods.inspectionParameterCode,

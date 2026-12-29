@@ -3,8 +3,9 @@
 // lookupTechReq = obj/param/judgmentStandard 查行 + 样品属性过滤 + verified
 // 优先、sortOrder 升序取首。evaluate 与 records 共用——选择逻辑单源，
 // 不再前端/rules 各抄一遍（spec §2 动机 2）。
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql, type SQL } from "drizzle-orm";
 import { db } from "../db/client.js";
+import { localeScope } from "./locale-scope.js";
 import {
   inspectionCalculationMethods,
   inspectionTechnicalRequirements,
@@ -26,22 +27,24 @@ export interface CalcSample {
  * param+std 选方法行：多行取 inspectionObjectCode 升序首个（裁定 2，records 同构）。
  * 2026-11-25 人裁批：testingStandardCode 可空——空时仅按参数过滤（「就算没有检测
  * 依据也应该通过检测参数找到计算方法」）。
+ * 多语言切片（2026-12-28 locale-scope 批）：tenantId 带语言后缀 ⇒ 只看 -<sfx> 副本行；
+ * 基础租户 ⇒ 排除全部副本行；缺省（旧测试直调）= 不切片。
  */
 export async function selectCalcMethod(
   parameterCode: string,
   testingStandardCode?: string,
+  tenantId?: string,
 ): Promise<MethodRow | undefined> {
+  const conds: (SQL | undefined)[] = [];
+  if (tenantId)
+    conds.push(localeScope(tenantId, inspectionCalculationMethods.inspectionObjectCode));
+  conds.push(eq(inspectionCalculationMethods.inspectionParameterCode, parameterCode));
+  if (testingStandardCode)
+    conds.push(eq(inspectionCalculationMethods.testingStandardCode, testingStandardCode));
   const rows = await db
     .select()
     .from(inspectionCalculationMethods)
-    .where(
-      testingStandardCode
-        ? and(
-            eq(inspectionCalculationMethods.inspectionParameterCode, parameterCode),
-            eq(inspectionCalculationMethods.testingStandardCode, testingStandardCode),
-          )
-        : eq(inspectionCalculationMethods.inspectionParameterCode, parameterCode),
-    )
+    .where(and(...conds))
     .orderBy(asc(inspectionCalculationMethods.inspectionObjectCode))
     .limit(1);
   return rows[0];
@@ -79,9 +82,13 @@ export async function lookupTechReq(
   method: MethodRow,
   parameterCode: string,
   judgmentStandardCode: string,
+  tenantId?: string,
   sample?: CalcSample,
 ): Promise<TechReqLike | undefined> {
   if (!judgmentStandardCode) return undefined;
+  const scope = tenantId
+    ? localeScope(tenantId, inspectionTechnicalRequirements.inspectionObjectCode)
+    : undefined;
   const order = [
     sql`case when ${inspectionTechnicalRequirements.verificationStatus} = 'verified' then 0 else 1 end`,
     asc(inspectionTechnicalRequirements.sortOrder),
@@ -92,6 +99,7 @@ export async function lookupTechReq(
     .from(inspectionTechnicalRequirements)
     .where(
       and(
+        scope,
         eq(
           inspectionTechnicalRequirements.inspectionObjectCode,
           method.inspectionObjectCode,
@@ -109,6 +117,7 @@ export async function lookupTechReq(
           .from(inspectionTechnicalRequirements)
           .where(
             and(
+              scope,
               eq(inspectionTechnicalRequirements.inspectionParameterCode, parameterCode),
               eq(
                 inspectionTechnicalRequirements.judgmentStandardCode,

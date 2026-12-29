@@ -183,13 +183,13 @@ describe("lookupTechReq（spec 裁定 3）", () => {
 
   it("sample.brand=BRAND-X → 通配行不被排除，sort 0 仍胜 sort 1 精确行", async () => {
     const method = await selectCalcMethod(PARAM, STD);
-    const req = await lookupTechReq(method!, PARAM, STD, { brand: BRAND_X });
+    const req = await lookupTechReq(method!, PARAM, STD, undefined, { brand: BRAND_X });
     expect(req?.minValue).toBe(20);
   });
 
   it("行属性空=通配：sample 值与所有非空行不等仍命中通配行", async () => {
     const method = await selectCalcMethod(PARAM, STD);
-    const req = await lookupTechReq(method!, PARAM, STD, {
+    const req = await lookupTechReq(method!, PARAM, STD, undefined, {
       brand: "NO-SUCH-BRAND",
     });
     expect(req?.minValue).toBe(20);
@@ -199,7 +199,7 @@ describe("lookupTechReq（spec 裁定 3）", () => {
     // 主面 PARAM 有通配行兜底（brand 空），严格语义下结果同旧——翻转钉死在
     // PARAM_B（全行 brand 非空）：旧「空串=零过滤」命中 sort 0 行，严格后空集。
     const method = await selectCalcMethod(PARAM, STD);
-    const req = await lookupTechReq(method!, PARAM, STD, { brand: "" });
+    const req = await lookupTechReq(method!, PARAM, STD, undefined, { brand: "" });
     expect(req?.minValue).toBe(20); // 通配行（brand 空）不受严格化影响
   });
 
@@ -207,13 +207,13 @@ describe("lookupTechReq（spec 裁定 3）", () => {
     // 前端 compactSample 把空键剔除 ⇒ 服务端缺键与空串同形，都必须严格比对
     // （行非空且 ≠ 空 ⇒ 排除）；旧行为「空串=零过滤」会命中 sort 0 行。
     const method = await selectCalcMethod(PARAM, STD);
-    const req = await lookupTechReq(method!, PARAM_B, STD, { brand: "" });
+    const req = await lookupTechReq(method!, PARAM_B, STD, undefined, { brand: "" });
     expect(req).toBeUndefined();
   });
 
   it("全行非空 brand 且均不匹配 → 过滤后空集 → undefined（路由层 verdict ''）", async () => {
     const method = await selectCalcMethod(PARAM, STD);
-    const req = await lookupTechReq(method!, PARAM_B, STD, {
+    const req = await lookupTechReq(method!, PARAM_B, STD, undefined, {
       brand: "OTHER",
     });
     expect(req).toBeUndefined();
@@ -221,7 +221,7 @@ describe("lookupTechReq（spec 裁定 3）", () => {
 
   it("空集面精确匹配 → 命中对应 brand 行（sort 0）", async () => {
     const method = await selectCalcMethod(PARAM, STD);
-    const req = await lookupTechReq(method!, PARAM_B, STD, { brand: BRAND_X });
+    const req = await lookupTechReq(method!, PARAM_B, STD, undefined, { brand: BRAND_X });
     expect(req?.minValue).toBe(1);
   });
 
@@ -236,7 +236,9 @@ describe("lookupTechReq（spec 裁定 3）", () => {
 
   it("跨对象补查同样过样品过滤：他 obj 行非空维度不匹配 ⇒ 仍 undefined", async () => {
     const method = await selectCalcMethod(PARAM, STD);
-    const req = await lookupTechReq(method!, PARAM, STD_CROSS, { model: "NO-SUCH" });
+    const req = await lookupTechReq(method!, PARAM, STD_CROSS, undefined, {
+      model: "NO-SUCH",
+    });
     expect(req).toBeUndefined();
   });
 });
