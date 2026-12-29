@@ -42,6 +42,13 @@ const objParams = sharedSeeds("inspection_object_parameters.json") as Array<
   Record<string, unknown>
 >;
 
+// *_i18n 孪生键（refdata-i18n 五语批 2026-12-29）是增补翻译元数据，非行内容；
+// 零漂移护栏盯基列，剥离后基列漂移照样红
+const stripI18n = (r: Record<string, unknown> | undefined) =>
+  r
+    ? Object.fromEntries(Object.entries(r).filter(([k]) => !k.endsWith("_i18n")))
+    : undefined;
+
 describe("cement surface import T1: new dictionary codes", () => {
   it("IP-0596 水溶性铬（Ⅵ） present with unit mg/kg", () => {
     const row = params.find((r) => r.code === "IP-0596");
@@ -1631,7 +1638,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
           (grade === undefined || r.grade === grade),
       );
     // ① JC/T 600-2010 IP-0555（龄期迁移批产物）
-    expect(anchor("IP-0555", "JC/T 600-2010")).toEqual({
+    expect(stripI18n(anchor("IP-0555", "JC/T 600-2010"))).toEqual({
       inspection_object_code: "OBJ-SP01-P1",
       inspection_parameter_code: "IP-0555",
       judgment_standard_code: "JC/T 600-2010",
@@ -1661,7 +1668,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
       updated_at: "2026-11-14T01:36:53.976Z",
     });
     // ② GB/T 200-2025 IP-0555 中热水泥 42.5（批 200 全参批产物）
-    expect(anchor("IP-0555", "GB/T 200-2025", "42.5")).toEqual({
+    expect(stripI18n(anchor("IP-0555", "GB/T 200-2025", "42.5"))).toEqual({
       inspection_object_code: "OBJ-SP01-P1",
       inspection_parameter_code: "IP-0555",
       judgment_standard_code: "GB/T 200-2025",
@@ -1689,7 +1696,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
       updated_at: "2026-11-15T08:59:38.684Z",
     });
     // ③ GB/T 200-2025 IP-0590（批 200 迁移批产物，< 严格小于 remark 指纹）
-    expect(anchor("IP-0590", "GB/T 200-2025")).toEqual({
+    expect(stripI18n(anchor("IP-0590", "GB/T 200-2025"))).toEqual({
       inspection_object_code: "OBJ-SP01-P1",
       inspection_parameter_code: "IP-0590",
       judgment_standard_code: "GB/T 200-2025",
@@ -1718,7 +1725,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     });
     // ④ GB 1499.1-2024 IP-0153（钢筋域产物，range 行；2026-12-02 规格轴批后
     // 原分段 spec=Φ6~12 元组逐档展开——锚取 Φ6 子行，限值/其余列零漂移）
-    expect(anchor("IP-0153", "GB 1499.1-2024")).toEqual({
+    expect(stripI18n(anchor("IP-0153", "GB 1499.1-2024"))).toEqual({
       inspection_object_code: "OBJ-SP01-P2",
       inspection_parameter_code: "IP-0153",
       judgment_standard_code: "GB 1499.1-2024",
@@ -1747,7 +1754,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
       updated_at: "2026-11-15T01:00:51.197Z",
     });
     // ⑤ GB/T 2015-2017 IP-0556 32.5（白水泥既有强度行，本批不重复导入）
-    expect(anchor("IP-0556", "GB/T 2015-2017", "32.5")).toEqual({
+    expect(stripI18n(anchor("IP-0556", "GB/T 2015-2017", "32.5"))).toEqual({
       inspection_object_code: "OBJ-SP01-P1",
       inspection_parameter_code: "IP-0556",
       judgment_standard_code: "GB/T 2015-2017",
@@ -1775,7 +1782,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
       updated_at: "2026-11-15T07:37:15.155Z",
     });
     // ⑥ GB/T 3183-2025 IP-0557 12.5（砌筑水泥既有行）
-    expect(anchor("IP-0557", "GB/T 3183-2025", "12.5")).toEqual({
+    expect(stripI18n(anchor("IP-0557", "GB/T 3183-2025", "12.5"))).toEqual({
       inspection_object_code: "OBJ-SP01-P1",
       inspection_parameter_code: "IP-0557",
       judgment_standard_code: "GB/T 3183-2025",

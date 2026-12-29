@@ -91,7 +91,12 @@ describe("rebar surface import T1: new dictionary totals", () => {
   });
 
   it("new rows key-aligned to existing 7-key row shape (IP-0597 anchor, no domain key)", () => {
-    const anchorKeys = Object.keys(params.find((r) => r.code === "IP-0597")!).sort();
+    // *_i18n 孪生键剥离（五语批增补元数据，非行形状变化；见 stripI18n 注）
+    const baseKeys = (row: Row) =>
+      Object.keys(row)
+        .filter((k) => !k.endsWith("_i18n"))
+        .sort();
+    const anchorKeys = baseKeys(params.find((r) => r.code === "IP-0597")!);
     expect(anchorKeys).toEqual(
       [
         "code",
@@ -106,7 +111,7 @@ describe("rebar surface import T1: new dictionary totals", () => {
     for (const [code] of NEW_CODES) {
       const row = params.find((r) => r.code === code);
       expect(row, `${code} row missing`).toBeDefined();
-      expect(Object.keys(row!).sort(), `${code} key shape`).toEqual(anchorKeys);
+      expect(baseKeys(row!), `${code} key shape`).toEqual(anchorKeys);
     }
   });
 
@@ -3160,8 +3165,21 @@ const isTouched = (r: Row): boolean => {
   return false;
 };
 
-// 键序列化（深等多重集比较用；键序无关）
-const canonical = (r: Row): string => JSON.stringify(r, Object.keys(r).sort());
+// *_i18n 孪生键（refdata-i18n 五语批 2026-12-29）是增补翻译元数据，非行内容；
+// 零漂移护栏盯基列，剥离后基列漂移照样红
+const stripI18n = (r: Row | undefined) =>
+  r
+    ? Object.fromEntries(Object.entries(r).filter(([k]) => !k.endsWith("_i18n")))
+    : undefined;
+
+// 键序列化（深等多重集比较用；键序无关；*_i18n 孪生键剥离见 stripI18n 注）
+const canonical = (r: Row): string =>
+  JSON.stringify(
+    r,
+    Object.keys(r)
+      .filter((k) => !k.endsWith("_i18n"))
+      .sort(),
+  );
 
 describe("rebar surface import T3: 185 new rows terminal facets", () => {
   const stdCount = (std: string) =>
@@ -3354,7 +3372,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.spec === "Φ6",
       );
       expect(hits.length, "GB 1499.1-2024/IP-0612/表3/Φ6 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0612",
         judgment_standard_code: "GB 1499.1-2024",
@@ -3393,7 +3411,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.spec === "Φ28",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0152/表7/Φ28 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0152",
         judgment_standard_code: "GB 1499.2-2024",
@@ -3432,7 +3450,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.clause === "表5",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0599/表5 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0599",
         judgment_standard_code: "GB 1499.2-2024",
@@ -3470,7 +3488,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.spec === "Φ50",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0617/表3/Φ50 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0617",
         judgment_standard_code: "GB 1499.2-2024",
@@ -3507,7 +3525,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.spec === "Φ6",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0605/5.3.1/Φ6 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0605",
         judgment_standard_code: "GB 1499.2-2024",
@@ -3545,7 +3563,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.spec === "",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0618/5.3.1 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0618",
         judgment_standard_code: "GB 1499.2-2024",
@@ -3583,7 +3601,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.spec === "",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0617/5.3.1 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0617",
         judgment_standard_code: "GB 1499.2-2024",
@@ -3621,7 +3639,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.clause === "8.4.2",
       );
       expect(hits.length, "GB/T 20065-2016/IP-0103/8.4.2 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0103",
         judgment_standard_code: "GB/T 20065-2016",
@@ -3659,7 +3677,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.clause === "6.5",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0103/6.5 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0103",
         judgment_standard_code: "GB 1499.2-2024",
@@ -3698,7 +3716,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.grade === "",
       );
       expect(hits.length, "GB/T 20065-2016/IP-0611/7.5 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0611",
         judgment_standard_code: "GB/T 20065-2016",
@@ -3737,7 +3755,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.clause === "表6",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0150/表6 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0150",
         judgment_standard_code: "GB 1499.2-2024",
@@ -3775,7 +3793,7 @@ describe("rebar surface import T3: 185 new rows terminal facets", () => {
           r.spec === "Φ40",
       );
       expect(hits.length, "GB 1499.2-2024/IP-0614/表3/Φ40 anchor unique").toBe(1);
-      expect(hits[0]).toEqual({
+      expect(stripI18n(hits[0])).toEqual({
         inspection_object_code: "OBJ-SP01-P2",
         inspection_parameter_code: "IP-0614",
         judgment_standard_code: "GB 1499.2-2024",
