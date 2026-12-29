@@ -19,7 +19,7 @@ function seedRows(path: string): Record<string, unknown>[] {
 }
 
 const std = "GB/T 14685-2022";
-const OBJ = "OBJ-SP01-P3-粗骨料";
+const OBJ = "OBJ-SP01-P3-coarse-aggregate";
 const techReqs = seedRows(TECH_REQ_SEED_PATH).filter(
   (r) => r["judgment_standard_code"] === std,
 );

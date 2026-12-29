@@ -21,7 +21,7 @@ function seedRows(path: string): Record<string, unknown>[] {
 }
 
 const std = "JC/T 483-2022";
-const OBJ = "OBJ-SP01-P10-防水密封材料及其他防水材料";
+const OBJ = "OBJ-SP01-P10-sealing-and-other-waterproofing-materials";
 const techReqs = seedRows(TECH_REQ_SEED_PATH).filter(
   (r) => r["judgment_standard_code"] === std,
 );

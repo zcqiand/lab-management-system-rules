@@ -30,7 +30,7 @@ const TARGETS: Array<[string, string]> = [
 ];
 
 const OBJ: Record<string, string> = {
-  "GB 18242-2008": "OBJ-SP01-P10-防水卷材",
+  "GB 18242-2008": "OBJ-SP01-P10-waterproof-membrane",
   "JGJ 63-2006": "OBJ-SP01-P5",
 };
 

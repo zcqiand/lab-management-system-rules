@@ -287,7 +287,10 @@ describe("报告名称参数引用 → 参数界面 全表面覆盖（批R24）"
       junction.filter((r) => r.inspection_parameter_code === "IP-0023"),
       "junction IP-0023 残留行",
     ).toEqual([]);
-    for (const oc of ["OBJ-SP01-P10-防水密封材料及其他防水材料", "OBJ-SP07-P15"]) {
+    for (const oc of [
+      "OBJ-SP01-P10-sealing-and-other-waterproofing-materials",
+      "OBJ-SP07-P15",
+    ]) {
       expect(
         junction.find(
           (r) =>

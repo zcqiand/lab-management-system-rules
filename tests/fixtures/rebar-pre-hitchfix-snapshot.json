@@ -378,7 +378,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-粗骨料",
+    "inspection_object_code": "OBJ-SP01-P3-coarse-aggregate",
     "inspection_parameter_code": "IP-0171",
     "judgment_standard_code": "GB/T 14685-2022",
     "conditions": "",
@@ -405,7 +405,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0004",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -432,7 +432,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0171",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -459,7 +459,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0172",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -486,7 +486,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0173",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -513,7 +513,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0175",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -540,7 +540,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0177",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -567,7 +567,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0179",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -594,7 +594,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0185",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -621,7 +621,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0442",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -648,7 +648,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0561",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -675,7 +675,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0577",
     "judgment_standard_code": "GB/T 14684-2022",
     "conditions": "",
@@ -702,7 +702,7 @@
     "updated_at": "2026-01-01T00:00:00Z"
   },
   {
-    "inspection_object_code": "OBJ-SP01-P3-细骨料",
+    "inspection_object_code": "OBJ-SP01-P3-fine-aggregate",
     "inspection_parameter_code": "IP-0577",
     "judgment_standard_code": "JGJ 52",
     "conditions": "",

@@ -103,7 +103,9 @@ describe("specimen 种子护栏：字典首批（按需供货）", () => {
 
   it("grades 细骨料 1区收敛 + models P5 C30", () => {
     const grades = loadSharedSeedRaw("inspection_grades") as DictSeedRow[];
-    const fine = grades.filter((r) => r.inspection_object_code === "OBJ-SP01-P3-细骨料");
+    const fine = grades.filter(
+      (r) => r.inspection_object_code === "OBJ-SP01-P3-fine-aggregate",
+    );
     expect(fine.map((r) => r.name)).toContain("1区");
     for (const r of fine.filter((x) => x.name === "1区")) {
       expect(r.name).toBe("1区");

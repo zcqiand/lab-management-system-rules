@@ -147,9 +147,9 @@ describe("卷材/涂料规格轴重塑批（2026-12-02 四裁）", () => {
   it("⑦ models 字典按需供货：涂料类别 3 行 + 土工合成材料防水毯型号 3 行", () => {
     const md = loadSharedSeedRaw("inspection_models") as DictSeedRow[];
     for (const [obj, m] of [
-      ["OBJ-SP01-P10-防水涂料", "反应型"],
-      ["OBJ-SP01-P10-防水涂料", "水乳型"],
-      ["OBJ-SP01-P10-防水涂料", "聚合物水泥"],
+      ["OBJ-SP01-P10-waterproof-coating", "反应型"],
+      ["OBJ-SP01-P10-waterproof-coating", "水乳型"],
+      ["OBJ-SP01-P10-waterproof-coating", "聚合物水泥"],
       ["OBJ-SP07-P2", "针刺法钠基膨润土防水毯"],
       ["OBJ-SP07-P2", "覆膜法钠基膨润土防水毯"],
       ["OBJ-SP07-P2", "胶粘法钠基膨润土防水毯"],

@@ -4137,7 +4137,7 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
     // + 批R7 50119 4 行滤出 + 批R8 11945 5 行滤出 + 批R9 25779 3 行滤出 + 批R10 18243 3 行滤出
     // + 批R11 864 6 行滤出 + 批R12 25181 10 行滤出
     const isAgRow = (r: Row) =>
-      (r.inspection_object_code === "OBJ-SP01-P3-粗骨料" &&
+      (r.inspection_object_code === "OBJ-SP01-P3-coarse-aggregate" &&
         r.inspection_parameter_code === "IP-0177" &&
         r.judgment_standard_code === "GB/T 14685-2022") ||
       r.judgment_standard_code === "TB 10424-2018" ||

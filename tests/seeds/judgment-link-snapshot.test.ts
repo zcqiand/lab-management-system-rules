@@ -51,40 +51,40 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P1", "JC/T 600-2010"],
   ["OBJ-SP01-P1", "TB 10424-2018"],
   ["OBJ-SP01-P1", "TB∕T 3275-2018"],
-  ["OBJ-SP01-P10-防水卷材", "GB 12952-2011"], // 批R34 防水族批1（表2 pg5 九行导面）
-  ["OBJ-SP01-P10-防水卷材", "GB 18173.1-2012"], // 批R34 防水族批2（表5/表6 六八行导面，片材绑卷材人裁）
-  ["OBJ-SP01-P10-防水卷材", "GB 18242-2008"], // 批R34 批8（表2 三三行导面；双码形并存人裁——legacy 无空格 GB18242-2008 壳不动）
-  ["OBJ-SP01-P10-防水卷材", "GB 18967-2009"],
-  ["OBJ-SP01-P10-防水卷材", "GB 50208-2011"],
-  ["OBJ-SP01-P10-防水卷材", "GB 55030-2022"],
-  ["OBJ-SP01-P10-防水卷材", "GB/T 18242-2025"],
-  ["OBJ-SP01-P10-防水卷材", "GB/T 326-2007"],
-  ["OBJ-SP01-P10-防水卷材", "GB18242-2008"],
-  ["OBJ-SP01-P10-防水卷材", "GB18243-2008"],
-  ["OBJ-SP01-P10-防水涂料", "GB 18445-2012"], // 批R34 防水族批3（表1 涂料面 13 行，人裁① C 类绑涂料）
-  ["OBJ-SP01-P10-防水涂料", "GB 50208-2011"], // 批R45 防水域缺导入批（表A.2.1 浸水168h 两行挂链维护自动补）
-  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB 18445-2012"], // 批R34 防水族批3（表2 防水剂面 10 行，人裁① A 类「其他」兜底）
-  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB 50208-2011"], // 批R45 防水域缺导入批（表A.3.2/A.4.3 四行挂链维护自动补）
-  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "JC/T 483-2022"], // 批R54 密封胶拉伸粘结性批（表3 应用性能 Q+G 全 6 行，人裁 2026-12-01；standards 行+JUDGMENT junction 随批手写注册）
+  ["OBJ-SP01-P10-waterproof-membrane", "GB 12952-2011"], // 批R34 防水族批1（表2 pg5 九行导面）
+  ["OBJ-SP01-P10-waterproof-membrane", "GB 18173.1-2012"], // 批R34 防水族批2（表5/表6 六八行导面，片材绑卷材人裁）
+  ["OBJ-SP01-P10-waterproof-membrane", "GB 18242-2008"], // 批R34 批8（表2 三三行导面；双码形并存人裁——legacy 无空格 GB18242-2008 壳不动）
+  ["OBJ-SP01-P10-waterproof-membrane", "GB 18967-2009"],
+  ["OBJ-SP01-P10-waterproof-membrane", "GB 50208-2011"],
+  ["OBJ-SP01-P10-waterproof-membrane", "GB 55030-2022"],
+  ["OBJ-SP01-P10-waterproof-membrane", "GB/T 18242-2025"],
+  ["OBJ-SP01-P10-waterproof-membrane", "GB/T 326-2007"],
+  ["OBJ-SP01-P10-waterproof-membrane", "GB18242-2008"],
+  ["OBJ-SP01-P10-waterproof-membrane", "GB18243-2008"],
+  ["OBJ-SP01-P10-waterproof-coating", "GB 18445-2012"], // 批R34 防水族批3（表1 涂料面 13 行，人裁① C 类绑涂料）
+  ["OBJ-SP01-P10-waterproof-coating", "GB 50208-2011"], // 批R45 防水域缺导入批（表A.2.1 浸水168h 两行挂链维护自动补）
+  ["OBJ-SP01-P10-sealing-and-other-waterproofing-materials", "GB 18445-2012"], // 批R34 防水族批3（表2 防水剂面 10 行，人裁① A 类「其他」兜底）
+  ["OBJ-SP01-P10-sealing-and-other-waterproofing-materials", "GB 50208-2011"], // 批R45 防水域缺导入批（表A.3.2/A.4.3 四行挂链维护自动补）
+  ["OBJ-SP01-P10-sealing-and-other-waterproofing-materials", "JC/T 483-2022"], // 批R54 密封胶拉伸粘结性批（表3 应用性能 Q+G 全 6 行，人裁 2026-12-01；standards 行+JUDGMENT junction 随批手写注册）
   ["OBJ-SP01-P4", "JG/T 169-2016"], // 批R55 墙板四参数批（表6 物理力学性能 19 行，15762 挂账补灌到位随批；standards 行+JUDGMENT junction 随批手写注册）
-  ["OBJ-SP01-P10-防水涂料", "GB/T 19250-2013"], // 批R34 防水族批4（表1-3 涂料面 58 行，人裁① 零树变更）
-  ["OBJ-SP01-P10-防水涂料", "GB/T 23445-2009"], // 批R34 防水族批5（表1 涂料面 43 行，人裁① 零树变更）
-  ["OBJ-SP01-P10-防水卷材", "GB/T 23457-2017"], // 批R34 防水族批6（表2 面双版入库，人裁①③ 零树变更）
-  ["OBJ-SP01-P10-防水卷材", "GB/T 23457-2025"], // 批R34 防水族批6（表2 面双版入库，人裁①③ 零树变更）
-  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "JC/T 984-2011"], // 批R34 防水族批7（表1 全可判读面 30 行，人裁①「其他」兜底零树变更）
-  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB 18173.4-2010"],
-  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 18173.2-2014"],
-  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 18173.3-2014"],
-  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 31061-2014"],
-  ["OBJ-SP01-P10-防水涂料", "JC/T 408-2005"],
-  ["OBJ-SP01-P10-防水涂料", "JC/T 864-2023"],
+  ["OBJ-SP01-P10-waterproof-coating", "GB/T 19250-2013"], // 批R34 防水族批4（表1-3 涂料面 58 行，人裁① 零树变更）
+  ["OBJ-SP01-P10-waterproof-coating", "GB/T 23445-2009"], // 批R34 防水族批5（表1 涂料面 43 行，人裁① 零树变更）
+  ["OBJ-SP01-P10-waterproof-membrane", "GB/T 23457-2017"], // 批R34 防水族批6（表2 面双版入库，人裁①③ 零树变更）
+  ["OBJ-SP01-P10-waterproof-membrane", "GB/T 23457-2025"], // 批R34 防水族批6（表2 面双版入库，人裁①③ 零树变更）
+  ["OBJ-SP01-P10-sealing-and-other-waterproofing-materials", "JC/T 984-2011"], // 批R34 防水族批7（表1 全可判读面 30 行，人裁①「其他」兜底零树变更）
+  ["OBJ-SP01-P10-sealing-and-other-waterproofing-materials", "GB 18173.4-2010"],
+  ["OBJ-SP01-P10-sealing-and-other-waterproofing-materials", "GB/T 18173.2-2014"],
+  ["OBJ-SP01-P10-sealing-and-other-waterproofing-materials", "GB/T 18173.3-2014"],
+  ["OBJ-SP01-P10-sealing-and-other-waterproofing-materials", "GB/T 31061-2014"],
+  ["OBJ-SP01-P10-waterproof-coating", "JC/T 408-2005"],
+  ["OBJ-SP01-P10-waterproof-coating", "JC/T 864-2023"],
   // 批R34人裁1（2026-11-29）：⑦ RN-110-4 判定依据挂 GB/T 18173.2-2014（JUDGMENT），
   // 对象链背书随批（shared report-name-standards-links 护栏要求）
-  ["OBJ-SP01-P10-防水涂料", "GB/T 18173.2-2014"],
+  ["OBJ-SP01-P10-waterproof-coating", "GB/T 18173.2-2014"],
   // 批R34人裁1：⑤ RN-105-3 判定依据改挂 JGJ 63-2006，对象链背书随批
   ["OBJ-SP01-P5", "JGJ 63-2006"],
   // 批R34人裁1：⑦ RN-103-5 判定依据挂 GB/T 17431.1-2010，对象链背书随批
-  ["OBJ-SP01-P3-轻集料", "GB/T 17431.1-2010"],
+  ["OBJ-SP01-P3-lightweight-aggregate", "GB/T 17431.1-2010"],
   // 批R34人裁1：⑦ RN-104-3 判定依据挂 GB/T 21149-2019，对象链背书随批
   ["OBJ-SP01-P4", "GB/T 21149-2019"],
   ["OBJ-SP01-P13", "GB/T 50081-2019"],
@@ -98,19 +98,19 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P2", "JG/T 163-2013"],
   ["OBJ-SP01-P2", "JGJ 107-2016"],
   ["OBJ-SP01-P2", "JGJ 18-2012"],
-  ["OBJ-SP01-P3-粗骨料", "GB 6566-2010"],
-  ["OBJ-SP01-P3-粗骨料", "GB/T 14685-2022"],
-  ["OBJ-SP01-P3-粗骨料", "JGJ 52-2006"],
-  ["OBJ-SP01-P3-粗骨料", "TB 10424-2018"],
-  ["OBJ-SP01-P3-粗骨料", "TB∕T 3275-2018"],
-  ["OBJ-SP01-P3-细骨料", "GB 55008-2021"],
-  ["OBJ-SP01-P3-细骨料", "GB 6566-2010"],
-  ["OBJ-SP01-P3-细骨料", "GB/T 14684-2022"],
-  ["OBJ-SP01-P3-细骨料", "JG/T 494-2016"],
-  ["OBJ-SP01-P3-细骨料", "JGJ 52"], // 批AG 既有缺链随批归一（同上）
-  ["OBJ-SP01-P3-细骨料", "JGJ 52-2006"],
-  ["OBJ-SP01-P3-细骨料", "TB 10424-2018"],
-  ["OBJ-SP01-P3-细骨料", "TB∕T 3275-2018"],
+  ["OBJ-SP01-P3-coarse-aggregate", "GB 6566-2010"],
+  ["OBJ-SP01-P3-coarse-aggregate", "GB/T 14685-2022"],
+  ["OBJ-SP01-P3-coarse-aggregate", "JGJ 52-2006"],
+  ["OBJ-SP01-P3-coarse-aggregate", "TB 10424-2018"],
+  ["OBJ-SP01-P3-coarse-aggregate", "TB∕T 3275-2018"],
+  ["OBJ-SP01-P3-fine-aggregate", "GB 55008-2021"],
+  ["OBJ-SP01-P3-fine-aggregate", "GB 6566-2010"],
+  ["OBJ-SP01-P3-fine-aggregate", "GB/T 14684-2022"],
+  ["OBJ-SP01-P3-fine-aggregate", "JG/T 494-2016"],
+  ["OBJ-SP01-P3-fine-aggregate", "JGJ 52"], // 批AG 既有缺链随批归一（同上）
+  ["OBJ-SP01-P3-fine-aggregate", "JGJ 52-2006"],
+  ["OBJ-SP01-P3-fine-aggregate", "TB 10424-2018"],
+  ["OBJ-SP01-P3-fine-aggregate", "TB∕T 3275-2018"],
   ["OBJ-SP01-P4", "GB/T 11945-2019"],
   ["OBJ-SP01-P4", "GB/T 11968-2020"],
   ["OBJ-SP01-P4", "GB/T 13544-2011"],
@@ -150,16 +150,16 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP02-P7", "GB/T 50081-2019"],
   ["OBJ-SP05-P1", "GB/T 50081-2019"],
   ["OBJ-SP05-P10", "GB/T 50081-2019"],
-  ["OBJ-SP05-P11-绝热材料", "GB/T 50081-2019"],
-  ["OBJ-SP05-P11-采暖散热器", "GB/T 50081-2019"],
-  ["OBJ-SP05-P11-风机盘管机组", "GB/T 50081-2019"],
-  ["OBJ-SP05-P12-灯具", "GB/T 50081-2019"],
-  ["OBJ-SP05-P12-照明光源", "GB/T 50081-2019"],
-  ["OBJ-SP05-P12-设备", "GB/T 50081-2019"],
-  ["OBJ-SP05-P13-太阳能光伏发电系统", "GB/T 50081-2019"],
-  ["OBJ-SP05-P13-太阳能光伏组件", "GB/T 50081-2019"],
-  ["OBJ-SP05-P13-太阳能热利用系统的太阳能集热系统", "GB/T 50081-2019"],
-  ["OBJ-SP05-P13-太阳能集热器", "GB/T 50081-2019"],
+  ["OBJ-SP05-P11-thermal-insulation-material", "GB/T 50081-2019"],
+  ["OBJ-SP05-P11-radiator", "GB/T 50081-2019"],
+  ["OBJ-SP05-P11-fan-coil-unit", "GB/T 50081-2019"],
+  ["OBJ-SP05-P12-luminaire", "GB/T 50081-2019"],
+  ["OBJ-SP05-P12-lighting-source", "GB/T 50081-2019"],
+  ["OBJ-SP05-P12-equipment", "GB/T 50081-2019"],
+  ["OBJ-SP05-P13-solar-photovoltaic-power-system", "GB/T 50081-2019"],
+  ["OBJ-SP05-P13-solar-photovoltaic-module", "GB/T 50081-2019"],
+  ["OBJ-SP05-P13-solar-collecting-system", "GB/T 50081-2019"],
+  ["OBJ-SP05-P13-solar-collector", "GB/T 50081-2019"],
   ["OBJ-SP05-P2", "GB/T 50081-2019"],
   ["OBJ-SP05-P3", "GB/T 50081-2019"],
   ["OBJ-SP05-P4", "GB/T 50081-2019"],
@@ -213,7 +213,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
   });
 
   it("JUDGMENT link set equals the post-clean snapshot anchor (122 pairs)", () => {
-    // 批R34 批2 +1（OBJ-SP01-P10-防水卷材 × GB 18173.1-2012 JUDGMENT）→ 104→105
+    // 批R34 批2 +1（OBJ-SP01-P10-waterproof-membrane × GB 18173.1-2012 JUDGMENT）→ 104→105
     // 批R34 批4 +1（涂料 × 19250，人裁① 零树变更）→ 107→108
     // 批R34 批5 +1（涂料 × 23445，人裁① 零树变更）→ 108→109
     // 批R34 批6 +2（卷材 × 23457 双版，人裁①③ 零树变更）→ 109→111
@@ -369,7 +369,7 @@ export const WHITELIST_DUAL_CHAIN_STANDARDS: ReadonlySet<string> = new Set([
   // 2026-11-19 批CE8：判定（CE7 tech-req）+试验（IP-0568 总量合成 calc 行，
   // 7.3 锚「按 GB/T 176 进行」）真双链
   "GB/T 1596-2017",
-  // 2026-11-27 批R31：判定链（快照锚 OBJ-SP01-P3-细骨料 @ 494）+试验方法面
+  // 2026-11-27 批R31：判定链（快照锚 OBJ-SP01-P3-fine-aggregate @ 494）+试验方法面
   // （检测依据 494 → 14684-2011 引用展开 calc 12 行，testing_standard_code=494
   // 字面匹配）真双链——公式真源 14684-2011 注日期冻结（R31 护栏在册）
   "JG/T 494-2016",

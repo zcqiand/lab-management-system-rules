@@ -23,7 +23,7 @@ const interfaces = loadSharedSeedRaw("inspection_param_interfaces") as Row[];
 const links = loadSharedSeedRaw("inspection_param_interface_links") as Row[];
 
 const STD = "JG/T 494-2016";
-const OBJ = "OBJ-SP01-P3-细骨料";
+const OBJ = "OBJ-SP01-P3-fine-aggregate";
 const FLAG_JSON = '{"resultNonNegative":true}';
 
 // 12 行钉值面（公式真源=GB/T 14684-2011，注日期引用展开；inputKeys=formula

@@ -247,7 +247,7 @@ const EXPECTED: Array<{
   },
   {
     param: "IP-0646",
-    obj: "OBJ-SP01-P10-防水卷材",
+    obj: "OBJ-SP01-P10-waterproof-membrane",
     std: "GB/T 18242-2025",
     formula:
       "avg(specimenCoatingThickness1, specimenCoatingThickness2, specimenCoatingThickness3)",

@@ -239,7 +239,7 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
         r.standard,
       );
     const r31 = (r: ReturnType<typeof normalize>[number]) =>
-      r.object === "OBJ-SP01-P3-细骨料" &&
+      r.object === "OBJ-SP01-P3-fine-aggregate" &&
       r.parameter !== undefined &&
       [
         "IP-0004",

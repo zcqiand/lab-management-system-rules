@@ -56,7 +56,7 @@ describe("IP-0715 拆码批（2026-12-02）", () => {
     for (const c of NEW_CODES) {
       const r = rows.find((x) => x.inspection_parameter_code === c.code);
       expect(r, c.code).toBeDefined();
-      expect(r!.inspection_object_code).toBe("OBJ-SP01-P10-防水涂料");
+      expect(r!.inspection_object_code).toBe("OBJ-SP01-P10-waterproof-coating");
       expect(r!.spec).toBe("");
       expect(r!.conditions).toBe("");
       expect(r!.clause).toBe("表3");
@@ -79,7 +79,7 @@ describe("IP-0715 拆码批（2026-12-02）", () => {
 
   it("④ object_parameters：防水涂料对象四子码绑定在册、IP-0715 清零", () => {
     const op = loadSharedSeedRaw("inspection_object_parameters") as ObjParamSeedRow[];
-    const obj = "OBJ-SP01-P10-防水涂料";
+    const obj = "OBJ-SP01-P10-waterproof-coating";
     for (const c of NEW_CODES) {
       expect(
         op.find(

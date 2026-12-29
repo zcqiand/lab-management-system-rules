@@ -36,7 +36,7 @@ const techReqs = JSON.parse(
 ) as Array<Record<string, unknown>>;
 
 const STD = "GB18243-2008";
-const OBJ = "OBJ-SP01-P10-防水卷材";
+const OBJ = "OBJ-SP01-P10-waterproof-membrane";
 const rows = techReqs.filter((r) => r.judgment_standard_code === STD);
 
 describe("GB 18243-2008 tech-req 批护栏", () => {

@@ -57,11 +57,11 @@ const standards = JSON.parse(
 ) as Array<Record<string, unknown>>;
 
 const S494 = "JG/T 494-2016";
-const OBJ = "OBJ-SP01-P3-细骨料";
+const OBJ = "OBJ-SP01-P3-fine-aggregate";
 const rows = techReqs.filter((r) => r.judgment_standard_code === S494);
 
 describe("批R25 JG/T 494-2016 tech-req 34 行面护栏", () => {
-  it("total=34 全 OBJ-SP01-P3-细骨料", () => {
+  it("total=34 全 OBJ-SP01-P3-fine-aggregate", () => {
     expect(rows.length).toBe(34);
     for (const r of rows) {
       expect(r.inspection_object_code).toBe(OBJ);

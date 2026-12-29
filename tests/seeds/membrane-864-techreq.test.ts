@@ -35,7 +35,7 @@ const techReqs = JSON.parse(
 ) as Array<Record<string, unknown>>;
 
 const STD = "JC/T 864-2023";
-const OBJ = "OBJ-SP01-P10-防水涂料";
+const OBJ = "OBJ-SP01-P10-waterproof-coating";
 const rows = techReqs.filter((r) => r.judgment_standard_code === STD);
 
 describe("JC/T 864-2023 tech-req 批护栏", () => {

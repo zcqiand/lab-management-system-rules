@@ -20,7 +20,7 @@ const interfaces = loadSharedSeedRaw("inspection_param_interfaces") as Row[];
 const links = loadSharedSeedRaw("inspection_param_interface_links") as Row[];
 
 const STD = "JG/T 494-2016";
-const OBJ = "OBJ-SP01-P3-细骨料";
+const OBJ = "OBJ-SP01-P3-fine-aggregate";
 
 // 10 卡钉值面（卡 code + 参数码 + formula 真源照抄批R31 护栏；inputKeys 序=
 // 表列序）。label=语义+单位（渲染端注入单位禁写死进列头，F3 护栏同款纪律）。

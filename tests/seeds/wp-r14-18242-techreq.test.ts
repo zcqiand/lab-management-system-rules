@@ -76,7 +76,7 @@ const standards = JSON.parse(
 
 const S25 = "GB/T 18242-2025";
 const S08 = "GB18242-2008";
-const OBJ = "OBJ-SP01-P10-防水卷材";
+const OBJ = "OBJ-SP01-P10-waterproof-membrane";
 const rows = techReqs.filter((r) => r.judgment_standard_code === S25);
 const num = rows.filter((r) => r.value_type === "numeric");
 const str = rows.filter((r) => r.value_type === "string");
