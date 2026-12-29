@@ -305,6 +305,10 @@ export const inspectionSpecialties = pgTable("inspection_specialties", {
   code: text("code").primaryKey(),
   officialNo: text("official_no").notNull(),
   name: text("name").notNull(),
+  // 参考数据五语孪生列（2026-12-29 refdata-i18n 5lang，spec ①数据孪生类）：
+  // { en, zh-TW, ja, de, es }；nullable=种子未补键的行照常出库（契约层 pick-i18n
+  // 回落基列 name）。
+  nameI18n: jsonb("name_i18n"),
   isOfficial: boolean("is_official").default(true).notNull(),
   enabled: boolean("enabled").default(true).notNull(),
   sortOrder: integer("sort_order").default(0).notNull(),

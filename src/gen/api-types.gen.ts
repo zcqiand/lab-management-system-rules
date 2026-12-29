@@ -1004,6 +1004,10 @@ export interface components {
       officialNo: string;
       /** @description 专项名称 */
       name: string;
+      /** @description 专项名称五语孪生（refdata-i18n ①数据孪生：键=locale（en/zh-TW/ja/de/es），值=译文；基行有 en，可空=未灌译文的行） */
+      nameI18n?: {
+        [key: string]: string;
+      };
       /** @description 是否官方专项 */
       isOfficial: boolean;
       /** @description 是否启用 */
