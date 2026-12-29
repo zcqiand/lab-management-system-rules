@@ -83,18 +83,31 @@ export const contracts = pgTable(
     id: text("id").primaryKey(),
     contractCode: text("contract_code").notNull(),
     clientUnit: text("client_unit").notNull(),
+    // refdata-i18n ①数据孪生（五语 {en,zh-TW,ja,de,es}，nullable=未灌回落基列）；
+    // 本文件各 *_i18n jsonb 列同此注（2026-12-29 Task 6，③类列禁孪生由
+    // _work/i18n-refdata/check-no-engine-twins.mjs 钉）。
+    clientUnitI18n: jsonb("client_unit_i18n"),
     projectName: text("project_name").notNull(),
+    projectNameI18n: jsonb("project_name_i18n"),
     projectLocation: text("project_location"),
+    projectLocationI18n: jsonb("project_location_i18n"),
     constructionUnit: text("construction_unit").notNull(),
+    constructionUnitI18n: jsonb("construction_unit_i18n"),
     inspectionSpecialtyCode: text("inspection_specialty_code"),
     buildingUnit: text("building_unit"),
+    buildingUnitI18n: jsonb("building_unit_i18n"),
     supervisorUnit: text("supervisor_unit"),
+    supervisorUnitI18n: jsonb("supervisor_unit_i18n"),
     inspectionPerson: text("inspection_person"),
+    inspectionPersonI18n: jsonb("inspection_person_i18n"),
     inspectionPhone: text("inspection_phone"),
     witnessUnit: text("witness_unit").notNull(),
+    witnessUnitI18n: jsonb("witness_unit_i18n"),
     witness: text("witness").notNull(),
+    witnessI18n: jsonb("witness_i18n"),
     witnessPhone: text("witness_phone"),
     contactPerson: text("contact_person"),
+    contactPersonI18n: jsonb("contact_person_i18n"),
     contactPhone: text("contact_phone"),
     entrustedDate: text("entrusted_date"),
     status: text("status").default("active").notNull(),
@@ -133,22 +146,37 @@ export const sampleReceipts = pgTable(
     // 快照语义（2026-11-09 中危 #10）：projectName 至 witnessPhone 为接样时刻自
     // 合同/委托单冻结的副本，不随合同后续变更联动；取值链 = 合同带出 → 接样单可覆盖。
     projectName: text("project_name"),
+    projectNameI18n: jsonb("project_name_i18n"),
     clientUnit: text("client_unit"),
+    clientUnitI18n: jsonb("client_unit_i18n"),
     buildingUnit: text("building_unit"),
+    buildingUnitI18n: jsonb("building_unit_i18n"),
     supervisorUnit: text("supervisor_unit"),
+    supervisorUnitI18n: jsonb("supervisor_unit_i18n"),
     constructionUnit: text("construction_unit"),
+    constructionUnitI18n: jsonb("construction_unit_i18n"),
     witnessUnit: text("witness_unit"),
+    witnessUnitI18n: jsonb("witness_unit_i18n"),
     samplingLocation: text("sampling_location"),
+    samplingLocationI18n: jsonb("sampling_location_i18n"),
     witness: text("witness"),
+    witnessI18n: jsonb("witness_i18n"),
     witnessPhone: text("witness_phone"),
     inspector: text("inspector"),
+    inspectorI18n: jsonb("inspector_i18n"),
     inspectorPhone: text("inspector_phone"),
     receivedBy: text("received_by").notNull(),
+    receivedByI18n: jsonb("received_by_i18n"),
     sampleSource: text("sample_source").notNull(),
+    sampleSourceI18n: jsonb("sample_source_i18n"),
     testCategory: text("test_category").notNull(),
+    testCategoryI18n: jsonb("test_category_i18n"),
     testEnvironment: text("test_environment"),
+    testEnvironmentI18n: jsonb("test_environment_i18n"),
     mainEquipment: text("main_equipment"),
+    mainEquipmentI18n: jsonb("main_equipment_i18n"),
     testOperator: text("test_operator"),
+    testOperatorI18n: jsonb("test_operator_i18n"),
     testStartDate: text("test_start_date"),
     testEndDate: text("test_end_date"),
     originalRecordNo: text("original_record_no"),
@@ -157,6 +185,7 @@ export const sampleReceipts = pgTable(
     // （常规行数，仅标记供报告特殊处理）；none = 非复验。
     retestMode: text("retest_mode").default("none").notNull(),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     judgmentBasis: jsonb("judgment_basis"),
     testingBasis: jsonb("testing_basis"),
     testParameters: jsonb("test_parameters"),
@@ -164,12 +193,15 @@ export const sampleReceipts = pgTable(
     flowStatus: text("flow_status").default("receiving").notNull(),
     flowHistory: jsonb("flow_history").default([]).notNull(),
     lastSubmittedBy: text("last_submitted_by"),
+    lastSubmittedByI18n: jsonb("last_submitted_by_i18n"),
     assigneeId: text("assignee_id"),
     assigneeName: text("assignee_name"),
+    assigneeNameI18n: jsonb("assignee_name_i18n"),
     plannedTestDate: text("planned_test_date"),
     reportCode: text("report_code"),
     reportDate: text("report_date"),
     conclusion: text("conclusion"),
+    conclusionI18n: jsonb("conclusion_i18n"),
     result: text("result"),
     issuedAt: timestamp("issued_at", { withTimezone: true, mode: "string" }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
@@ -214,16 +246,24 @@ export const samples = pgTable(
     receiptId: text("receipt_id").notNull(),
     sampleCode: text("sample_code").notNull(),
     sampleName: text("sample_name"),
+    sampleNameI18n: jsonb("sample_name_i18n"),
+    // model/grade 值域列不建孪生（③同理：值域翻译=判读风险；CJK 来自 B 案语言副本行基列）
     model: text("model"),
     specification: text("specification"),
+    specificationI18n: jsonb("specification_i18n"),
     grade: text("grade"),
     brand: text("brand"),
     manufacturer: text("manufacturer"),
+    manufacturerI18n: jsonb("manufacturer_i18n"),
     structuralPart: text("structural_part"),
+    structuralPartI18n: jsonb("structural_part_i18n"),
     representQuantity: text("represent_quantity"),
+    representQuantityI18n: jsonb("represent_quantity_i18n"),
     sampleQuantity: text("sample_quantity"),
+    sampleQuantityI18n: jsonb("sample_quantity_i18n"),
     batchNumber: text("batch_number"),
     supplyUnit: text("supply_unit"),
+    supplyUnitI18n: jsonb("supply_unit_i18n"),
     arrivalDate: text("arrival_date"),
     samplingDate: text("sampling_date"),
     // curing_condition / age 已删（2026-11-10 人裁）：按报告名称归属各异的样品
@@ -268,6 +308,8 @@ export const testRecords = pgTable(
      */
     ext: jsonb("ext").default({}).notNull(),
     requirement: text("requirement").notNull(),
+    requirementI18n: jsonb("requirement_i18n"),
+    // result/verdict ②类（闭集枚举，前端 i18n 字典映射，不建孪生）
     result: text("result").notNull(),
     verdict: text("verdict"),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
@@ -324,7 +366,9 @@ export const inspectionObjects = pgTable("inspection_objects", {
   code: text("code").primaryKey(),
   sourceProjectNo: text("source_project_no").notNull(),
   sourceProjectName: text("source_project_name").notNull(),
+  sourceProjectNameI18n: jsonb("source_project_name_i18n"),
   name: text("name").notNull(),
+  nameI18n: jsonb("name_i18n"),
   isOptionalForQualification: boolean("is_optional_for_qualification")
     .default(false)
     .notNull(),
@@ -380,7 +424,9 @@ export const inspectionBrands = pgTable(
     code: text("code").primaryKey(),
     inspectionObjectCode: text("inspection_object_code"),
     name: text("name").notNull(),
+    nameI18n: jsonb("name_i18n"),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
@@ -405,7 +451,9 @@ export const inspectionModels = pgTable(
     code: text("code").primaryKey(),
     inspectionObjectCode: text("inspection_object_code"),
     name: text("name").notNull(),
+    nameI18n: jsonb("name_i18n"),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
@@ -430,7 +478,9 @@ export const inspectionSpecs = pgTable(
     code: text("code").primaryKey(),
     inspectionObjectCode: text("inspection_object_code"),
     name: text("name").notNull(),
+    nameI18n: jsonb("name_i18n"),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
@@ -455,7 +505,9 @@ export const inspectionGrades = pgTable(
     code: text("code").primaryKey(),
     inspectionObjectCode: text("inspection_object_code"),
     name: text("name").notNull(),
+    nameI18n: jsonb("name_i18n"),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
@@ -481,7 +533,9 @@ export const inspectionParameters = pgTable(
   {
     code: text("code").primaryKey(),
     name: text("name").notNull(),
+    nameI18n: jsonb("name_i18n"),
     unit: text("unit"),
+    unitI18n: jsonb("unit_i18n"),
     sourceType: text("source_type").default("official").notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
@@ -499,6 +553,7 @@ export const inspectionStandards = pgTable(
   {
     code: text("code").primaryKey(),
     name: text("name").notNull(),
+    nameI18n: jsonb("name_i18n"),
     version: text("version"),
     status: text("status").default("active").notNull(),
     sourceDocumentId: text("source_document_id"),
@@ -552,12 +607,16 @@ export const inspectionStandardParameters = pgTable(
 export const inspectionReportNames = pgTable("inspection_report_names", {
   code: text("code").primaryKey(),
   name: text("name").notNull(),
+  nameI18n: jsonb("name_i18n"),
   fullName: text("full_name"),
+  fullNameI18n: jsonb("full_name_i18n"),
   templatePath: text("template_path"),
   summaryName: text("summary_name"),
+  summaryNameI18n: jsonb("summary_name_i18n"),
   // ext_fields 已删（2026-11-10 人裁）：样品信息扩展属性的采集结构移交
   // inspection_report_name_interfaces（schema 驱动，参考 param_interfaces）。
   description: text("description"),
+  descriptionI18n: jsonb("description_i18n"),
   sortOrder: integer("sort_order").default(0).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
     .defaultNow()
@@ -606,6 +665,7 @@ export const inspectionReportNameStandards = pgTable(
     inspectionStandardCode: text("inspection_standard_code").notNull(),
     role: text("role").notNull(),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),
@@ -685,10 +745,12 @@ export const inspectionTechnicalRequirements = pgTable(
     targetValue: text("target_value"),
     expression: text("expression"),
     unit: text("unit"),
+    unitI18n: jsonb("unit_i18n"),
     comparison: text("comparison").notNull(),
     judgmentMode: text("judgment_mode").default("manual").notNull(),
     verificationStatus: text("verification_status").default("draft").notNull(),
     clause: text("clause"),
+    clauseI18n: jsonb("clause_i18n"),
     sourcePage: integer("source_page"),
     sourceHash: text("source_hash"),
     // V020（2026-11-15 方案 A 人批）：变体列进 PK——同 3 键下不同 brand/model/
@@ -700,6 +762,7 @@ export const inspectionTechnicalRequirements = pgTable(
     spec: text("spec").default("").notNull(),
     sieve: text("sieve").default("").notNull(),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
@@ -773,7 +836,9 @@ export const inspectionCalculationMethods = pgTable(
     formula: text("formula"),
     conditions: text("conditions"),
     roundingRule: text("rounding_rule"),
+    roundingRuleI18n: jsonb("rounding_rule_i18n"),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
@@ -820,7 +885,9 @@ export const inspectionParamInterfaces = pgTable(
   {
     code: text("code").notNull(),
     name: text("name"),
+    nameI18n: jsonb("name_i18n"),
     description: text("description"),
+    descriptionI18n: jsonb("description_i18n"),
     /** 结构版本（表单结构迭代升级用；渲染器按 schema 演进向前兼容）。 */
     version: integer("version").default(1).notNull(),
     /**
@@ -854,6 +921,7 @@ export const inspectionObjectParameters = pgTable(
     qualificationLevel: text("qualification_level").default("QUALIFIED").notNull(),
     sourcePage: integer("source_page"),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),
@@ -892,6 +960,7 @@ export const inspectionObjectStandards = pgTable(
     inspectionStandardCode: text("inspection_standard_code").notNull(),
     role: text("role").notNull(),
     remark: text("remark"),
+    remarkI18n: jsonb("remark_i18n"),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),
@@ -979,7 +1048,9 @@ export const inspectionReportNameInterfaces = pgTable(
   {
     code: text("code").notNull(),
     name: text("name"),
+    nameI18n: jsonb("name_i18n"),
     description: text("description"),
+    descriptionI18n: jsonb("description_i18n"),
     /** 结构版本（表单结构迭代升级用；渲染器按 schema 演进向前兼容）。 */
     version: integer("version").default(1).notNull(),
     /** 表单结构定义（Schema）：{ title?, fields[], computed?, params? }。 */
