@@ -111,12 +111,8 @@ export const contracts = pgTable(
     contactPhone: text("contact_phone"),
     entrustedDate: text("entrusted_date"),
     status: text("status").default("active").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
     tenantId: text("tenant_id").notNull(),
   },
   (t) => [
@@ -204,12 +200,8 @@ export const sampleReceipts = pgTable(
     conclusionI18n: jsonb("conclusion_i18n"),
     result: text("result"),
     issuedAt: timestamp("issued_at", { withTimezone: true, mode: "string" }),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
     tenantId: text("tenant_id").notNull(),
   },
   (t) => [
@@ -232,10 +224,7 @@ export const sampleReceipts = pgTable(
       "ck_receipts_flow_status",
       sql`${t.flowStatus} in ('receiving', 'task_assignment', 'data_entry', 'review', 'approval', 'issuance', 'archived', 'completed')`,
     ),
-    check(
-      "ck_receipts_retest_mode",
-      sql`${t.retestMode} in ('none', 'double', 'original')`,
-    ),
+    check("ck_receipts_retest_mode", sql`${t.retestMode} in ('none', 'double', 'original')`),
   ],
 );
 
@@ -270,12 +259,8 @@ export const samples = pgTable(
     // 扩展属性统一进 ext（key 由 inspection_report_name_interfaces schema 承载）。
     ext: jsonb("ext").default({}).notNull(),
     remark: text("remark"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
     tenantId: text("tenant_id").notNull(),
   },
   (t) => [
@@ -312,12 +297,8 @@ export const testRecords = pgTable(
     // result/verdict ②类（闭集枚举，前端 i18n 字典映射，不建孪生）
     result: text("result").notNull(),
     verdict: text("verdict"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
     tenantId: text("tenant_id").notNull(),
   },
   (t) => [
@@ -354,33 +335,27 @@ export const inspectionSpecialties = pgTable("inspection_specialties", {
   isOfficial: boolean("is_official").default(true).notNull(),
   enabled: boolean("enabled").default(true).notNull(),
   sortOrder: integer("sort_order").default(0).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-    .defaultNow()
-    .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-    .defaultNow()
-    .notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
 });
 
-export const inspectionObjects = pgTable("inspection_objects", {
-  code: text("code").primaryKey(),
-  sourceProjectNo: text("source_project_no").notNull(),
-  sourceProjectName: text("source_project_name").notNull(),
-  sourceProjectNameI18n: jsonb("source_project_name_i18n"),
-  name: text("name").notNull(),
-  nameI18n: jsonb("name_i18n"),
-  isOptionalForQualification: boolean("is_optional_for_qualification")
-    .default(false)
-    .notNull(),
-  isOfficial: boolean("is_official").default(true).notNull(),
-  enabled: boolean("enabled").default(true).notNull(),
-  sortOrder: integer("sort_order").default(0).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-    .defaultNow()
-    .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-    .defaultNow()
-    .notNull(),
+export const inspectionObjects = pgTable(
+  "inspection_objects",
+  {
+    code: text("code").primaryKey(),
+    sourceProjectNo: text("source_project_no").notNull(),
+    sourceProjectName: text("source_project_name").notNull(),
+    sourceProjectNameI18n: jsonb("source_project_name_i18n"),
+    name: text("name").notNull(),
+    nameI18n: jsonb("name_i18n"),
+    isOptionalForQualification: boolean("is_optional_for_qualification")
+      .default(false)
+      .notNull(),
+    isOfficial: boolean("is_official").default(true).notNull(),
+    enabled: boolean("enabled").default(true).notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
 });
 
 export const inspectionSpecialtyObjects = pgTable(
@@ -389,12 +364,8 @@ export const inspectionSpecialtyObjects = pgTable(
     inspectionSpecialtyCode: text("inspection_specialty_code").notNull(),
     inspectionObjectCode: text("inspection_object_code").notNull(),
     remark: text("remark"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -428,12 +399,8 @@ export const inspectionBrands = pgTable(
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     index("idx_inspection_brands_object").on(t.inspectionObjectCode),
@@ -455,12 +422,8 @@ export const inspectionModels = pgTable(
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     index("idx_inspection_models_object").on(t.inspectionObjectCode),
@@ -482,12 +445,8 @@ export const inspectionSpecs = pgTable(
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     index("idx_inspection_specs_object").on(t.inspectionObjectCode),
@@ -509,12 +468,8 @@ export const inspectionGrades = pgTable(
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     index("idx_inspection_grades_object").on(t.inspectionObjectCode),
@@ -528,60 +483,42 @@ export const inspectionGrades = pgTable(
 
 // ── M04 参数 / 标准 ─────────────────────────────────────────────────────────
 
-export const inspectionParameters = pgTable(
-  "inspection_parameters",
-  {
-    code: text("code").primaryKey(),
-    name: text("name").notNull(),
-    nameI18n: jsonb("name_i18n"),
-    unit: text("unit"),
-    unitI18n: jsonb("unit_i18n"),
-    sourceType: text("source_type").default("official").notNull(),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  (t) => [check("ck_params_source_type", sql`${t.sourceType} in ('official', 'custom')`)],
-);
+export const inspectionParameters = pgTable("inspection_parameters", {
+  code: text("code").primaryKey(),
+  name: text("name").notNull(),
+  nameI18n: jsonb("name_i18n"),
+  unit: text("unit"),
+  unitI18n: jsonb("unit_i18n"),
+  sourceType: text("source_type").default("official").notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+}, (t) => [
+  check("ck_params_source_type", sql`${t.sourceType} in ('official', 'custom')`),
+]);
 
-export const inspectionStandards = pgTable(
-  "inspection_standards",
-  {
-    code: text("code").primaryKey(),
-    name: text("name").notNull(),
-    nameI18n: jsonb("name_i18n"),
-    version: text("version"),
-    status: text("status").default("active").notNull(),
-    sourceDocumentId: text("source_document_id"),
-    sourceHash: text("source_hash"),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  (t) => [
-    check("ck_standards_status", sql`${t.status} in ('active', 'superseded', 'draft')`),
-  ],
-);
+export const inspectionStandards = pgTable("inspection_standards", {
+  code: text("code").primaryKey(),
+  name: text("name").notNull(),
+  nameI18n: jsonb("name_i18n"),
+  version: text("version"),
+  status: text("status").default("active").notNull(),
+  sourceDocumentId: text("source_document_id"),
+  sourceHash: text("source_hash"),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+}, (t) => [
+  check("ck_standards_status", sql`${t.status} in ('active', 'superseded', 'draft')`),
+]);
 
 export const inspectionStandardParameters = pgTable(
   "inspection_standard_parameters",
   {
     inspectionStandardCode: text("inspection_standard_code").notNull(),
     inspectionParameterCode: text("inspection_parameter_code").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -618,12 +555,8 @@ export const inspectionReportNames = pgTable("inspection_report_names", {
   description: text("description"),
   descriptionI18n: jsonb("description_i18n"),
   sortOrder: integer("sort_order").default(0).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-    .defaultNow()
-    .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-    .defaultNow()
-    .notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
 });
 
 export const inspectionObjectReportNames = pgTable(
@@ -632,12 +565,8 @@ export const inspectionObjectReportNames = pgTable(
     inspectionObjectCode: text("inspection_object_code").notNull(),
     reportNameCode: text("report_name_code").notNull(),
     remark: text("remark"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -666,12 +595,8 @@ export const inspectionReportNameStandards = pgTable(
     role: text("role").notNull(),
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -699,12 +624,8 @@ export const inspectionReportNameParameters = pgTable(
     reportNameCode: text("report_name_code").notNull(),
     inspectionParameterCode: text("inspection_parameter_code").notNull(),
     remark: text("remark"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -764,12 +685,8 @@ export const inspectionTechnicalRequirements = pgTable(
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -796,7 +713,10 @@ export const inspectionTechnicalRequirements = pgTable(
       "ck_tech_req_comparison",
       sql`${t.comparison} in ('≥', '≤', '=', 'range', 'eq')`,
     ),
-    check("ck_tech_req_judgment_mode", sql`${t.judgmentMode} in ('automatic', 'manual')`),
+    check(
+      "ck_tech_req_judgment_mode",
+      sql`${t.judgmentMode} in ('automatic', 'manual')`,
+    ),
     check(
       "ck_tech_req_verification_status",
       sql`${t.verificationStatus} in ('draft', 'reviewed', 'verified', 'rejected')`,
@@ -840,12 +760,8 @@ export const inspectionCalculationMethods = pgTable(
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
     sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -900,12 +816,8 @@ export const inspectionParamInterfaces = pgTable(
      * 数据面在 test_records.data（key-value 采集原值），两相解耦。
      */
     config: jsonb("config"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     // 主键约束名保留 V013 改表名前的遗留名 param_interfaces_pkey（lab_dev 实测）
@@ -922,12 +834,8 @@ export const inspectionObjectParameters = pgTable(
     sourcePage: integer("source_page"),
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -936,10 +844,7 @@ export const inspectionObjectParameters = pgTable(
     }),
     index("idx_obj_params_object").on(t.inspectionObjectCode),
     index("idx_obj_params_param").on(t.inspectionParameterCode),
-    check(
-      "ck_obj_params_qual_level",
-      sql`${t.qualificationLevel} in ('QUALIFIED', 'RESTRICTED')`,
-    ),
+    check("ck_obj_params_qual_level", sql`${t.qualificationLevel} in ('QUALIFIED', 'RESTRICTED')`),
     foreignKey({
       columns: [t.inspectionObjectCode],
       foreignColumns: [inspectionObjects.code],
@@ -961,12 +866,8 @@ export const inspectionObjectStandards = pgTable(
     role: text("role").notNull(),
     remark: text("remark"),
     remarkI18n: jsonb("remark_i18n"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({
@@ -996,12 +897,8 @@ export const inspectionParamInterfaceLinks = pgTable(
     reportNameCode: text("report_name_code"),
     /** 绑定检测依据（可空=不限依据）；与 report_name_code 同款作用域语义（ADR-0056）。 */
     inspectionStandardCode: text("inspection_standard_code"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     // 2026-11-30 人批（RN-103/107 缺专属卡修复批）：原双列 PK (参数,卡) 塌缩——
@@ -1055,14 +952,12 @@ export const inspectionReportNameInterfaces = pgTable(
     version: integer("version").default(1).notNull(),
     /** 表单结构定义（Schema）：{ title?, fields[], computed?, params? }。 */
     config: jsonb("config"),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.code], name: "report_name_interfaces_pkey" })],
+  (t) => [
+    primaryKey({ columns: [t.code], name: "report_name_interfaces_pkey" }),
+  ],
 );
 
 export const inspectionReportNameInterfaceLinks = pgTable(
@@ -1070,12 +965,8 @@ export const inspectionReportNameInterfaceLinks = pgTable(
   {
     reportNameCode: text("report_name_code").notNull(),
     reportNameInterfaceCode: text("report_name_interface_code").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   },
   (t) => [
     primaryKey({

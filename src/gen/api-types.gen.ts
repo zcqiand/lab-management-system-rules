@@ -75,7 +75,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。 */
+    /** @description 分页 1 基切片：page 缺省 1；pageSize 缺省=total（缺省返回全量不切片），显式传入正整数才按页切片。 */
     get: operations["Catalog_listBrands"];
     put?: never;
     post: operations["Catalog_createBrand"];
@@ -108,7 +108,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。 */
+    /** @description 分页 1 基切片：page 缺省 1；pageSize 缺省=total（缺省返回全量不切片），显式传入正整数才按页切片。 */
     get: operations["Catalog_listGrades"];
     put?: never;
     post: operations["Catalog_createGrade"];
@@ -141,7 +141,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。 */
+    /** @description 分页 1 基切片：page 缺省 1；pageSize 缺省=total（缺省返回全量不切片），显式传入正整数才按页切片。 */
     get: operations["Catalog_listModels"];
     put?: never;
     post: operations["Catalog_createModel"];
@@ -174,7 +174,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。 */
+    /** @description 分页 1 基切片：page 缺省 1；pageSize 缺省=total（缺省返回全量不切片），显式传入正整数才按页切片。 */
     get: operations["Catalog_listSpecs"];
     put?: never;
     post: operations["Catalog_createSpec"];
@@ -1771,13 +1771,13 @@ export interface operations {
             items: components["schemas"]["InspectionBrand"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -1921,13 +1921,13 @@ export interface operations {
             items: components["schemas"]["InspectionGrade"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -2071,13 +2071,13 @@ export interface operations {
             items: components["schemas"]["InspectionModel"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -2221,13 +2221,13 @@ export interface operations {
             items: components["schemas"]["InspectionSpec"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -2369,13 +2369,13 @@ export interface operations {
             items: components["schemas"]["ObjectParameterLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -2485,13 +2485,13 @@ export interface operations {
             items: components["schemas"]["ObjectStandardLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -2601,13 +2601,13 @@ export interface operations {
             items: components["schemas"]["SpecialtyObjectLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -2714,13 +2714,13 @@ export interface operations {
             items: components["schemas"]["StandardParameterLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -2829,13 +2829,13 @@ export interface operations {
             items: components["schemas"]["InspectionObject"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -2979,13 +2979,13 @@ export interface operations {
             items: components["schemas"]["InspectionParameter"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -3128,13 +3128,13 @@ export interface operations {
             items: components["schemas"]["InspectionSpecialty"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -3278,13 +3278,13 @@ export interface operations {
             items: components["schemas"]["InspectionStandard"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -3427,13 +3427,13 @@ export interface operations {
             items: components["schemas"]["ParamInterface"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -3511,13 +3511,13 @@ export interface operations {
             items: components["schemas"]["ParamInterfaceLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -3723,13 +3723,13 @@ export interface operations {
             items: components["schemas"]["ReportNameInterface"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -3807,13 +3807,13 @@ export interface operations {
             items: components["schemas"]["ReportNameInterfaceLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -4019,13 +4019,13 @@ export interface operations {
             items: components["schemas"]["InspectionReportName"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -4103,13 +4103,13 @@ export interface operations {
             items: components["schemas"]["ObjectReportNameLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -4219,13 +4219,13 @@ export interface operations {
             items: components["schemas"]["ReportNameParameterLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
@@ -4335,13 +4335,13 @@ export interface operations {
             items: components["schemas"]["ReportNameStandardLink"][];
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片：参照实现返回全量，无分页语义。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 1
              */
             page: number;
             /**
              * Format: int32
-             * @description 当前实现仅回显，不切片。
+             * @description 通用分页参数；具体语义以各 op 级 @doc 为准。
              * @example 20
              */
             pageSize: number;
