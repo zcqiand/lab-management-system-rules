@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix(gen-shared): **prettier 归一时序修复——schema.ts 归一挪到 step 3 拷贝之后（2027-01-02 人批）**：step 2 归一（含 schema.ts）先于 step 3 `copyFileSync` 整文件覆盖，归一被撤销——每次 regen 后 schema.ts 格式漂移、须手工补 prettier 才过 L1（9544829「schema.ts prettier 形态补齐」即本缺陷实证）。修复后 step 2 归一只管 api-types.gen.ts，schema.ts 在拷贝后归一；regen 复跑验证双生成物零 diff（schema.ts 字节回 HEAD），门 L0-L5 全绿。补丁经 `_work/fix-gen-shared-prettier-order.py --install` 通道（用户执行）。本仓独有 file 通道（无 drizzle-kit），兄弟仓无同构面、无同步清单。
+
 - **shared 5.147 分页 @doc 校准镜像（2027-01-01，shared 0888649）**：gen-shared regen
   生成物（op/model 描述注释面漂移，纯描述零线格式）；shared 侧通用 `Page<T>` 中性化 +
   切片域 8 op 语义落定见 shared CHANGELOG 正典条。

@@ -38,7 +38,9 @@ execSync(`npx --no -- openapi-typescript "${filteredYaml}" -o src/gen/api-types.
   stdio: "inherit",
 });
 // 生成器裸输出与仓内 prettier 规范形状有缩进差——归一保证 regen 零 diff。
-execSync("npx --no -- prettier --write src/gen/api-types.gen.ts src/db/schema.ts", {
+// （schema.ts 归一必须在 step 3 拷贝之后：拷贝整文件覆盖，先归一等于白做。
+//   2027-01-02 人批顺序修复；9544829 手工补 prettier 即本缺陷实证。）
+execSync("npx --no -- prettier --write src/gen/api-types.gen.ts", {
   cwd: root,
   stdio: "inherit",
 });
@@ -46,6 +48,12 @@ execSync("npx --no -- prettier --write src/gen/api-types.gen.ts src/db/schema.ts
 console.log("[gen-shared] step 3/3 — rules: DB schema 拷贝 → src/db/schema.ts");
 mkdirSync(resolve(root, "src", "db"), { recursive: true });
 copyFileSync(resolve(sharedDir, "src", "db", "schema.ts"), resolve(root, "src", "db", "schema.ts"));
+// 拷贝后归一：shared 裸拷 schema.ts 与本仓 prettier 形状有 printWidth 差，
+// 不归一则 L1 prettier --check 红、regen 非零 diff。
+execSync("npx --no -- prettier --write src/db/schema.ts", {
+  cwd: root,
+  stdio: "inherit",
+});
 
 // ADR-0026 §2: last-gen-shared.json marker（同 sha 零写入，5.77）。
 try {
