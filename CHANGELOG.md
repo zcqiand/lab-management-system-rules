@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- **shared 5.147 分页 @doc 校准镜像（2027-01-01，shared 0888649）**：gen-shared regen
+  生成物（op/model 描述注释面漂移，纯描述零线格式）；shared 侧通用 `Page<T>` 中性化 +
+  切片域 8 op 语义落定见 shared CHANGELOG 正典条。
+
+
 - feat(routes): **refdata-i18n 批 Task 8——keyword 三路匹配（code / 基列 name / Accept-Language locale 译文键 LIKE）**：新 `src/lib/i18n-keyword.ts` 单点 helper（`resolveLocaleKey` 首标签主子标签解析，非五语 null；`keywordI18nCond` 三路条件，localeKey null → i18n 路全扫五语键=缺头/乱值回退全扫，spec §「keyword 三路匹配」）——四 routes 同一 helper 勿拷贝：`inspection.ts`（standards+parameters，DictCfg 补 nameI18n 列）/`objects.ts`/`param-interfaces.ts`（brief 三 routes）+ `specialties.ts`（brief 清单漏项，CT 硬存在钉唯一 live 可验域，Ruling 在台账）。TDD 证据链：RED=三文件新测 3 failed/29 passed（en/ja 译文关键词空集）→ phase --to red 手动入红（pre_bash_guard 对 Edit 绝对路径不触发代写入红——hook 面 Windows 反斜杠路径缺口，挂账候选）→ gate L4 红灯取证 → 出红区 → GREEN=32/32 → 全量 vitest 1591/1591 → 门 L0-L5 全绿。CT live 面：`CONTRACT_RULES_TARGET=rules` 单通道跑 inspection-dictionary.test.ts 29/29（keyword 探针 en 头/缺头双命中 specialties 种子真译文行；http.ts ProbeRequestOptions 补 `headers?` 透传）。挂账：report-names/report-name-interfaces/catalog 仍二路——译文落库（Task 10/11）若覆盖这些域须随批接线，否则译文关键词搜不到。兄弟仓同步清单：contract-test（探针 headers 通道 + keyword 断言同批）。
 
 - fix(objects)+chore(gen): **refdata-i18n 批 Task 7——契约 66 *I18n 全量进 api-types + objects list 漏包 toDto 真缺陷修复（TDD 红先修）**：shared 0776e35/436c055（spec 10 文件 66 孪生字段）→ `npm run gen-shared` api-types.gen.ts +30 处 I18n / schema 不变（Task 6 已镜像）。**objects list 真缺陷（CT 存在形状断言红先证，CT L4 live + 单测双红）**：list 装配漏包 toDto（specialties/tech-req/calc 正典同款），`*_i18n` 可空列 null 直出违契约 optional 语义——`tests/routes/objects.test.ts` 新钉「list 行零 null」RED（1 failed）→ list `.map(toDto)` GREEN → 全量 1591/1591。dev server 重启双杀（18:21 旧进程缺键 + null 形状），live 复验 objects 出参键集干净。门 L0-L5 全绿（prettier 随批）。兄弟仓同步清单：shared（spec 真源 0776e35）、contract-test（断言同批）。
